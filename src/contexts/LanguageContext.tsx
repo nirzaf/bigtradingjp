@@ -1,8 +1,14 @@
 import React, { createContext, useState, useContext, ReactNode, useEffect } from 'react';
-import { saveLanguagePreference } from '../utils/storage';
+import { LANGUAGE_KEY, saveLanguagePreference } from '../utils/storage';
 import { initializeLanguage } from '../utils/languageDetection';
 
-type Language = 'en' | 'ja';
+export type Language = 'en' | 'ja';
+
+interface LanguageProviderProps {
+  children: ReactNode;
+  initialLanguage: Language;
+  onLanguageChange: () => void;
+}
 
 interface LanguageContextType {
   language: Language;
@@ -515,33 +521,28 @@ const translations = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  // Initialize with default language, will be updated after async detection
-  const [language, setLanguageState] = useState<Language>('en');
-  const [isLoading, setIsLoading] = useState(true);
+export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children, initialLanguage, onLanguageChange }) => {
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
 
-  // Initialize language from location, browser settings, storage, or default to 'en'
   useEffect(() => {
-    const initLanguage = async () => {
-      try {
-        setIsLoading(true);
-        const detectedLanguage = await initializeLanguage();
-        setLanguageState(detectedLanguage as Language);
-      } catch (error) {
-        console.error('Error initializing language:', error);
-      } finally {
-        setIsLoading(false);
+    let active = true;
+    void initializeLanguage().then((detected) => {
+      const preferredLanguage = detected === 'ja' ? 'ja' : 'en';
+      if (active && preferredLanguage !== initialLanguage) {
+        setLanguageState(preferredLanguage);
+        onLanguageChange();
       }
-    };
+    });
 
-    initLanguage();
-  }, []);
+    return () => { active = false; };
+  }, [initialLanguage, onLanguageChange]);
 
   // Effect to sync language across tabs/windows
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'big_trading_language' && e.newValue) {
-        setLanguageState(e.newValue as Language);
+      if (e.key === LANGUAGE_KEY && (e.newValue === 'en' || e.newValue === 'ja')) {
+        setLanguageState(e.newValue);
+        onLanguageChange();
       }
     };
 
@@ -549,35 +550,29 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     return () => {
       window.removeEventListener('storage', handleStorageChange);
     };
-  }, []);
+  }, [onLanguageChange]);
 
   // Custom setter that updates both localStorage and cookies
   const setLanguage = (newLanguage: Language) => {
     saveLanguagePreference(newLanguage);
     setLanguageState(newLanguage);
+    onLanguageChange();
   };
 
-  const t = (key: string): string => {
-    // Safely access translations
-    if (translations[language] && key in translations[language]) {
-      return translations[language][key as keyof typeof translations[typeof language]];
-    }
-    return key; // Fallback to key if translation not found
-  };
+  const t = (key: string): string => translate(language, key);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
-      {isLoading ? (
-        // Simple loading indicator while detecting language
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
-        </div>
-      ) : (
-        children
-      )}
+      {children}
     </LanguageContext.Provider>
   );
 };
+
+export function translate(language: Language, key: string): string {
+  return Object.prototype.hasOwnProperty.call(translations[language], key)
+    ? translations[language][key as keyof typeof translations[typeof language]]
+    : key;
+}
 
 export const useLanguage = (): LanguageContextType => {
   const context = useContext(LanguageContext);

@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-
 interface WideBannerProps {
   imageSrc: string;
   altText: string;
@@ -20,9 +18,9 @@ const WideBanner = ({ imageSrc, altText, link }: WideBannerProps) => {
 
   if (link) {
     return (
-      <Link to={link} className="block w-full shadow-lg">
+      <a href={link} className="block w-full shadow-lg">
         {bannerContent}
-      </Link>
+      </a>
     );
   }
 

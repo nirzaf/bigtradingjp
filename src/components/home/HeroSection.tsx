@@ -1,8 +1,8 @@
 import { decorativeValue } from '../../utils/decorativeValue';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Sparkles, ClipboardCheck } from 'lucide-react';
-import Lottie from 'react-lottie-player';
+import VehicleAnimation from '../ui/VehicleAnimation';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useState, useEffect } from 'react';
 
@@ -144,7 +144,7 @@ const HeroSection = () => {
                       {/* Subtle glow effect behind animation */}
                       <div className="absolute inset-0 bg-gradient-to-b from-accent-500/15 to-transparent rounded-lg filter blur-md"></div>
 
-                      <Lottie
+                      <VehicleAnimation
                         loop
                         animationData={vehicle.animation}
                         play

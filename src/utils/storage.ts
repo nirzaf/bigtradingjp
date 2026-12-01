@@ -3,7 +3,7 @@
  */
 
 // Constants
-const LANGUAGE_KEY = 'big_trading_language';
+export const LANGUAGE_KEY = 'big_trading_language';
 const COOKIE_EXPIRY_DAYS = 365; // 1 year
 
 /**

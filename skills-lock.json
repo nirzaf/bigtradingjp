@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "skills": {
+    "react-start": {
+      "source": "TanStack/router",
+      "commit": "7d3d3cac8c8d89a117a2c9eb879593e0b73c3fbe",
+      "sourceType": "github",
+      "skillPath": "packages/react-start/skills/react-start/SKILL.md",
+      "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5"
+    },
+    "start-core": {
+      "source": "TanStack/router",
+      "commit": "7d3d3cac8c8d89a117a2c9eb879593e0b73c3fbe",
+      "sourceType": "github",
+      "skillPath": "packages/start-client-core/skills/start-core/SKILL.md",
+      "computedHash": "07a97186cd2e03dfea5a10b64d284b18fc4322c3b6b61174d4a5cb95cb3a13d6"
+    }
+  }
+}

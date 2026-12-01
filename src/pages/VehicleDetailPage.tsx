@@ -1,112 +1,33 @@
-import { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Calendar, Gauge, Car, Info, SprayCan, Settings, Check } from 'lucide-react';
-import { getWhatsAppUrl } from '../utils/whatsapp';
+import { useWhatsAppLink } from '../utils/whatsapp';
 import { useLanguage } from '../contexts/LanguageContext';
-import { Helmet } from 'react-helmet-async';
-
-import { getVehicleById } from '../data/vehicles';
-import { Vehicle } from '../types/vehicle';
+import type { Vehicle } from '../types/vehicle';
 import ImageGallery from '../components/vehicles/ImageGallery';
-import LoadingSpinner from '../components/ui/LoadingSpinner';
 
-const VehicleDetailPage = () => {
+export function VehicleNotFound() {
+  const { t } = useLanguage();
+
+  return (
+    <div className="container-custom py-16 text-center">
+      <h2 className="text-2xl font-display font-bold mb-4">{t('vehicle.vehicleNotFound')}</h2>
+      <p className="mb-6">{t('vehicle.vehicleNotFoundDesc')}</p>
+      <Link to="/" className="btn btn-primary">
+        {t('vehicle.returnToHome')}
+      </Link>
+    </div>
+  );
+}
+
+const VehicleDetailPage = ({ vehicle }: { vehicle: Vehicle }) => {
   const { t, language } = useLanguage();
-  const { vehicleId } = useParams<{ vehicleId: string }>();
-  const navigate = useNavigate();
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (vehicleId) {
-      // Simulate API fetch with a small delay
-      setTimeout(() => {
-        const foundVehicle = getVehicleById(vehicleId);
-        if (foundVehicle) {
-          setVehicle(foundVehicle);
-        }
-        setLoading(false);
-      }, 500);
-    }
-  }, [vehicleId]);
-
-  // Generate structured data for the vehicle
-  const generateStructuredData = () => {
-    if (!vehicle) return null;
-    
-    const structuredData = {
-      '@context': 'https://schema.org',
-      '@type': 'Vehicle',
-      'name': `${vehicle.make} ${vehicle.model}`,
-      'description': t('vehicle.lancer.description'),
-      'vehicleIdentificationNumber': vehicle.id,
-      'modelDate': vehicle.year,
-      'vehicleEngine': {
-        '@type': 'EngineSpecification',
-        'fuelType': vehicle.fuelType
-      },
-      'mileageFromOdometer': {
-        '@type': 'QuantitativeValue',
-        'value': vehicle.mileage,
-        'unitCode': 'KMT'
-      },
-      'brand': {
-        '@type': 'Brand',
-        'name': vehicle.make
-      },
-      'model': vehicle.model,
-      'offers': {
-        '@type': 'Offer',
-        'availability': vehicle.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-        'itemCondition': 'https://schema.org/UsedCondition'
-      },
-      'image': vehicle.images.main
-    };
-    
-    return JSON.stringify(structuredData);
-  };
-  
-  if (loading) {
-    return <LoadingSpinner />;
-  }
-
-  if (!vehicle) {
-    return (
-      <div className="container-custom py-16 text-center">
-        <h2 className="text-2xl font-display font-bold mb-4">{t('vehicle.vehicleNotFound')}</h2>
-        <p className="mb-6">{t('vehicle.vehicleNotFoundDesc')}</p>
-        <button
-          onClick={() => navigate('/')}
-          className="btn btn-primary"
-        >
-          {t('vehicle.returnToHome')}
-        </button>
-      </div>
-    );
-  }
-
-  // Price display removed as requested
-
-  // Format mileage with commas
+  const getWhatsAppUrl = useWhatsAppLink();
   const formattedMileage = new Intl.NumberFormat('en-US').format(vehicle.mileage);
-
   const allImages = [vehicle.images.main, ...vehicle.images.gallery];
 
   return (
-    <>
-      <Helmet>
-        <title>{`${vehicle.make} ${vehicle.model} (${vehicle.year}) | BIG TRADING`}</title>
-        <meta name="description" content={t('vehicle.lancer.description')} />
-        <meta name="keywords" content={`${vehicle.make}, ${vehicle.model}, used vehicle, export, Japan, ${vehicle.year}, ${vehicle.fuelType}`} />
-        <link rel="canonical" href={`https://bigtradingjp.com/vehicles/${vehicle.id}`} />
-        <meta property="og:title" content={`${vehicle.make} ${vehicle.model} (${vehicle.year}) | BIG TRADING`} />
-        <meta property="og:description" content={t('vehicle.lancer.description')} />
-        <meta property="og:image" content={vehicle.images.main} />
-        <meta property="og:url" content={`https://bigtradingjp.com/vehicles/${vehicle.id}`} />
-        <script type="application/ld+json">{generateStructuredData()}</script>
-      </Helmet>
-      <motion.div
+    <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -325,7 +246,6 @@ const VehicleDetailPage = () => {
 
       {/* Related Vehicles Section (could be implemented in the future) */}
     </motion.div>
-    </>  
   );
 };
 

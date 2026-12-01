@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { Category } from '../../data/categories';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -38,7 +38,7 @@ const CategoryGallery = ({ categories }: CategoryGalleryProps) => {
               viewport={{ once: true }}
               className="group shadow-lg hover:shadow-xl rounded-lg overflow-hidden transition-all duration-300 hover:translate-y-[-5px]"
             >
-              <Link to={category.link} className="block relative overflow-hidden rounded-lg aspect-[16/9] bg-white shadow-inner">
+              <Link to="/vehicles" search={{ category: category.filter }} className="block relative overflow-hidden rounded-lg aspect-[16/9] bg-white shadow-inner">
                 <div className="absolute inset-0 bg-white/10 z-0"></div>
                 <img
                   src={category.image}

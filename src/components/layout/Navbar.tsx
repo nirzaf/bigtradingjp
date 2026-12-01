@@ -1,20 +1,26 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@tanstack/react-router';
 import { Menu, X, Phone, Globe, Car } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 
+const navItems = [
+  { key: 'home', to: '/', icon: Car },
+  { key: 'about', to: '/about', icon: Globe },
+  { key: 'contact', to: '/contact', icon: Phone },
+] as const;
+
 const Navbar = () => {
   const [openRoute, setOpenRoute] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  const location = useLocation();
+  const locationKey = useLocation({ select: (location) => location.state.__TSR_key ?? location.href });
   const { t } = useLanguage();
 
   // Route-keyed state closes the menu on navigation without an effect render.
-  const isOpen = openRoute === location.key;
-  const setIsOpen = (open: boolean) => setOpenRoute(open ? location.key : null);
+  const isOpen = openRoute === locationKey;
+  const setIsOpen = (open: boolean) => setOpenRoute(open ? locationKey : null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -35,13 +41,6 @@ const Navbar = () => {
   // Handle hover states for menu items
   const handleHover = (item: string | null) => {
     setHoveredItem(item);
-  };
-
-  const navLinkClass = ({ isActive }: { isActive: boolean }) => {
-    return `relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-md ${isActive
-        ? 'text-[#F76C09] font-semibold'
-        : 'text-[#3E5AC1] hover:text-[#F76C09]'
-      }`;
   };
 
   return (
@@ -96,22 +95,25 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
             <div className="nav-links-container flex items-center">
-              {['Home', 'About', 'Contact'].map((item, index) => (
+              {navItems.map(({ key, to }, index) => (
                 <motion.div
-                  key={item}
+                  key={key}
                   className="relative"
-                  onHoverStart={() => handleHover(item)}
+                  onHoverStart={() => handleHover(key)}
                   onHoverEnd={() => handleHover(null)}
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 * (index + 1) }}
                 >
-                  <NavLink
-                    to={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
-                    className={navLinkClass}
+                  <Link
+                    to={to}
+                    activeOptions={{ exact: to === '/', includeSearch: false }}
+                    className="relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-md"
+                    activeProps={{ className: 'text-[#F76C09] font-semibold' }}
+                    inactiveProps={{ className: 'text-[#3E5AC1] hover:text-[#F76C09]' }}
                   >
-                    {t(`nav.${item.toLowerCase()}`)}
-                    {hoveredItem === item && (
+                    {t(`nav.${key}`)}
+                    {hoveredItem === key && (
                       <motion.div
                         className="absolute bottom-0 left-0 h-0.5 w-full bg-[#F76C09] rounded-full"
                         layoutId="underline"
@@ -120,7 +122,7 @@ const Navbar = () => {
                         exit={{ opacity: 0 }}
                       />
                     )}
-                  </NavLink>
+                  </Link>
                 </motion.div>
               ))}
             </div>
@@ -192,23 +194,24 @@ const Navbar = () => {
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
           >
             <div className="px-4 pt-3 pb-4 space-y-3 bg-gradient-to-b from-[#FEFEFE] to-[#F7F7EA]/90 shadow-lg rounded-b-2xl border-t border-[#3E5AC1]/10">
-              {['Home', 'About', 'Contact'].map((item, index) => (
+              {navItems.map(({ key, to, icon: Icon }, index) => (
                 <motion.div
-                  key={item}
+                  key={key}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 * index }}
                 >
-                  <NavLink
-                    to={item === 'Home' ? '/' : `/${item.toLowerCase()}`}
-                    className={({ isActive }) => `flex items-center space-x-2 px-3 py-2.5 rounded-xl ${isActive ? 'bg-[#3E5AC1]/10 text-[#F76C09]' : 'text-[#3E5AC1]'}`}
+                  <Link
+                    to={to}
+                    activeOptions={{ exact: to === '/', includeSearch: false }}
+                    className="flex items-center space-x-2 px-3 py-2.5 rounded-xl"
+                    activeProps={{ className: 'bg-[#3E5AC1]/10 text-[#F76C09]' }}
+                    inactiveProps={{ className: 'text-[#3E5AC1]' }}
                     onClick={closeMenu}
                   >
-                    {item === 'Home' && <Car size={18} />}
-                    {item === 'About' && <Globe size={18} />}
-                    {item === 'Contact' && <Phone size={18} />}
-                    <span>{t(`nav.${item.toLowerCase()}`)}</span>
-                  </NavLink>
+                    <Icon size={18} />
+                    <span>{t(`nav.${key}`)}</span>
+                  </Link>
                 </motion.div>
               ))}
 

@@ -52,6 +52,11 @@ export const initializeLanguage = async (): Promise<string> => {
 
     // Check if the user is in Japan
     const inJapan = await isUserInJapan();
+    const selectedLanguage = getLanguagePreference();
+    if (selectedLanguage) {
+      return selectedLanguage;
+    }
+
     if (inJapan) {
       // Set Japanese as default for users in Japan
       saveLanguagePreference(JAPAN_DEFAULT_LANGUAGE);

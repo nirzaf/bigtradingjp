@@ -42,78 +42,28 @@ The company handles all processes from procurement to delivery in-house through 
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: React 18 with TypeScript
-- **Build Tool**: Vite
-- **Styling**: TailwindCSS
-- **Animations**: Framer Motion, Lottie animations
-- **Routing**: React Router
-- **SEO**: React Helmet Async
-- **Code Quality**: ESLint, TypeScript-ESLint
+- TanStack Start with server rendering and TanStack Router file-based routes
+- React 19, TypeScript, Vite, and Tailwind CSS
+- Framer Motion and Lottie animations
+- Nitro for the Node.js production server and Vercel builds
 
 ## 🚀 Getting Started
 
-### Prerequisites
-
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- npm (recommended) or yarn
-
-### Installation and development
-
-```powershell
-# Clone the repository
-git clone https://github.com/nirzaf/bijtrading.git ; cd bijtrading
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-```
-
-### Available scripts
-
-- `npm run dev` — start Vite dev server
-- `npm run build` — build production assets
-- `npm run preview` — locally preview the production build
-- `npm run lint` — run ESLint across the project
-
-### Build and preview
-
-```powershell
-npm run build
-npm run preview
-```
-
-### Installation
+Use Bun to install dependencies and Node.js 22.22 or later to run the tooling and production server.
 
 ```bash
-# Clone the repository
-git clone https://github.com/nirzaf/bijtrading.git
-cd bijtrading
-
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
+bun install
+bun run dev
 ```
 
-### Build for Production
+The development server uses port 5173. To build and run the production server locally:
 
 ```bash
-npm run build
+bun run build
+PORT=4173 bun run start
 ```
 
-### Preview Production Build
-
-```bash
-npm run preview
-```
+Vercel uses the TanStack Start framework preset and Nitro to build the server and static assets.
 
 ## 🌐 Project Structure
 
@@ -126,6 +76,7 @@ npm run preview
 │   ├── contexts/      # React contexts (language, theme)
 │   ├── data/          # Static data files
 │   ├── pages/         # Page components
+│   ├── routes/        # TanStack Start route definitions
 │   ├── styles/        # Global styles
 │   ├── types/         # TypeScript type definitions
 │   └── utils/         # Utility functions
@@ -159,10 +110,3 @@ The application is built with a mobile-first mindset, ensuring optimal user expe
 - Fluid typography with rem units
 - Optimized assets for various screen sizes
 - Touch-friendly interactive elements
-
----
-
-Notes
-
-- Dependency versions and scripts in this README are synchronized with the project's `package.json`.
-- The package name in `package.json` is `vite-react-typescript-starter`; the repository and product name are BIG TRADING.

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Circle, CalendarClock, Gauge, MessageCircle } from 'lucide-react';
 import { Vehicle } from '../../types/vehicle';
@@ -47,7 +47,7 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
       transition={{ duration: 0.3, delay: index * 0.1 }}
       whileHover={{ y: -5 }}
     >
-      <Link to={`/vehicles/${vehicle.id}`} className="block h-full">
+      <Link to="/vehicles/$vehicleId" params={{ vehicleId: vehicle.id }} className="block h-full">
         <div className="relative h-48 md:h-56 lg:h-64 overflow-hidden">
           <img
             src={vehicle.images.main}

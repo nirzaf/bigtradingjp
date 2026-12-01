@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Shield, Users, Star, Award, Clock, Sparkles, Car, CircleDollarSign, ShoppingBag, Briefcase } from 'lucide-react';
 
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import BilingualAboutContent from '../components/about/BilingualAboutContent';
 import PageHeader from '../components/ui/PageHeader';
 import { useLanguage } from '../contexts/LanguageContext';

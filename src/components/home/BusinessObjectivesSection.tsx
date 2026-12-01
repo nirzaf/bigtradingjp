@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useInView } from 'react-intersection-observer';
-import Lottie from 'react-lottie-player';
+import VehicleAnimation from '../ui/VehicleAnimation';
 import truckAnimation from '../../assets/animations/truck-animation.json';
 import BusinessAdvantageIcon from './BusinessAdvantageIcon';
 
@@ -197,7 +197,7 @@ const BusinessObjectivesSection: React.FC = () => {
               </div>
             </div>
             <div className="flex justify-center">
-              <Lottie
+              <VehicleAnimation
                 loop
                 animationData={truckAnimation}
                 play

@@ -1,8 +1,9 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
-import { getWhatsAppUrl } from '../../utils/whatsapp';
+import { useWhatsAppLink } from '../../utils/whatsapp';
 
 const WhatsAppButton = () => {
+  const getWhatsAppUrl = useWhatsAppLink();
   const [showTooltip, setShowTooltip] = useState(false);
 
   const handleTouch = () => {

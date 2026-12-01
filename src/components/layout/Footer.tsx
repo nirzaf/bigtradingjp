@@ -1,5 +1,5 @@
 import Instagram from '../ui/InstagramIcon';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { Mail, MapPin, Phone, Code } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -60,7 +60,7 @@ const Footer = () => {
             <h3 className="text-white font-display text-lg font-semibold mb-4">{t('footer.ourProducts')}</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/vehicles?category=vehicles" className="text-gray-300 hover:text-accent-500 transition-colors">
+                <Link to="/vehicles" search={{ category: 'vehicles' }} className="text-gray-300 hover:text-accent-500 transition-colors">
                   {t('footer.motorVehicles')}
                 </Link>
               </li>
@@ -70,12 +70,12 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/vehicles?category=Construction" className="text-gray-300 hover:text-accent-500 transition-colors">
+                <Link to="/vehicles" search={{ category: 'Construction' }} className="text-gray-300 hover:text-accent-500 transition-colors">
                   {t('footer.constructionMachinery')}
                 </Link>
               </li>
               <li>
-                <Link to="/vehicles?category=machinery" className="text-gray-300 hover:text-accent-500 transition-colors">
+                <Link to="/vehicles" search={{ category: 'machinery' }} className="text-gray-300 hover:text-accent-500 transition-colors">
                   {t('footer.heavyEquipment')}
                 </Link>
               </li>

@@ -1,9 +1,14 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import App from '../src/App';
+import { getRouter } from '../src/router';
+
+vi.mock('../src/utils/initialLanguage', async () => {
+  const { getLanguagePreference } = await import('../src/utils/storage');
+  return { getInitialLanguage: () => getLanguagePreference() === 'ja' ? 'ja' : 'en' };
+});
+
 let host: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -13,7 +18,12 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async()=>root.unmount()); host.remove(); });
 async function renderRoute(path:string) {
- await act(async()=>{ root.render(<HelmetProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></HelmetProvider>); });
+ const router = getRouter();
+ // The production document shell is covered by the browser smoke test.
+ router.routeTree.update({ shellComponent: ({ children }) => <>{children}</> });
+ router.update({ history: createMemoryHistory({ initialEntries: [path] }) });
+ await router.load();
+ await act(async () => { root.render(<RouterProvider router={router} />); });
  await vi.waitFor(async()=>{ await act(async()=>{ await new Promise(resolve=>setTimeout(resolve,20)); }); expect(host.querySelector('main h1, main h2')).not.toBeNull(); });
 }
 test('direct company route renders verified company profile', async()=>{
@@ -24,7 +34,7 @@ test('navigation changes actual content and resets scroll',async()=>{
  const link=Array.from(host.querySelectorAll('nav a')).find(a=>a.getAttribute('href')==='/contact') as HTMLAnchorElement;
  await act(async()=>link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,button:0})));
  await vi.waitFor(async()=>{await act(async()=>{await new Promise(resolve=>setTimeout(resolve,20));});expect(host.querySelector('#subject')).not.toBeNull();});
- expect(window.scrollTo).toHaveBeenCalledWith(0,0);
+ expect(window.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 0, left: 0 }));
 });
 test('query category filters catalog and preserves direct detail routing',async()=>{
  await renderRoute('/vehicles?category=Excavator');

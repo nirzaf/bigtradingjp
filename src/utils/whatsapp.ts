@@ -1,18 +1,12 @@
-/**
- * Creates a WhatsApp URL with the current page link and custom message
- * @param customMessage Optional custom message to prepend to the page link
- * @returns WhatsApp URL with the current page link
- */
-export const getWhatsAppUrl = (customMessage: string = ''): string => {
-  // Format the phone number for WhatsApp (remove spaces and dashes)
-  const phoneNumber = '+81804213-9008'.replace(/[-\\s]/g, '');
-  
-  // Get the current page URL
-  const currentUrl = window.location.href;
-  
-  // Create the message with the current page URL
-  const message = encodeURIComponent(`${customMessage} ${currentUrl}`);
-  
-  // Return the WhatsApp URL
-  return `https://wa.me/${phoneNumber}?text=${message}`;
-};
+import { useHydrated, useLocation } from '@tanstack/react-router';
+import { siteOrigin } from './siteMetadata';
+
+export function useWhatsAppLink() {
+  const location = useLocation();
+  const hydrated = useHydrated();
+  const currentUrl = hydrated
+    ? new URL(location.publicHref, window.location.origin).href
+    : new URL(`${location.pathname}${location.searchStr}`, siteOrigin).href;
+
+  return (message: string) => `https://wa.me/+818042139008?text=${encodeURIComponent(`${message} ${currentUrl}`)}`;
+}

@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import VehicleCard from '../vehicles/VehicleCard';
 import { vehicles } from '../../data/vehicles';
@@ -7,13 +7,16 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 const VehicleGallery = () => {
   const { t, language } = useLanguage();
-  const [params, setParams] = useSearchParams();
-  const activeFilter = params.get('category') || 'all';
+  const navigate = useNavigate();
+  const to = useLocation({ select: ({ pathname }) => pathname === '/' ? '/' : '/vehicles' });
+  const activeFilter = useSearch({ strict: false, select: (search) => search.category }) || 'all';
   const filteredVehicles = vehicles.filter(v => activeFilter === 'all' ||
     (activeFilter === 'vehicles' && ['Sedan', 'SUV', 'Coupe', 'Convertible', 'Truck', 'Van'].includes(v.bodyType)) ||
     (activeFilter === 'machinery' && ['Construction', 'Excavator', 'Bulldozer'].includes(v.bodyType)) ||
     v.bodyType === activeFilter || v.fuelType === activeFilter);
-  const filterVehicles = (category: string) => setParams(category === 'all' ? {} : { category });
+  const filterVehicles = (category: string) => {
+    void navigate({ to, search: { category: category === 'all' ? undefined : category } });
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
