@@ -1,5 +1,7 @@
 # BIG TRADING - Codebase Enhancement: Japanese Translation, Package Updates & README Improvements
 
+> Historical requirements and package snapshots. See the [README](../README.md) and [dependency notes](DEPENDENCIES.md) for the current stack and verification commands.
+
 ## SEVERITY
 P2 - Medium (Maintainability, internationalization quality, documentation accuracy, and dependency management)
 

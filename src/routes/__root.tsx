@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react';
-import { HeadContent, Outlet, Scripts, createRootRoute, useRouter } from '@tanstack/react-router';
+import { HeadContent, Outlet, Scripts, createRootRoute, useLocation, useRouter } from '@tanstack/react-router';
 import { Analytics } from '@vercel/analytics/react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
@@ -9,18 +9,20 @@ import { LanguageProvider } from '../contexts/LanguageContext';
 import NotFoundPage from '../pages/NotFoundPage';
 import { getInitialLanguage } from '../utils/initialLanguage';
 import { siteOrigin } from '../utils/siteMetadata';
+import { getSite } from '../server/site';
 import '../index.css';
 
 const description = 'Leading exporter of high-quality Japanese vehicles, construction machinery, and spare parts. Specialized in Mitsubishi, Toyota, Komatsu, and Caterpillar.';
 
 export const Route = createRootRoute({
   beforeLoad: () => ({ language: getInitialLanguage() }),
-  head: () => ({
+  loader: () => getSite(),
+  head: ({ loaderData, match }) => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'BIG TRADING - Exporter of Motor Vehicles, Spare Parts and Machinery' },
-      { name: 'description', content: description },
+      { title: loaderData?.settings.seoTitle?.[match.context.language] ?? loaderData?.settings.seoTitle?.en ?? 'BIG TRADING - Exporter of Motor Vehicles, Spare Parts and Machinery' },
+      { name: 'description', content: loaderData?.settings.seoDescription?.[match.context.language] ?? loaderData?.settings.seoDescription?.en ?? description },
       { name: 'keywords', content: 'vehicle export, Japanese cars, construction machinery, Mitsubishi, Toyota, Komatsu, Caterpillar, spare parts, used vehicles, international shipping' },
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: 'BIG TRADING' },
@@ -29,7 +31,7 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:description', content: description },
     ],
-    links: [{ rel: 'icon', type: 'image/png', href: '/images/logo.png' }],
+    links: [{ rel: 'icon', type: 'image/png', href: loaderData?.aliases[loaderData.settings.favicon?.en ?? '/images/logo.png'] ?? loaderData?.settings.favicon?.en ?? '/images/logo.png' }],
   }),
   shellComponent: Document,
   component: SiteLayout,
@@ -44,7 +46,7 @@ function Document({ children }: { children: ReactNode }) {
       <head><HeadContent /></head>
       <body>
         {children}
-        <Analytics />
+        {import.meta.env.MODE !== 'cloudflare' && <Analytics />}
         <Scripts />
       </body>
     </html>
@@ -54,11 +56,13 @@ function Document({ children }: { children: ReactNode }) {
 function SiteLayout() {
   const { language } = Route.useRouteContext();
   const router = useRouter();
+  const site = Route.useLoaderData();
+  const admin = useLocation({ select: ({ pathname }) => pathname === '/admin' || pathname.startsWith('/admin/') });
   const refreshMetadata = useCallback(() => { void router.invalidate(); }, [router]);
 
   return (
-    <LanguageProvider initialLanguage={language} onLanguageChange={refreshMetadata}>
-      <div className="flex flex-col min-h-screen">
+    <LanguageProvider initialLanguage={language} onLanguageChange={refreshMetadata} siteContent={site?.content} siteSettings={site?.settings} mediaAliases={site?.aliases}>
+      {admin ? <><Outlet /><FloatingLanguageSwitcher /></> : <div className="flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-grow">
           <Outlet />
@@ -66,7 +70,7 @@ function SiteLayout() {
         <Footer />
         <WhatsAppButton />
         <FloatingLanguageSwitcher />
-      </div>
+      </div>}
     </LanguageProvider>
   );
 }

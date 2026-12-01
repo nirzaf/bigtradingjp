@@ -1,7 +1,8 @@
+import MediaImage from '../ui/MediaImage';
 import { Link } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Circle, CalendarClock, Gauge, MessageCircle } from 'lucide-react';
-import { Vehicle } from '../../types/vehicle';
+import type { PublicVehicle as Vehicle } from '../../server/catalog.server';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 interface VehicleCardProps {
@@ -10,35 +11,16 @@ interface VehicleCardProps {
 }
 
 const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   // Price removed as requested
 
   // Format mileage with commas
-  const formattedMileage = new Intl.NumberFormat('en-US').format(vehicle.mileage);
+  const hours = vehicle.operatingHours ?? null;
+  const reading = hours ?? vehicle.mileage;
+  const formattedMileage = reading === null ? '—' : new Intl.NumberFormat(language).format(reading);
+  const hoursLabel = language === 'ja' ? '稼働時間' : 'Operating hours';
+  const unit = reading === null ? '' : hours !== null ? (language === 'ja' ? '時間' : 'h') : 'km';
   
-  // Get the appropriate description based on vehicle type
-  const getVehicleDescription = (vehicle: Vehicle) => {
-    const make = vehicle.make.toLowerCase();
-    const model = vehicle.model.toLowerCase();
-    
-    if (make === 'mitsubishi' && model.includes('lancer')) {
-      return t('vehicles.lancer.description');
-    } else if (make === 'toyota' && model.includes('allion')) {
-      return t('vehicles.allion.description');
-    } else if (make === 'komatsu' && model.includes('wa70')) {
-      return t('vehicles.komatsu.wa70.description');
-    } else if (make === 'caterpillar' && model.includes('320gc')) {
-      return t('vehicles.caterpillar.320gc.description');
-    } else if (make === 'komatsu' && model.includes('d51px')) {
-      return t('vehicles.komatsu.d51px.description');
-    } else if (make === 'caterpillar' && model.includes('140m')) {
-      return t('vehicles.caterpillar.140m.description');
-    } else {
-      // Fallback to original description if no translation is available
-      return vehicle.description.substring(0, 100) + '...';
-    }
-  };
-
   return (
     <motion.div
       className="card h-full flex flex-col"
@@ -49,9 +31,9 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
     >
       <Link to="/vehicles/$vehicleId" params={{ vehicleId: vehicle.id }} className="block h-full">
         <div className="relative h-48 md:h-56 lg:h-64 overflow-hidden">
-          <img
+          <MediaImage sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" loading="lazy"
             src={vehicle.images.main}
-            alt={`${vehicle.make} ${vehicle.model}`}
+            alt={vehicle.imageAlt?.[0] || vehicle.title || `${vehicle.make} ${vehicle.model}`}
             className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
           />
           {vehicle.sold && (
@@ -62,10 +44,10 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
         </div>
         <div className="p-4 flex-grow flex flex-col">
           <h3 className="text-lg font-display font-semibold text-primary-900 mb-1">
-            {vehicle.make} {vehicle.model}
+            {vehicle.title || `${vehicle.make} ${vehicle.model}`}
           </h3>
           <p className="text-sm text-secondary-600 mb-4 line-clamp-2">
-            {getVehicleDescription(vehicle)}
+            {vehicle.description}
           </p>
 
           <div className="mt-auto">
@@ -76,7 +58,7 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
               </div>
               <div className="flex items-center text-sm text-secondary-700">
                 <Gauge className="w-4 h-4 mr-1 text-accent-500" />
-                {t('vehicles.mileage')}: {formattedMileage} {t('vehicles.km')}
+                {hours !== null ? hoursLabel : t('vehicles.mileage')}: {formattedMileage} {unit}
               </div>
               <div className="flex items-center text-sm text-secondary-700">
                 <Circle className="w-4 h-4 mr-1 text-accent-500" />

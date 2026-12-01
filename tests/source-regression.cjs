@@ -17,8 +17,8 @@ test('category links carry filters and gallery reads them',()=>{
  assert.match(read('src/components/ui/CategoryGallery.tsx'),/search=\{\{ category: category\.filter \}\}/);
  assert.match(read('src/components/home/VehicleGallery.tsx'),/useSearch\(.*search\.category/);
 });
-test('contact draft does not report a simulated delivery',()=>{
- const s=read('src/pages/ContactPage.tsx');assert.match(s,/mailto:bigtradingjp@gmail.com/);assert.doesNotMatch(s,/setTimeout/);
+test('contact form persists an enquiry and retains direct email',()=>{
+ const s=read('src/pages/ContactPage.tsx');assert.match(s,/submitEnquiry/);assert.match(s,/mailto:/);assert.match(read('src/server/enquiries.ts'),/insert\(enquiries\)/);assert.doesNotMatch(s,/setTimeout/);
 });
 test('metric units and corrected profile',()=>{
  assert.doesNotMatch(read('src/data/vehicles.ts'),/mph/);
@@ -27,6 +27,9 @@ test('metric units and corrected profile',()=>{
  assert.match(read('src/contexts/LanguageContext.tsx'),/498-0801/);
 });
 test('sitemap routes exist and no fictional language subpaths',()=>{
- for(const match of read('public/sitemap.xml').matchAll(/bigtradingjp.com([^<]*)</g))assert.ok(registeredPaths.includes(match[1]));
+ const sitemap = read('src/routes/sitemap[.]xml.ts');
+ const staticPaths = sitemap.match(/const publicPaths = \[([^\]]+)\]/)[1];
+ for(const [, path] of staticPaths.matchAll(/'([^']+)'/g)) assert.ok(registeredPaths.includes(path));
+ assert.match(sitemap, /eq\(products.publication, 'published'\)/);
  assert.ok(registeredPaths.every(path => !path.startsWith('/ja/')));
 });

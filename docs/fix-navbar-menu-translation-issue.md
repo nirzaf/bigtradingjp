@@ -1,5 +1,7 @@
 # Fix Navbar Menu Translation Issue - Hardcoded English Text Not Translating to Japanese
 
+> Historical issue record. The current navbar uses TanStack Router links and the shared language provider for menu labels. Use the [development guidelines](development-guidelines.md) for routing changes.
+
 ## SEVERITY
 P1: High (Major functional error - core navigation feature not working as intended)
 

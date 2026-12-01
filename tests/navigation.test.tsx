@@ -9,6 +9,24 @@ vi.mock('../src/utils/initialLanguage', async () => {
   return { getInitialLanguage: () => getLanguagePreference() === 'ja' ? 'ja' : 'en' };
 });
 
+vi.mock('../src/server/site', () => ({
+  getSite: () => Promise.resolve({ settings: {}, content: {}, aliases: {}, banners: [] }),
+}));
+
+vi.mock('../src/server/catalog', async () => {
+  const { vehicles } = await import('../src/data/vehicles');
+  const { categories } = await import('../src/data/categories');
+  return {
+    getCatalog: async () => vehicles.map(({ price: _price, ...vehicle }) => vehicle),
+    getCatalogPage: async ({ data }: { data: { category?: string } }) => ({
+      vehicles: vehicles.filter((vehicle) => !data.category || vehicle.bodyType === data.category),
+      hasNext: false,
+    }),
+    getProduct: async ({ data }: { data: { id: string } }) => vehicles.find((vehicle) => vehicle.id === data.id) ?? null,
+    getCategoryGallery: async () => categories,
+  };
+});
+
 let host: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
@@ -42,7 +60,7 @@ test('query category filters catalog and preserves direct detail routing',async(
  expect(gallery.querySelectorAll('a[href^="/vehicles/"]').length).toBeGreaterThan(0);
  const all=Array.from(gallery.querySelectorAll('button')).find(b=>b.textContent==='All Vehicles')!;
  const count=gallery.querySelectorAll('a[href^="/vehicles/"]').length;
- await act(async()=>all.click()); expect(gallery.querySelectorAll('a[href^="/vehicles/"]').length).toBeGreaterThan(count);
+ await act(async()=>all.click()); await vi.waitFor(() => expect(gallery.querySelectorAll('a[href^="/vehicles/"]').length).toBeGreaterThan(count));
 });
 test('Japanese privacy content remains available',async()=>{
  localStorage.setItem('big_trading_language','ja');document.cookie='big_trading_language=ja;path=/';

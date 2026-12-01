@@ -1,3 +1,4 @@
+import MediaImage from './MediaImage';
 interface WideBannerProps {
   imageSrc: string;
   altText: string;
@@ -7,7 +8,7 @@ interface WideBannerProps {
 const WideBanner = ({ imageSrc, altText, link }: WideBannerProps) => {
   const bannerContent = (
     <div className="relative w-full overflow-hidden group shadow-lg">
-      <img
+      <MediaImage
         src={imageSrc}
         alt={altText}
         className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"

@@ -34,23 +34,28 @@ const terms = {
 };
 
 const TermsOfServicePage = () => {
-  const { language } = useLanguage();
+  const { language, t, setting } = useLanguage();
   const content = terms[language];
+  const text = (field: string, fallback: string) => {
+    const key = 'legal.terms.' + field;
+    const value = t(key);
+    return value === key ? fallback : value;
+  };
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} lang={language}>
-      <PageHeader title={content.title} />
+      <PageHeader title={text('title', content.title)} />
       <article className="container-custom max-w-4xl py-12 px-4 leading-relaxed">
-        <p className="font-medium text-primary-700 mb-4">{content.updated}</p>
-        <p>{content.intro}</p>
-        {content.sections.map(([heading, body], index) => <section key={heading} className="mt-8">
-          <h2 className="text-2xl font-display font-bold mb-3">{index + 1}. {heading}</h2>
-          <p>{body}</p>
+        <p className="font-medium text-primary-700 mb-4">{text('updated', content.updated)}</p>
+        <p>{text('intro', content.intro)}</p>
+        {content.sections.map(([heading, body], index) => <section key={text('section.' + index + '.heading', heading)} className="mt-8">
+          <h2 className="text-2xl font-display font-bold mb-3">{index + 1}. {text('section.' + index + '.heading', heading)}</h2>
+          <p>{text('section.' + index + '.body', body)}</p>
         </section>)}
         <section className="mt-8">
           <h2 className="text-2xl font-display font-bold mb-3">{content.contact}</h2>
-          <address className="not-italic">BIG TRADING CO., LTD. / 株式会社ビッグトレーディング<br />{content.address}<br />
-            <a className="underline" href="mailto:bigtradingjp@gmail.com">bigtradingjp@gmail.com</a><br />
-            <a className="underline" href="tel:+818042139008">+81 80-4213-9008</a>
+          <address className="not-italic">BIG TRADING CO., LTD. / 株式会社ビッグトレーディング<br />{setting('address')}<br />
+            <a className="underline" href={'mailto:' + setting('email')}>{setting('email')}</a><br />
+            <a className="underline" href={'tel:' + setting('phone').replace(/[^+\d]/g, '')}>{setting('phone')}</a>
           </address>
         </section>
       </article>

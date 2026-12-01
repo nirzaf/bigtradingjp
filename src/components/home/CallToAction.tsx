@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const CallToAction = () => {
-  const { t } = useLanguage();
+  const { t, setting } = useLanguage();
   return (
     <section className="relative py-12 overflow-hidden" style={{ background: 'linear-gradient(135deg, #1844C6 0%, #3E5AC1 100%)' }}>
       {/* Animated floating elements */}
@@ -46,7 +46,7 @@ const CallToAction = () => {
 
             <div className="md:w-2/5 flex flex-col sm:flex-row md:flex-col gap-3">
               <motion.a
-                href="tel:+81804213-9008"
+                href={'tel:' + setting('phone').replace(/[^+\d]/g, '')}
                 className="group flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-white font-medium text-sm transition-all duration-300 relative overflow-hidden"
                 style={{ background: '#F76C09' }}
                 whileHover={{ scale: 1.03 }}

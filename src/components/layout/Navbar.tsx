@@ -1,3 +1,4 @@
+import MediaImage from '../ui/MediaImage';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { Menu, X, Phone, Globe, Car } from 'lucide-react';
@@ -16,7 +17,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const locationKey = useLocation({ select: (location) => location.state.__TSR_key ?? location.href });
-  const { t } = useLanguage();
+  const { t, setting, mediaUrl } = useLanguage();
 
   // Route-keyed state closes the menu on navigation without an effect render.
   const isOpen = openRoute === locationKey;
@@ -65,8 +66,8 @@ const Navbar = () => {
               whileHover={{ rotate: [0, -10, 10, -10, 0], scale: 1.05 }}
               transition={{ duration: 0.5 }}
             >
-              <img
-                src="/images/logo.png"
+              <MediaImage
+                src={mediaUrl(setting("logo"))}
                 alt="Bigtrading Logo"
                 className="h-12 w-auto drop-shadow-md transition-all duration-300 group-hover:drop-shadow-xl"
                 style={{ clipPath: 'inset(0 0 13% 0)' }}
@@ -128,7 +129,7 @@ const Navbar = () => {
             </div>
 
             <motion.a
-              href="tel:+81804213-9008"
+              href={'tel:' + setting('phone').replace(/[^+\d]/g, '')}
               className="ml-6 flex items-center gap-2 px-4 py-2 bg-[#F76C09] text-white rounded-full shadow-md hover:shadow-lg transition-all duration-300 hover:bg-[#E77D2E]"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -226,7 +227,7 @@ const Navbar = () => {
                 </div>
 
                 <a
-                  href="tel:+81804213-9008"
+                  href={'tel:' + setting('phone').replace(/[^+\d]/g, '')}
                   className="flex items-center justify-center gap-2 w-full py-3 bg-[#F76C09] text-white rounded-xl shadow-md hover:bg-[#E77D2E] transition-colors duration-300"
                 >
                   <Phone size={16} />

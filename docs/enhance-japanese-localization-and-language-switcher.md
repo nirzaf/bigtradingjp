@@ -1,5 +1,7 @@
 # Enhance Japanese Localization Quality and Update Language Switcher UI
 
+> Historical localization proposal. The current app renders the initial language from a cookie and synchronizes it with browser storage after hydration. See the [development guidelines](development-guidelines.md) for current routing and localization guidance.
+
 ## SEVERITY
 P2 - Medium (Maintainability, user experience improvement, localization quality)
 
@@ -108,12 +110,12 @@ const getFlag = () => {
 4. The `showLabel` prop still controls text visibility as expected
 5. All animations and transitions remain smooth and functional
 6. No breaking changes to the component API or translation system
-7. Application builds successfully with `npm run build`
+7. Application builds successfully with `bun run build`
 8. Language switching works correctly in both navbar and floating switcher contexts
 
 ## VERIFICATION STEPS
-1. **Build Test**: Run `npm run build` to confirm no TypeScript or build errors
-2. **Development Test**: Run `npm run dev` and verify:
+1. **Build Test**: Run `bun run typecheck` and `bun run build` to check types and the production build
+2. **Development Test**: Run `bun run dev` and verify:
    - Switch between English and Japanese multiple times using both switchers
    - Confirm the English flag displays as 🇬🇧 (not 🇺🇸)
    - Confirm the Japanese flag displays as 🇯🇵

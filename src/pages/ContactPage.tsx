@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useHydrated } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock, Send } from 'lucide-react';
 
+import { submitEnquiry } from '../server/enquiries';
 import PageHeader from '../components/ui/PageHeader';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -13,8 +15,9 @@ interface FormData {
   message: string;
 }
 
-const ContactPage = () => {
-  const { t, language } = useLanguage();
+const ContactPage = ({ productId }: { productId?: string }) => {
+  const { t, language, setting } = useLanguage();
+  const hydrated = useHydrated();
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
@@ -34,13 +37,28 @@ const ContactPage = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const body = `${language === 'ja' ? 'お名前' : 'Name'}: ${formData.name}\nEmail: ${formData.email}\n${language === 'ja' ? '電話番号' : 'Phone'}: ${formData.phone}\n\n${formData.message}`;
-    window.location.href = `mailto:bigtradingjp@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(body)}`;
-    setFormStatus({ success: language === 'ja'
-      ? 'メールアプリで下書きを確認し、送信してください。このフォームからはまだ送信されていません。アプリが開かない場合は、bigtradingjp@gmail.com に直接メールしてください。'
-      : 'Review and send the draft in your email app. This form has not sent your message. If no app opens, email bigtradingjp@gmail.com directly.' });
+    const fields = new FormData(e.currentTarget);
+    setSubmitting(true);
+    setFormStatus({});
+    try {
+      const result = await submitEnquiry({ data: {
+        ...formData,
+        productId,
+        country: String(fields.get('country') ?? ''),
+        website: String(fields.get('website') ?? ''),
+      } });
+      if (!result.accepted) throw new Error('Enquiry rejected');
+      setFormStatus({ success: language === 'ja' ? 'お問い合わせを受け付けました。' : 'Your enquiry was received.' });
+      setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+    } catch {
+      setFormStatus({ error: language === 'ja' ? '送信できませんでした。時間をおいて再試行するか、直接ご連絡ください。' : 'We could not receive your enquiry. Try again later or contact us directly.' });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -77,7 +95,7 @@ const ContactPage = () => {
                   <div>
                     <h3 className="text-lg font-medium text-primary-900 mb-1">{t('contact.officeAddress')}</h3>
                     <p className="text-secondary-700">
-                      {language === 'ja' ? '〒498-0801 三重県桑名郡木曽岬町加路戸553' : '〒498-0801, 553 Karoto, Kisosaki-cho, Kuwana-gun, Mie Prefecture, Japan'}
+                      {setting('address')}
                     </p>
                   </div>
                 </div>
@@ -89,8 +107,8 @@ const ContactPage = () => {
                   <div>
                     <h3 className="text-lg font-medium text-primary-900 mb-1">{t('contact.phoneNumber')}</h3>
                     <p className="text-secondary-700">
-                      <a href="tel:+81804213-9008" className="hover:text-primary-800 transition-colors">
-                        +81 80-4213-9008
+                      <a href={'tel:' + setting('phone').replace(/[^+\d]/g, '')} className="hover:text-primary-800 transition-colors">
+                        {setting('phone')}
                       </a>
                     </p>
                   </div>
@@ -103,8 +121,8 @@ const ContactPage = () => {
                   <div>
                     <h3 className="text-lg font-medium text-primary-900 mb-1">{t('contact.emailAddress')}</h3>
                     <p className="text-secondary-700">
-                      <a href="mailto:bigtradingjp@gmail.com" className="hover:text-primary-800 transition-colors">
-                        bigtradingjp@gmail.com
+                      <a href={'mailto:' + setting('email')} className="hover:text-primary-800 transition-colors">
+                        {setting('email')}
                       </a>
                     </p>
                   </div>
@@ -117,19 +135,7 @@ const ContactPage = () => {
                   <div>
                     <h3 className="text-lg font-medium text-primary-900 mb-1">{t('contact.businessHours')}</h3>
                     <p className="text-secondary-700">
-                      {language === 'en' ? (
-                        <>
-                          Monday - Friday: 9:00 AM - 6:00 PM (JST)<br />
-                          Saturday: 10:00 AM - 4:00 PM (JST)<br />
-                          Sunday: Closed
-                        </>
-                      ) : (
-                        <>
-                          月曜日〜金曜日：午前9時〜午後6時（日本時間）<br />
-                          土曜日：午前10時〜午後4時（日本時間）<br />
-                          日曜日：休業
-                        </>
-                      )}
+                      <span className="whitespace-pre-line">{setting('hours')}</span>
                     </p>
                   </div>
                 </div>
@@ -166,8 +172,14 @@ const ContactPage = () => {
                   </motion.div>
                 )}
 
-                <p className="text-sm text-secondary-700 mb-6">{language === 'ja' ? 'このフォームはメールアプリで下書きを作成します。内容を確認して送信してください。' : 'This form prepares a draft in your email app for you to review and send.'}</p>
+                <p className="text-sm text-secondary-700 mb-6">{language === 'ja' ? '会社へのお問い合わせを送信できます。' : 'Send your enquiry to our team.'}</p>
                 <form onSubmit={handleSubmit}>
+                  {productId && <p className="mb-3 text-sm">{language === 'ja' ? '商品番号' : 'Product reference'} {productId}</p>}
+                  <div hidden><input type="text" name="website" tabIndex={-1} autoComplete="off" /></div>
+                  <label className="mb-4 block">
+                    {language === 'ja' ? '国・地域（任意）' : 'Country or region (optional)'}
+                    <input name="country" maxLength={80} autoComplete="country-name" className="mt-1 block w-full rounded border border-gray-300 p-2" />
+                  </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                     <div>
                       <label htmlFor="name" className="block text-sm font-medium text-secondary-700 mb-1">
@@ -252,7 +264,7 @@ const ContactPage = () => {
 
                   <div>
                     <button
-                      type="submit"
+                      type="submit" disabled={!hydrated || submitting}
                       className="flex items-center justify-center w-full md:w-auto px-6 py-3 bg-primary-800 text-white rounded-md font-medium hover:bg-primary-700"
                     >
                       <Send className="w-5 h-5 mr-2" />

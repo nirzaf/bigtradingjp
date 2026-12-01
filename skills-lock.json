@@ -1,6 +1,83 @@
 {
   "version": 2,
   "skills": {
+    "ai-tasks": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/ai-tasks/SKILL.md",
+      "computedHash": "815d8ff160e415b52b85651363183b9d2e750e1409cba98635ca391f11ed6d2c"
+    },
+    "asset-access-control": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/asset-access-control/SKILL.md",
+      "computedHash": "02142283922945632ab403ad475cdc60d9e28ff892897764d716577cecd1324f"
+    },
+    "imagekit-integrations": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/imagekit-integrations/SKILL.md",
+      "computedHash": "c80e499d7fad9429ac64ad9b629272d4a2f1f2b1342af082c75898d9a4c945fa"
+    },
+    "mcp-preflight": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/mcp-preflight/SKILL.md",
+      "computedHash": "be46d293d6cd61761fba56f86a5fb97b4e31ab9fa0dace73d70f626a7526ed03"
+    },
+    "neon": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon/SKILL.md",
+      "computedHash": "457382e7b5cdb73241958c801a5aeb1fc7b82709bd287340b66b1fa29f47ca9c"
+    },
+    "neon-ai-gateway": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon-ai-gateway/SKILL.md",
+      "computedHash": "5124cb9f0ca1417f1b185504f854360570ce2e75ad38a29615a06e66884d6dd1"
+    },
+    "neon-auth": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon-auth/SKILL.md",
+      "computedHash": "81c1fdecc6bca04edc77d85379ceb21f9da5b6315217d19d83cab2fb2f068adf"
+    },
+    "neon-functions": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon-functions/SKILL.md",
+      "computedHash": "6ec12cc01706f8062dfe90dc7d1d13e30089d00efe5b7cccbd8dcd80bcb20ff5"
+    },
+    "neon-object-storage": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon-object-storage/SKILL.md",
+      "computedHash": "257069dffd0080b5265b9d3d2162d3e45d6581bd26d25449d8de05bb7a2ac687"
+    },
+    "neon-postgres": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon-postgres/SKILL.md",
+      "computedHash": "0e1db49f25e9208cb24fa2084a542d52d60a85c09271b915acc3dad6901de6a0"
+    },
+    "neon-realtime": {
+      "source": "neondatabase/agent-skills",
+      "commit": "a41ede6bd5f3d90b7dfd963283675d386558bee7",
+      "sourceType": "github",
+      "skillPath": "skills/neon-realtime/SKILL.md",
+      "computedHash": "7c055573fbfa784959800d81485819e51dd11f20e788a0258b84a6ab39d3cd0f"
+    },
     "react-start": {
       "source": "TanStack/router",
       "commit": "7d3d3cac8c8d89a117a2c9eb879593e0b73c3fbe",
@@ -8,12 +85,40 @@
       "skillPath": "packages/react-start/skills/react-start/SKILL.md",
       "computedHash": "757c0b3d44f3ab6d5f7c7e3143d4ed9ad2b478efbb587d2d9225518f530af8d5"
     },
+    "search-assets": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/search-assets/SKILL.md",
+      "computedHash": "8b4959bfd0db8869bb9362ecf4ae0ad3c8bd0bd126efb12373da550f53006764"
+    },
+    "search-docs": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/search-docs/SKILL.md",
+      "computedHash": "56f0d939f6c193d5e17de50aaf5652a40a5e0dbee1a3485c8f42f0fafe013026"
+    },
     "start-core": {
       "source": "TanStack/router",
       "commit": "7d3d3cac8c8d89a117a2c9eb879593e0b73c3fbe",
       "sourceType": "github",
       "skillPath": "packages/start-client-core/skills/start-core/SKILL.md",
       "computedHash": "07a97186cd2e03dfea5a10b64d284b18fc4322c3b6b61174d4a5cb95cb3a13d6"
+    },
+    "transformation-builder": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/transformation-builder/SKILL.md",
+      "computedHash": "bcf18b2e389105652ae57aacc94d567a5293de46671e4167bbe43da52f623196"
+    },
+    "upload-files": {
+      "source": "imagekit-developer/skills",
+      "commit": "82af4597aa4be2fd37f86f3ca282830dfba30efc",
+      "sourceType": "github",
+      "skillPath": "skills/upload-files/SKILL.md",
+      "computedHash": "d429d9e780ca50154f906e4e54f2466412a215b5796a0240f3508006a4ad52c7"
     }
   }
 }

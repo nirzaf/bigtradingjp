@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Calendar, Gauge, Car, Info, SprayCan, Settings, Check } from 'lucide-react';
 import { useWhatsAppLink } from '../utils/whatsapp';
 import { useLanguage } from '../contexts/LanguageContext';
-import type { Vehicle } from '../types/vehicle';
+import type { PublicVehicle as Vehicle } from '../server/catalog.server';
 import ImageGallery from '../components/vehicles/ImageGallery';
 
 export function VehicleNotFound() {
@@ -20,10 +20,14 @@ export function VehicleNotFound() {
   );
 }
 
-const VehicleDetailPage = ({ vehicle }: { vehicle: Vehicle }) => {
+const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: boolean }) => {
   const { t, language } = useLanguage();
   const getWhatsAppUrl = useWhatsAppLink();
-  const formattedMileage = new Intl.NumberFormat('en-US').format(vehicle.mileage);
+  const hours = vehicle.operatingHours ?? null;
+  const reading = hours ?? vehicle.mileage;
+  const formattedMileage = reading === null ? '—' : new Intl.NumberFormat(language).format(reading);
+  const hoursLabel = language === 'ja' ? '稼働時間' : 'Operating hours';
+  const unit = reading === null ? '' : hours !== null ? (language === 'ja' ? '時間' : 'h') : 'km';
   const allImages = [vehicle.images.main, ...vehicle.images.gallery];
 
   return (
@@ -39,11 +43,14 @@ const VehicleDetailPage = ({ vehicle }: { vehicle: Vehicle }) => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
             <div>
               <h1 className="text-3xl md:text-4xl font-display font-bold mb-2 text-white">
-                {vehicle.make} {vehicle.model}
+                {vehicle.title || `${vehicle.make} ${vehicle.model}`}
               </h1>
               <p className="text-accent-400 text-lg md:text-xl font-semibold">
                 {t('vehicle.contactForPricing')}
               </p>
+              {!preview && <Link to="/contact" search={{ product: vehicle.id }} className="mt-2 inline-block text-sm text-white underline">
+                {language === 'ja' ? 'この商品についてお問い合わせ' : 'Enquire about this product'}
+              </Link>}
             </div>
             <div className="mt-4 md:mt-0">
               <a
@@ -74,6 +81,7 @@ const VehicleDetailPage = ({ vehicle }: { vehicle: Vehicle }) => {
             <div className="lg:col-span-2">
               <ImageGallery
                 images={allImages}
+                imageAlt={vehicle.imageAlt}
                 alt={`${vehicle.make} ${vehicle.model}`}
               />
 
@@ -83,40 +91,18 @@ const VehicleDetailPage = ({ vehicle }: { vehicle: Vehicle }) => {
                   {t('vehicle.about')}
                 </h2>
                 <p className="text-secondary-700 mb-6">
-                  {t('vehicle.lancer.description')}
+                  {vehicle.description}
                 </p>
 
                 {/* Features List */}
                 <h3 className="text-xl font-display font-semibold mb-3">{t('vehicle.keyFeatures')}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-8">
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.recaro')}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.suspension')}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.carbon')}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.lsd')}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.exhaust')}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.wheels')}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Check className="w-5 h-5 text-success-500 mr-2 flex-shrink-0" />
-                    <span>{t('vehicle.turbo')}</span>
-                  </div>
+                  {vehicle.features.map((feature, index) => (
+                    <div key={index} className="flex items-center">
+                      <Check className="w-5 h-5 mr-2 text-primary-700" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -144,9 +130,9 @@ const VehicleDetailPage = ({ vehicle }: { vehicle: Vehicle }) => {
                     <div className="flex justify-between py-2 border-b border-gray-200">
                       <div className="flex items-center text-secondary-700">
                         <Gauge className="w-5 h-5 mr-2 text-primary-700" />
-                        {t('vehicle.mileage')}
+                        {hours !== null ? hoursLabel : t('vehicle.mileage')}
                       </div>
-                      <div className="font-medium">{formattedMileage} km</div>
+                      <div className="font-medium">{formattedMileage} {unit}</div>
                     </div>
 
                     <div className="flex justify-between py-2 border-b border-gray-200">

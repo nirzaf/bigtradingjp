@@ -1,10 +1,11 @@
+import MediaImage from '../ui/MediaImage';
 import Instagram from '../ui/InstagramIcon';
 import { Link } from '@tanstack/react-router';
 import { Mail, MapPin, Phone, Code } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 
 const Footer = () => {
-  const { t } = useLanguage();
+  const { t, setting, mediaUrl } = useLanguage();
   return (
     <footer className="bg-primary-900 text-white pt-12 pb-6"> {/* Violet Blue */}
       <div className="container-custom">
@@ -12,7 +13,7 @@ const Footer = () => {
           {/* Logo and About */}
           <div className="md:col-span-4">
             <Link to="/" className="flex items-center space-x-2 mb-4">
-              <img src="/images/logo.png" alt="Bigtrading Logo" className="h-8 w-auto" style={{ clipPath: 'inset(0 0 13% 0)' }} />
+              <MediaImage src={mediaUrl(setting("logo"))} alt="Bigtrading Logo" className="h-8 w-auto" style={{ clipPath: 'inset(0 0 13% 0)' }} />
               <div className="flex flex-col">
                 <span className="text-xl font-display font-bold text-white uppercase tracking-wider">
                   BIG TRADING CO., LTD.
@@ -26,7 +27,7 @@ const Footer = () => {
               {t('footer.companyDescription')}
             </p>
             <div className="flex space-x-4">
-              <a href="https://www.instagram.com/bigjapan_jdm/?igsh=MXJqa2x1N3c1MTV0bw%3D%3D&utm_source=qr" target="_blank" rel="noreferrer" className="text-gray-300 hover:text-accent-500 transition-colors"> {/* Pumpkin */}
+              <a href={setting('instagram')} target="_blank" rel="noreferrer" className="text-gray-300 hover:text-accent-500 transition-colors"> {/* Pumpkin */}
                 <Instagram className="w-5 h-5" />
                 <span className="sr-only">Instagram</span>
               </a>
@@ -89,19 +90,19 @@ const Footer = () => {
               <li className="flex items-start">
                 <MapPin className="w-5 h-5 text-accent-500 mr-2 mt-0.5" />
                 <span className="text-gray-300">
-                  〒498-0801, 553 Karoto, Kisosaki-cho, Kuwana-gun, Mie Prefecture, Japan
+                  {setting('address')}
                 </span>
               </li>
               <li className="flex items-center">
                 <Phone className="w-5 h-5 text-accent-500 mr-2" />
-                <a href="tel:+81804213-9008" className="text-gray-300 hover:text-accent-500 transition-colors">
-                  +81 80-4213-9008
+                <a href={'tel:' + setting('phone').replace(/[^+\d]/g, '')} className="text-gray-300 hover:text-accent-500 transition-colors">
+                  {setting('phone')}
                 </a>
               </li>
               <li className="flex items-center">
                 <Mail className="w-5 h-5 text-accent-500 mr-2" />
-                <a href="mailto:bigtradingjp@gmail.com" className="text-gray-300 hover:text-accent-500 transition-colors">
-                  bigtradingjp@gmail.com
+                <a href={'mailto:' + setting('email')} className="text-gray-300 hover:text-accent-500 transition-colors">
+                  {setting('email')}
                 </a>
               </li>
             </ul>

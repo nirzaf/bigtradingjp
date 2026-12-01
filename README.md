@@ -1,20 +1,5 @@
 # BIG TRADING - HEAVY MACHINERY TRADING REIMAGINED
 
-[![React](https://img.shields.io/badge/React-18.3.1-61dafb)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5.3-3178c6)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.3.2-646cff)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.1-38bdf8)](https://tailwindcss.com/)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.0.3-0055ff)](https://www.framer.com/motion/)
-
-A modern, responsive web application for BIG TRADING, revolutionizing the heavy machinery trading industry with innovative solutions for exporting high-quality Japanese vehicles, construction machinery, and spare parts with worldwide shipping services.
-# BIG TRADING - HEAVY MACHINERY TRADING REIMAGINED
-
-[![React](https://img.shields.io/badge/React-18.3.1-61dafb)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5.3-3178c6)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.3.6-646cff)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.1-38bdf8)](https://tailwindcss.com/)
-[![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.0.3-0055ff)](https://www.framer.com/motion/)
-
 A modern, responsive web application for BIG TRADING, showcasing heavy machinery and vehicle exports from Japan with multilingual support, SEO optimisations and smooth animations.
 
 ## 🌟 Revolutionary Features
@@ -65,6 +50,8 @@ PORT=4173 bun run start
 
 Vercel uses the TanStack Start framework preset and Nitro to build the server and static assets.
 
+For verification, run `bun run typecheck`, `bun run lint`, `bun run test`, and `bun run test:dom`. With the dev server running and Chromium installed via `bunx playwright install chromium`, run `bun run test:browser`. Set `SMOKE_BASE_URL=http://localhost:4173` to check the local production server.
+
 ## 🌐 Project Structure
 
 ```
@@ -76,7 +63,10 @@ Vercel uses the TanStack Start framework preset and Nitro to build the server an
 │   ├── contexts/      # React contexts (language, theme)
 │   ├── data/          # Static data files
 │   ├── pages/         # Page components
-│   ├── routes/        # TanStack Start route definitions
+│   ├── routes/        # TanStack Start route definitions and metadata
+│   ├── router.tsx     # Router factory
+│   ├── routeTree.gen.ts # Generated route tree
+│   ├── client.tsx     # Hydration and legacy hash links
 │   ├── styles/        # Global styles
 │   ├── types/         # TypeScript type definitions
 │   └── utils/         # Utility functions
@@ -86,7 +76,7 @@ Vercel uses the TanStack Start framework preset and Nitro to build the server an
 
 ## 🌍 Internationalization
 
-The application supports both English and Japanese languages. All user-facing strings are managed through the `LanguageContext` to ensure consistent translations across the application.
+The application supports both English and Japanese languages. The shared language provider manages the current language. Server rendering reads the saved language cookie, and the client synchronizes the preference with browser storage. The home and vehicle-detail routes use that preference for localized metadata.
 
 ## 🎨 Design System
 
@@ -110,3 +100,20 @@ The application is built with a mobile-first mindset, ensuring optimal user expe
 - Fluid typography with rem units
 - Optimized assets for various screen sizes
 - Touch-friendly interactive elements
+
+## Platform database and media
+
+Use a Neon Free project and an isolated branch for previews. Copy `.env.example` to `.env.local` and fill in the pooled `DATABASE_URL`, direct `DATABASE_URL_DIRECT`, application origin in `BETTER_AUTH_URL`, a strong `BETTER_AUTH_SECRET`, and the private ImageKit key. Local and deployed secrets belong in ignored environment files or the hosting provider's secret store.
+
+```sh
+bun --env-file=.env.local run db:migrate
+bun --env-file=.env.local run db:import
+bun --env-file=.env.local run db:import-images
+bun --env-file=.env.local run dev
+```
+
+The catalog import preserves existing product IDs and existing edits. The image import uses repository content hashes and records each original path as an alias. Existing bookmarked image paths continue to resolve from `public/`. Confirm ImageKit storage and delivery usage before adding large media collections.
+
+The public catalog uses published records in Neon. Staff sign in at `/admin/login`. Bootstrap the first administrator once by setting `ADMIN_NAME` and `ADMIN_EMAIL` for the target environment and piping a strong password from a protected prompt or password store into `bun --env-file=.env.local run db:admin`. The command refuses to run when an active administrator already exists. Further staff accounts are managed in the portal. Enquiries are saved in the database for staff follow-up.
+
+See the [platform runbook](docs/platform-runbook.md) for verification, deployment, and recovery.

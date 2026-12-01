@@ -1,5 +1,7 @@
 # Vite 7 Upgrade Migration
 
+> Historical proposal. The project now runs on Vite 8 with TanStack Start and Bun. See the [README](../README.md) for setup and deployment.
+
 ## SEVERITY
 P1 - High (Major framework upgrade requiring dependency updates and compatibility verification)
 

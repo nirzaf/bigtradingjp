@@ -1,4 +1,6 @@
+import { getCatalog, getCategoryGallery } from '../server/catalog';
 import { createFileRoute } from '@tanstack/react-router';
+import { Route as RootRoute } from './__root';
 import HomePage from '../pages/HomePage';
 import { pageHead, siteOrigin } from '../utils/siteMetadata';
 import { validateVehicleSearch } from '../utils/vehicleSearch';
@@ -48,5 +50,15 @@ export const Route = createFileRoute('/')({
       ],
     };
   },
-  component: HomePage,
+  loader: async ({ context }) => {
+    const [vehicles, categories] = await Promise.all([
+      getCatalog({ data: context.language }), getCategoryGallery({ data: context.language }),
+    ]);
+    return { vehicles, categories };
+  },
+  component: HomeRoute,
 });
+
+function HomeRoute() {
+  return <HomePage {...Route.useLoaderData()} banners={RootRoute.useLoaderData().banners} />;
+}

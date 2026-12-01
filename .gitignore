@@ -28,3 +28,13 @@ dist-ssr
 *.sw?
 
 *.tsbuildinfo
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
+.wrangler/
+.dev.vars*
+.vercel
+.env*

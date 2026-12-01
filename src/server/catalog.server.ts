@@ -1,0 +1,85 @@
+import { and, asc, eq, inArray, or } from 'drizzle-orm';
+import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { categories, media, productImages, products } from '../db/schema';
+import type { Language } from '../contexts/LanguageContext';
+import type { Vehicle } from '../types/vehicle';
+
+export type PublicVehicle = Omit<Vehicle, 'price' | 'mileage' | 'year' | 'transmission' | 'fuelType' | 'bodyType'> & {
+  mileage: number | null;
+  operatingHours?: number | null;
+  year: number | null;
+  transmission: string;
+  fuelType: string;
+  bodyType: string;
+  title?: string;
+  categoryFilter?: string | null;
+  imageAlt?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+};
+
+export type PublicCategory = { id: string; name: string; filter: string; image: string };
+
+export function catalogDatabase() {
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
+  return drizzle(neon(process.env.DATABASE_URL));
+}
+
+export async function readCatalog(language: Language, id?: string, draft = false, page?: { offset: number; category?: string }) {
+  const db = catalogDatabase();
+  const filter = page?.category;
+  const exact = filter ? or(eq(products.bodyType, filter), eq(products.fuelType, filter), eq(categories.filter, filter)) : undefined;
+  const category = filter === 'vehicles' ? or(exact, inArray(products.bodyType, ['Sedan', 'SUV', 'Coupe', 'Convertible', 'Truck', 'Van']))
+    : filter === 'machinery' ? or(exact, inArray(products.bodyType, ['Construction', 'Excavator', 'Bulldozer']))
+    : !filter || filter === 'all' ? undefined : exact;
+  const rows = await db.select({
+    id: products.id, title: products.title, description: products.description, make: products.make,
+    model: products.model, year: products.year, mileage: products.mileageKm, operatingHours: products.operatingHours,
+    transmission: products.transmission, fuelType: products.fuelType, color: products.color,
+    bodyType: products.bodyType, specifications: products.specifications, features: products.features,
+    seoTitle: products.seoTitle, seoDescription: products.seoDescription,
+    stock: products.stock, categoryFilter: categories.filter,
+  }).from(products).leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(draft ? undefined : eq(products.publication, 'published'), id === undefined ? undefined : eq(products.id, id), category))
+    .orderBy(asc(products.createdAt), asc(products.id)).limit(id === undefined ? (page ? 25 : 100) : 1).offset(page?.offset ?? 0);
+  if (!rows.length) return [];
+  const images = await db.select({ id: productImages.productId, url: media.url, alt: productImages.alt }).from(productImages)
+    .innerJoin(media, eq(media.id, productImages.mediaId))
+    .where(inArray(productImages.productId, rows.map((row) => row.id)))
+    .orderBy(asc(productImages.position));
+  const byProduct = new Map<string, typeof images>();
+  for (const image of images) {
+    const gallery = byProduct.get(image.id) ?? [];
+    gallery.push(image);
+    byProduct.set(image.id, gallery);
+  }
+  return rows.map((row): PublicVehicle => {
+    const all = byProduct.get(row.id) ?? [];
+    const [main, ...gallery] = all;
+    return {
+      id: row.id, title: row.title[language] || row.title.en, make: row.make ?? '', model: row.model ?? '',
+      year: row.year, mileage: row.mileage, operatingHours: row.operatingHours, transmission: row.transmission ?? '',
+      fuelType: row.fuelType ?? '', bodyType: row.bodyType ?? '', color: row.color ?? '',
+      description: row.description?.[language] || row.description?.en || '',
+      sold: row.stock === 'sold', categoryFilter: row.categoryFilter,
+      features: row.features.map((item) => item[language] || item.en),
+      images: { main: main?.url ?? '/images/logo.png', gallery: gallery.map(({ url }) => url) },
+      imageAlt: all.map(({ alt }) => alt?.[language] || alt?.en || ''),
+      seoTitle: row.seoTitle?.[language] || row.seoTitle?.en,
+      seoDescription: row.seoDescription?.[language] || row.seoDescription?.en,
+      specs: {
+        engine: row.specifications.engine ?? '', power: row.specifications.power ?? '',
+        acceleration: row.specifications.acceleration ?? '', topSpeed: row.specifications.topSpeed ?? '',
+      },
+    };
+  });
+}
+
+export async function readCategories(language: Language): Promise<PublicCategory[]> {
+  const rows = await catalogDatabase().select({
+    id: categories.id, name: categories.name, filter: categories.filter, image: media.url,
+  }).from(categories).leftJoin(media, eq(media.id, categories.imageId)).where(eq(categories.visible, true))
+    .orderBy(asc(categories.sortOrder), asc(categories.id)).limit(100);
+  return rows.map((row) => ({ ...row, name: row.name[language] || row.name.en, image: row.image ?? '/images/logo.png' }));
+}

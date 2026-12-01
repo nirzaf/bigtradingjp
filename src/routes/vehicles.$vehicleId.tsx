@@ -1,20 +1,19 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { translate } from '../contexts/LanguageContext';
-import { getVehicleById } from '../data/vehicles';
+import { getProduct } from '../server/catalog';
 import VehicleDetailPage, { VehicleNotFound } from '../pages/VehicleDetailPage';
 import { pageHead, siteOrigin } from '../utils/siteMetadata';
 
 export const Route = createFileRoute('/vehicles/$vehicleId')({
-  loader: ({ params }) => {
-    const vehicle = getVehicleById(params.vehicleId);
+  loader: async ({ params, context }) => {
+    const vehicle = await getProduct({ data: { id: params.vehicleId, language: context.language } });
     if (!vehicle) throw notFound();
     return vehicle;
   },
-  head: ({ loaderData: vehicle, match }) => {
+  head: ({ loaderData: vehicle }) => {
     if (!vehicle) return { meta: [{ title: 'Vehicle Not Found | BIG TRADING' }] };
 
-    const title = `${vehicle.make} ${vehicle.model} (${vehicle.year}) | BIG TRADING`;
-    const description = translate(match.context.language, 'vehicle.lancer.description');
+    const title = vehicle.seoTitle || `${vehicle.title ?? vehicle.make + " " + vehicle.model}${vehicle.year ? " (" + vehicle.year + ")" : ""} | BIG TRADING`;
+    const description = vehicle.seoDescription || vehicle.description;
     const image = new URL(vehicle.images.main, siteOrigin).href;
     const metadata = pageHead(`/vehicles/${vehicle.id}`, title, description, image);
 
@@ -34,14 +33,9 @@ export const Route = createFileRoute('/vehicles/$vehicleId')({
           vehicleIdentificationNumber: vehicle.id,
           modelDate: vehicle.year,
           vehicleEngine: { '@type': 'EngineSpecification', fuelType: vehicle.fuelType },
-          mileageFromOdometer: { '@type': 'QuantitativeValue', value: vehicle.mileage, unitCode: 'KMT' },
+          ...(vehicle.mileage !== null && { mileageFromOdometer: { '@type': 'QuantitativeValue', value: vehicle.mileage, unitCode: 'KMT' } }),
           brand: { '@type': 'Brand', name: vehicle.make },
           model: vehicle.model,
-          offers: {
-            '@type': 'Offer',
-            availability: vehicle.sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-            itemCondition: 'https://schema.org/UsedCondition',
-          },
           image,
         }),
       }],

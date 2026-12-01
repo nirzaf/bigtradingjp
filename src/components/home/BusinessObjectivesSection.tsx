@@ -28,7 +28,7 @@ interface AdvantageItem {
 }
 
 const BusinessObjectivesSection: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, setting } = useLanguage();
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.1,
@@ -346,7 +346,7 @@ const BusinessObjectivesSection: React.FC = () => {
                 </motion.a>
 
                 <motion.a
-                  href="tel:+81804213-9008"
+                  href={'tel:' + setting('phone').replace(/[^+\d]/g, '')}
                   className="btn group relative overflow-hidden bg-pumpkin text-white px-8 py-3 rounded-full font-semibold inline-flex items-center gap-2 shadow-lg hover:shadow-xl transition-all duration-300"
                   style={{ background: COLORS.pumpkin }}
                   whileHover={{ scale: 1.03 }}

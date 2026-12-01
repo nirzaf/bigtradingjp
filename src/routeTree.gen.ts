@@ -14,9 +14,16 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as CompanyInfoRouteImport } from './routes/company-info'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as VehiclesIndexRouteImport } from './routes/vehicles.index'
 import { Route as VehiclesVehicleIdRouteImport } from './routes/vehicles.$vehicleId'
+import { Route as ApiAdminMediaRouteImport } from './routes/api.admin.media'
+import { Route as ApiAdminRecordsRouteImport } from './routes/api.admin.records'
+import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
+import { Route as AdminProductsPreviewProductIdRouteImport } from './routes/admin.products.preview.$productId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -43,9 +50,24 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsOfServiceRoute = TermsOfServiceRouteImport.update({
   id: '/terms-of-service',
   path: '/terms-of-service',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VehiclesIndexRoute = VehiclesIndexRouteImport.update({
@@ -58,6 +80,27 @@ const VehiclesVehicleIdRoute = VehiclesVehicleIdRouteImport.update({
   path: '/vehicles/$vehicleId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminMediaRoute = ApiAdminMediaRouteImport.update({
+  id: '/api/admin/media',
+  path: '/api/admin/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminRecordsRoute = ApiAdminRecordsRouteImport.update({
+  id: '/api/admin/records',
+  path: '/api/admin/records',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminProductsPreviewProductIdRoute =
+  AdminProductsPreviewProductIdRouteImport.update({
+    id: '/admin/products/preview/$productId',
+    path: '/admin/products/preview/$productId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -65,9 +108,16 @@ export interface FileRoutesByFullPath {
   '/company-info': typeof CompanyInfoRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-of-service': typeof TermsOfServiceRoute
+  '/admin/login': typeof AdminLoginRoute
   '/vehicles/$vehicleId': typeof VehiclesVehicleIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/vehicles/': typeof VehiclesIndexRoute
+  '/api/admin/media': typeof ApiAdminMediaRoute
+  '/api/admin/records': typeof ApiAdminRecordsRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin/products/preview/$productId': typeof AdminProductsPreviewProductIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,9 +125,16 @@ export interface FileRoutesByTo {
   '/company-info': typeof CompanyInfoRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-of-service': typeof TermsOfServiceRoute
+  '/admin/login': typeof AdminLoginRoute
   '/vehicles/$vehicleId': typeof VehiclesVehicleIdRoute
+  '/admin': typeof AdminIndexRoute
   '/vehicles': typeof VehiclesIndexRoute
+  '/api/admin/media': typeof ApiAdminMediaRoute
+  '/api/admin/records': typeof ApiAdminRecordsRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin/products/preview/$productId': typeof AdminProductsPreviewProductIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,9 +143,16 @@ export interface FileRoutesById {
   '/company-info': typeof CompanyInfoRoute
   '/contact': typeof ContactRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-of-service': typeof TermsOfServiceRoute
+  '/admin/login': typeof AdminLoginRoute
   '/vehicles/$vehicleId': typeof VehiclesVehicleIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/vehicles/': typeof VehiclesIndexRoute
+  '/api/admin/media': typeof ApiAdminMediaRoute
+  '/api/admin/records': typeof ApiAdminRecordsRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/admin/products/preview/$productId': typeof AdminProductsPreviewProductIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -98,9 +162,16 @@ export interface FileRouteTypes {
     | '/company-info'
     | '/contact'
     | '/privacy-policy'
+    | '/sitemap.xml'
     | '/terms-of-service'
+    | '/admin/login'
     | '/vehicles/$vehicleId'
+    | '/admin/'
     | '/vehicles/'
+    | '/api/admin/media'
+    | '/api/admin/records'
+    | '/api/auth/$'
+    | '/admin/products/preview/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,9 +179,16 @@ export interface FileRouteTypes {
     | '/company-info'
     | '/contact'
     | '/privacy-policy'
+    | '/sitemap.xml'
     | '/terms-of-service'
+    | '/admin/login'
     | '/vehicles/$vehicleId'
+    | '/admin'
     | '/vehicles'
+    | '/api/admin/media'
+    | '/api/admin/records'
+    | '/api/auth/$'
+    | '/admin/products/preview/$productId'
   id:
     | '__root__'
     | '/'
@@ -118,9 +196,16 @@ export interface FileRouteTypes {
     | '/company-info'
     | '/contact'
     | '/privacy-policy'
+    | '/sitemap.xml'
     | '/terms-of-service'
+    | '/admin/login'
     | '/vehicles/$vehicleId'
+    | '/admin/'
     | '/vehicles/'
+    | '/api/admin/media'
+    | '/api/admin/records'
+    | '/api/auth/$'
+    | '/admin/products/preview/$productId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,9 +214,16 @@ export interface RootRouteChildren {
   CompanyInfoRoute: typeof CompanyInfoRoute
   ContactRoute: typeof ContactRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsOfServiceRoute: typeof TermsOfServiceRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   VehiclesVehicleIdRoute: typeof VehiclesVehicleIdRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   VehiclesIndexRoute: typeof VehiclesIndexRoute
+  ApiAdminMediaRoute: typeof ApiAdminMediaRoute
+  ApiAdminRecordsRoute: typeof ApiAdminRecordsRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  AdminProductsPreviewProductIdRoute: typeof AdminProductsPreviewProductIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -171,11 +263,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms-of-service': {
       id: '/terms-of-service'
       path: '/terms-of-service'
       fullPath: '/terms-of-service'
       preLoaderRoute: typeof TermsOfServiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vehicles/': {
@@ -192,6 +305,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VehiclesVehicleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/media': {
+      id: '/api/admin/media'
+      path: '/api/admin/media'
+      fullPath: '/api/admin/media'
+      preLoaderRoute: typeof ApiAdminMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/records': {
+      id: '/api/admin/records'
+      path: '/api/admin/records'
+      fullPath: '/api/admin/records'
+      preLoaderRoute: typeof ApiAdminRecordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/products/preview/$productId': {
+      id: '/admin/products/preview/$productId'
+      path: '/admin/products/preview/$productId'
+      fullPath: '/admin/products/preview/$productId'
+      preLoaderRoute: typeof AdminProductsPreviewProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -201,9 +342,16 @@ const rootRouteChildren: RootRouteChildren = {
   CompanyInfoRoute: CompanyInfoRoute,
   ContactRoute: ContactRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsOfServiceRoute: TermsOfServiceRoute,
+  AdminLoginRoute: AdminLoginRoute,
   VehiclesVehicleIdRoute: VehiclesVehicleIdRoute,
+  AdminIndexRoute: AdminIndexRoute,
   VehiclesIndexRoute: VehiclesIndexRoute,
+  ApiAdminMediaRoute: ApiAdminMediaRoute,
+  ApiAdminRecordsRoute: ApiAdminRecordsRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  AdminProductsPreviewProductIdRoute: AdminProductsPreviewProductIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

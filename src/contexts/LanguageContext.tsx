@@ -2,18 +2,26 @@ import React, { createContext, useState, useContext, ReactNode, useEffect } from
 import { LANGUAGE_KEY, saveLanguagePreference } from '../utils/storage';
 import { initializeLanguage } from '../utils/languageDetection';
 
+import { businessDefaults, editableContent } from '../utils/business';
+import type { Bilingual } from '../db/schema';
+
 export type Language = 'en' | 'ja';
 
 interface LanguageProviderProps {
   children: ReactNode;
   initialLanguage: Language;
   onLanguageChange: () => void;
+  siteContent?: Record<string, Bilingual | null>;
+  siteSettings?: Record<string, Bilingual>;
+  mediaAliases?: Record<string, string>;
 }
 
 interface LanguageContextType {
   language: Language;
   setLanguage: (language: Language) => void;
   t: (key: string) => string;
+  setting: (key: string) => string;
+  mediaUrl: (path: string) => string;
 }
 
 const translations = {
@@ -521,7 +529,7 @@ const translations = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children, initialLanguage, onLanguageChange }) => {
+export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children, initialLanguage, onLanguageChange, siteContent, siteSettings, mediaAliases }) => {
   const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   useEffect(() => {
@@ -559,14 +567,27 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children, in
     onLanguageChange();
   };
 
-  const t = (key: string): string => translate(language, key);
+  const t = (key: string): string => siteContent?.[key]?.[language] ?? siteContent?.[key]?.en ?? translate(language, key);
+  const setting = (key: string) => {
+    const value = siteSettings?.[key] ?? businessDefaults[key];
+    return value?.[language] ?? value?.en ?? '';
+  };
+  const mediaUrl = (path: string) => mediaAliases?.[path] ?? path;
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, setting, mediaUrl }}>
       {children}
     </LanguageContext.Provider>
   );
 };
+
+export function initialBusinessCopy() {
+  return Object.keys(translations.en).filter(editableContent).map((key) => {
+    const en = translate('en', key);
+    const ja = translate('ja', key);
+    return { key, published: { en, ...(ja === key ? {} : { ja }) } };
+  });
+}
 
 export function translate(language: Language, key: string): string {
   return Object.prototype.hasOwnProperty.call(translations[language], key)

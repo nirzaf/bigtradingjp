@@ -1,3 +1,4 @@
+import MediaImage from '../ui/MediaImage';
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -5,9 +6,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 interface ImageGalleryProps {
   images: string[];
   alt: string;
+  imageAlt?: string[];
 }
 
-const ImageGallery = ({ images, alt }: ImageGalleryProps) => {
+const ImageGallery = ({ images, alt, imageAlt }: ImageGalleryProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [fullscreenMode, setFullscreenMode] = useState(false);
 
@@ -36,18 +38,21 @@ const ImageGallery = ({ images, alt }: ImageGalleryProps) => {
         }`}
       >
         <AnimatePresence mode="wait">
-          <motion.img
+          <motion.div
             key={currentIndex}
-            src={images[currentIndex]}
-            alt={`${alt} - Image ${currentIndex + 1}`}
-            className={`object-cover ${
-              fullscreenMode ? 'max-h-screen max-w-full' : 'w-full h-full'
-            }`}
+            className={fullscreenMode ? 'contents' : 'block h-full w-full'}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-          />
+          >
+            <MediaImage
+              src={images[currentIndex]}
+              alt={imageAlt?.[currentIndex] || `${alt} - Image ${currentIndex + 1}`}
+              sizes={fullscreenMode ? '100vw' : '(max-width: 1024px) 100vw, 65vw'}
+              className={fullscreenMode ? 'object-cover max-h-screen max-w-full' : 'object-cover w-full h-full'}
+            />
+          </motion.div>
         </AnimatePresence>
 
         {/* Navigation Arrows */}
@@ -99,7 +104,7 @@ const ImageGallery = ({ images, alt }: ImageGalleryProps) => {
                   : 'opacity-70 hover:opacity-100'
               }`}
             >
-              <img
+              <MediaImage width={160} sizes="160px" loading="lazy"
                 src={image}
                 alt={`${alt} thumbnail ${index + 1}`}
                 className="w-full h-full object-cover"

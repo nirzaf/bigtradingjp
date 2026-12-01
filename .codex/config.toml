@@ -1,0 +1,12 @@
+[mcp_servers.Neon]
+type = "http"
+url = "https://mcp.neon.tech/mcp"
+
+[mcp_servers.imagekit_devtools]
+url = "https://devtools-mcp.imagekit.io/mcp"
+
+[mcp_servers.imagekit_dam]
+url = "https://imagekit.io/mcp/dam"
+
+[mcp_servers.imagekit_admin]
+url = "https://imagekit.io/mcp/admin"

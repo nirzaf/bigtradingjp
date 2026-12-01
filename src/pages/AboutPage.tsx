@@ -1,3 +1,4 @@
+import MediaImage from '../components/ui/MediaImage';
 import { motion } from 'framer-motion';
 import { Shield, Users, Star, Award, Clock, Sparkles, Car, CircleDollarSign, ShoppingBag, Briefcase } from 'lucide-react';
 
@@ -7,7 +8,7 @@ import PageHeader from '../components/ui/PageHeader';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const AboutPage = () => {
-  const { t } = useLanguage();
+  const { t, setting, mediaUrl } = useLanguage();
 
   return (
     <motion.div
@@ -45,9 +46,9 @@ const AboutPage = () => {
               </p>
               <p className="text-sm sm:text-base text-secondary-700 mb-3 sm:mb-4 leading-relaxed">
                 {t('about.inquiryText1')}{' '}
-                <a href="mailto:bigtradingjp@gmail.com" className="text-primary-700 hover:text-primary-900 transition-colors inline-block">{t('about.emailUs')}</a>{' '}
+                <a href={'mailto:' + setting('email')} className="text-primary-700 hover:text-primary-900 transition-colors inline-block">{t('about.emailUs')}</a>{' '}
                 {t('about.inquiryText2')}{' '}
-                <a href="tel:+81804213-9008" className="text-primary-700 hover:text-primary-900 transition-colors inline-block">{t('about.callUs')}</a>.
+                <a href={'tel:' + setting('phone').replace(/[^+\d]/g, '')} className="text-primary-700 hover:text-primary-900 transition-colors inline-block">{t('about.callUs')}</a>.
               </p>
             </motion.div>
 
@@ -59,8 +60,8 @@ const AboutPage = () => {
               className="relative mx-auto max-w-sm sm:max-w-md lg:max-w-full mb-8 lg:mb-0 order-1 lg:order-2"
             >
               <div className="bg-primary-900 absolute top-6 -left-6 w-72 h-72 rounded-lg hidden sm:block"></div>
-              <img
-                src="/images/logo.png"
+              <MediaImage
+                src={mediaUrl(setting("logo"))}
                 alt="Big Trading Company Logo"
                 className="w-full h-auto rounded-lg shadow-xl relative z-10 bg-white p-3 sm:p-4"
                 loading="lazy"
@@ -294,7 +295,7 @@ const AboutPage = () => {
             {t('about.readyToPartnerDesc')}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
-            <a href="tel:+81804213-9008" className="btn btn-primary px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
+            <a href={'tel:' + setting('phone').replace(/[^+\d]/g, '')} className="btn btn-primary px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">
               {t('about.callUsBtn')}
             </a>
             <Link to="/contact" className="btn btn-accent px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base">

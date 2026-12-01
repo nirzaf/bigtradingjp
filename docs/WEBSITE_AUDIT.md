@@ -16,7 +16,7 @@ Source: `website-fix-list-bigtradingjp.pdf`, 24 points. Inspected baseline:
 | 21–23 | English grammar, Japanese footer/form subjects/content, appraisal icon and business wording corrected. |
 | 24 | Removed misleading sports-car/Peugeot hero and page-header/banner imagery. Existing catalog images remain. Replacement verified company-stock hero photos were not provided; no stock-image provenance is invented. |
 
-## Verification
+## Original verification (18 November 2026)
 
 - `npm run build`: PASS. Tailwind was aligned to v3.4.17 because the existing stylesheet and PostCSS configuration use v3; baseline v4 dependency prevented production builds.
 - `npx tsc -b`: PASS; existing unused bindings cleaned up.
@@ -25,10 +25,10 @@ Source: `website-fix-list-bigtradingjp.pdf`, 24 points. Inspected baseline:
 - `git diff --check`: PASS.
 - `tests/browser-smoke.cjs`: provided for real navigation, filter, language and runtime checks, but NOT passed in this cloud environment. Chromium launch was blocked by the environment's socket restriction, including an escalated attempt. No visual/browser success is claimed.
 
-To run browser checks: start `npm run dev`, install Chromium with `npx playwright install chromium`, then run `node tests/browser-smoke.cjs`. Alternatively set `CHROMIUM_PATH` to an installed Chromium executable. Tests use only local pages and do not send inquiries.
+For current browser checks, see the [README](../README.md). The migration smoke tests passed locally against both the development and production Node servers.
 
 ## Hosting and remaining inputs
 
-The Vite build includes Apache `.htaccess` and Netlify `_redirects`; Vercel fallback is in `vercel.json`. Use only the configuration applicable to the actual host. Existing static files must be served before SPA fallback. Test direct URL refresh and legacy links on the deployed host. No hosting deployment or live-server configuration was performed by this change.
+TanStack Start and Nitro now serve direct page URLs and HTTP 404 responses. `vercel.json` selects the TanStack Start preset. The legacy static-host rewrite files were removed. The Vercel build output was verified locally during the migration.
 
 Needed for full content sign-off: verified bank names if publishing them, verified actual-stock photography, corrected original logo artwork, and review of bilingual legal wording. No business licences, bank details, legal approvals or inventory availability are asserted without evidence.

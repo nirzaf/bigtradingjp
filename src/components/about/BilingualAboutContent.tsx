@@ -2,7 +2,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 /** Owner-confirmed profile from the 18 November 2026 correction brief. */
 const BilingualAboutContent = () => {
-  const { language } = useLanguage();
+  const { language, setting } = useLanguage();
   const japanese = language === 'ja';
   const rows = [
     [japanese ? '会社名' : 'Registered company', japanese ? '株式会社ビッグトレーディング' : 'BIG TRADING CO., LTD.'],
@@ -23,8 +23,8 @@ const BilingualAboutContent = () => {
             <dd className="sm:col-span-2 text-secondary-700">{value}</dd>
           </div>
         ))}
-        <div className="grid sm:grid-cols-3 gap-2 py-4"><dt className="font-semibold text-primary-900">{japanese ? '電話番号' : 'Telephone'}</dt><dd className="sm:col-span-2"><a href="tel:+818042139008" className="text-primary-700 hover:underline">+81 80-4213-9008</a></dd></div>
-        <div className="grid sm:grid-cols-3 gap-2 py-4"><dt className="font-semibold text-primary-900">{japanese ? 'メール' : 'Email'}</dt><dd className="sm:col-span-2"><a href="mailto:bigtradingjp@gmail.com" className="text-primary-700 hover:underline">bigtradingjp@gmail.com</a></dd></div>
+        <div className="grid sm:grid-cols-3 gap-2 py-4"><dt className="font-semibold text-primary-900">{japanese ? '電話番号' : 'Telephone'}</dt><dd className="sm:col-span-2"><a href={'tel:' + setting('phone').replace(/[^+\d]/g, '')} className="text-primary-700 hover:underline">{setting('phone')}</a></dd></div>
+        <div className="grid sm:grid-cols-3 gap-2 py-4"><dt className="font-semibold text-primary-900">{japanese ? 'メール' : 'Email'}</dt><dd className="sm:col-span-2"><a href={'mailto:' + setting('email')} className="text-primary-700 hover:underline">{setting('email')}</a></dd></div>
       </dl>
     </section>
   );
