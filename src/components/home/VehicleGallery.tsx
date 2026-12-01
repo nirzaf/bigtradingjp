@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useHydrated, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import VehicleCard from '../vehicles/VehicleCard';
 import type { PublicVehicle } from '../../server/catalog.server';
@@ -7,6 +7,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 const VehicleGallery = ({ vehicles, serverFiltered }: { vehicles: PublicVehicle[]; serverFiltered?: boolean }) => {
   const { t, language } = useLanguage();
+  const hydrated = useHydrated();
   const navigate = useNavigate();
   const to = useLocation({ select: ({ pathname }) => pathname === '/' ? '/' : '/vehicles' });
   const activeFilter = useSearch({ strict: false, select: (search) => search.category }) || 'all';
@@ -57,6 +58,7 @@ const VehicleGallery = ({ vehicles, serverFiltered }: { vehicles: PublicVehicle[
             <button
               key={button.type}
               type="button"
+              disabled={!hydrated}
               aria-pressed={activeFilter === button.type}
               onClick={() => filterVehicles(button.type)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${

@@ -1,5 +1,6 @@
 import MediaImage from '../ui/MediaImage';
 import { useState } from 'react';
+import { useHydrated } from '@tanstack/react-router';
 import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -10,6 +11,7 @@ interface ImageGalleryProps {
 }
 
 const ImageGallery = ({ images, alt, imageAlt }: ImageGalleryProps) => {
+  const hydrated = useHydrated();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [fullscreenMode, setFullscreenMode] = useState(false);
 
@@ -63,6 +65,7 @@ const ImageGallery = ({ images, alt, imageAlt }: ImageGalleryProps) => {
 
           {/* Navigation Arrows */}
           <button
+            disabled={!hydrated}
             className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 transition-colors"
             onClick={goToPrevious}
             aria-label="Previous image"
@@ -71,6 +74,7 @@ const ImageGallery = ({ images, alt, imageAlt }: ImageGalleryProps) => {
           </button>
 
           <button
+            disabled={!hydrated}
             className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 transition-colors"
             onClick={goToNext}
             aria-label="Next image"
@@ -80,6 +84,7 @@ const ImageGallery = ({ images, alt, imageAlt }: ImageGalleryProps) => {
 
           {/* Fullscreen Toggle */}
           <button
+            disabled={!hydrated}
             className="absolute top-2 right-2 bg-black/50 text-white p-1 rounded-full hover:bg-black/70 transition-colors"
             onClick={toggleFullscreen}
             aria-label={fullscreenMode ? "Exit fullscreen" : "Enter fullscreen"}
@@ -104,6 +109,7 @@ const ImageGallery = ({ images, alt, imageAlt }: ImageGalleryProps) => {
           {images.map((image, index) => (
             <button
               key={index}
+              disabled={!hydrated}
               onClick={() => goToImage(index)}
               className={`relative rounded-md overflow-hidden h-16 md:h-20 transition-all ${
                 currentIndex === index 

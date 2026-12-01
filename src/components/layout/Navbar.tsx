@@ -1,6 +1,6 @@
 import MediaImage from '../ui/MediaImage';
 import { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useHydrated, useLocation } from '@tanstack/react-router';
 import { Menu, X, Phone, Globe, Car } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -17,6 +17,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const hydrated = useHydrated();
   const locationKey = useLocation({ select: (location) => location.state.__TSR_key ?? location.href });
   const { t, language, setting, mediaUrl } = useLanguage();
 
@@ -157,6 +158,7 @@ const Navbar = () => {
             <motion.button
               ref={menuButton}
               type="button"
+              disabled={!hydrated}
               className={`inline-flex items-center justify-center p-2 rounded-full ${isOpen ? 'bg-[#F7F7EA]' : ''} text-[#3E5AC1] hover:text-[#F76C09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
               aria-expanded={isOpen}
               aria-controls={isOpen ? 'mobile-main-menu' : undefined}
