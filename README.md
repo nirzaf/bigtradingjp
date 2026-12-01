@@ -34,7 +34,7 @@ The company handles all processes from procurement to delivery in-house through 
 
 ## 🚀 Getting Started
 
-Use Bun to install dependencies and Node.js 22.22 or later to run the tooling and production server.
+Use Bun to install dependencies and the latest Node.js 26 LTS patch to run the tooling and production server. Vercel tracks the `26.x` release line.
 
 ```bash
 bun install

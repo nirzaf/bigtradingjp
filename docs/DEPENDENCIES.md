@@ -1,6 +1,6 @@
 # Dependency maintenance — 1 December 2026
 
-Use Node.js 22.22 or later and Bun 1.4.5. The committed `bun.lock` records the resolved versions. Run `bun install --frozen-lockfile` to reproduce the installation.
+Use the latest Node.js 26 LTS patch and Bun 1.4.5. The committed `bun.lock` records the resolved versions. Run `bun install --frozen-lockfile` to reproduce the installation.
 
 ## Resolved direct packages
 
