@@ -56,6 +56,8 @@ const VehicleGallery = ({ vehicles, serverFiltered }: { vehicles: PublicVehicle[
           {filterButtons.map((button) => (
             <button
               key={button.type}
+              type="button"
+              aria-pressed={activeFilter === button.type}
               onClick={() => filterVehicles(button.type)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 activeFilter === button.type

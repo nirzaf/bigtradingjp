@@ -60,7 +60,7 @@ export default function AdminWorkspace({ administrator, name }: { administrator:
   return <div className="min-h-screen bg-slate-50 text-slate-900 md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
     <aside className="bg-primary-900 text-white md:sticky md:top-0 md:h-screen">
       <div className="flex items-center justify-between px-4 py-3">
-        <Link to="/" className="text-lg font-bold tracking-wide">BIG TRADING</Link>
+        <button type="button" className="min-h-11 text-lg font-bold tracking-wide" onClick={() => { setView('dashboard'); setOpen(false); }}>BIG TRADING</button>
         <button type="button" className="min-h-11 rounded px-2 md:hidden" aria-label={ja ? 'メニュー' : 'Menu'} aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
       </div>
       <nav className={open ? 'block' : 'hidden md:block'} aria-label={ja ? '管理メニュー' : 'Staff menu'}>
@@ -164,7 +164,7 @@ function EnquiryEditor({ ja }: { ja: boolean }) {
     {data?.rows.map((row) => <details className="rounded border bg-white p-4" key={row.id}>
       <summary className="min-h-11 cursor-pointer font-medium">{row.subject} · {row.status} · {date(row.createdAt, ja)}</summary>
       <p className="break-words">{row.name} · <a className="underline" href={'mailto:' + row.email}>{row.email}</a>{row.phone ? ' · ' + row.phone : ''}{row.country ? ' · ' + row.country : ''}</p>
-      {row.productId && <Link className="underline" to="/vehicles/$vehicleId" params={{ vehicleId: row.productId }}>{ja ? '対象商品' : 'Linked product'}</Link>}
+      {row.productId && <Link className="underline" to="/admin/products/preview/$productId" params={{ productId: row.productId }}>{ja ? '対象商品' : 'Linked product'}</Link>}
       <p className="my-3 whitespace-pre-wrap break-words">{row.message}</p>
       <ul className="my-3 space-y-1 text-sm">{data.notes.filter((note) => note.enquiryId === row.id).map((note) => <li key={note.id}>{date(note.createdAt, ja)} · {note.kind} {note.note}</li>)}</ul>
       <form className="grid gap-3 md:grid-cols-2" onSubmit={(event) => void save(event, row.id)} key={row.status + row.assigneeId}>

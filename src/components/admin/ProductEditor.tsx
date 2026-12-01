@@ -160,7 +160,12 @@ export default function ProductEditor({ assets, ja }: { assets: Asset[]; ja: boo
             <button type="button" className="min-h-11 px-2" disabled={index === 0} onClick={() => move(index, index - 1)}>{label('Move up','上へ')}</button>
             <button type="button" className="min-h-11 px-2" disabled={index === gallery.length - 1} onClick={() => move(index, index + 1)}>{label('Move down','下へ')}</button>
             <button type="button" className="min-h-11 px-2" onClick={() => setGallery(gallery.filter((_, i) => index !== i))}>{label('Remove','削除')}</button>
-            <label>{label('Alt text','代替テキスト')}<input className={input} value={image.alt?.en ?? ''} onChange={(e) => setGallery((rows) => rows.map((item, i) => i === index ? { ...item, alt: e.currentTarget.value ? { en: e.currentTarget.value, ja: item.alt?.ja } : null } : item))} /></label>
+            <label>{label('Alt text','代替テキスト')}<input className={input} value={image.alt?.en ?? ''} onChange={(event) => {
+              const value = event.currentTarget.value;
+              setGallery((rows) => rows.map((item, i) =>
+                i === index ? { ...item, alt: value ? { en: value, ja: item.alt?.ja } : null } : item,
+              ));
+            }} /></label>
           </li>;
         })}</ol>
         <label className="block">{label('Add image from library','ライブラリから画像を追加')}

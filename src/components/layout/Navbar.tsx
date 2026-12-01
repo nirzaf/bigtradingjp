@@ -1,5 +1,5 @@
 import MediaImage from '../ui/MediaImage';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { Menu, X, Phone, Globe, Car } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,8 +16,9 @@ const Navbar = () => {
   const [openRoute, setOpenRoute] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const locationKey = useLocation({ select: (location) => location.state.__TSR_key ?? location.href });
-  const { t, setting, mediaUrl } = useLanguage();
+  const { t, language, setting, mediaUrl } = useLanguage();
 
   // Route-keyed state closes the menu on navigation without an effect render.
   const isOpen = openRoute === locationKey;
@@ -49,6 +50,12 @@ const Navbar = () => {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && isOpen) {
+          closeMenu();
+          menuButton.current?.focus();
+        }
+      }}
       className={`sticky top-0 z-50 transition-all duration-500 ${scrolled
           ? 'bg-[#FEFEFE] shadow-lg py-2'
           : 'bg-gradient-to-r from-[#FEFEFE]/95 to-[#F7F7EA]/95 backdrop-blur-md py-4'
@@ -148,14 +155,18 @@ const Navbar = () => {
           {/* Mobile Menu Button */}
           <div className="md:hidden">
             <motion.button
+              ref={menuButton}
               type="button"
-              className={`inline-flex items-center justify-center p-2 rounded-full ${isOpen ? 'bg-[#F7F7EA]' : ''} text-[#3E5AC1] hover:text-[#F76C09] focus:outline-none`}
-              aria-expanded="false"
+              className={`inline-flex items-center justify-center p-2 rounded-full ${isOpen ? 'bg-[#F7F7EA]' : ''} text-[#3E5AC1] hover:text-[#F76C09] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? 'mobile-main-menu' : undefined}
               onClick={toggleMenu}
               whileTap={{ scale: 0.9 }}
               whileHover={{ scale: 1.1 }}
             >
-              <span className="sr-only">Open main menu</span>
+              <span className="sr-only">{language === 'ja'
+                ? (isOpen ? 'メインメニューを閉じる' : 'メインメニューを開く')
+                : (isOpen ? 'Close main menu' : 'Open main menu')}</span>
               <AnimatePresence mode="wait" initial={false}>
                 {isOpen ? (
                   <motion.div
@@ -188,6 +199,7 @@ const Navbar = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            id="mobile-main-menu"
             className="md:hidden overflow-hidden"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}

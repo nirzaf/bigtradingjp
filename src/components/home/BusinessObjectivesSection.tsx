@@ -361,7 +361,7 @@ const BusinessObjectivesSection: React.FC = () => {
                 </motion.a>
 
                 <motion.a
-                  href="https://wa.me/+81804213-9008"
+                  href={'https://wa.me/' + setting('whatsapp').replace(/\D/g, '')}
                   className="btn group relative overflow-hidden bg-green-500 text-white px-8 py-3 rounded-full font-semibold inline-flex items-center gap-2 shadow-lg hover:shadow-xl transition-all duration-300"
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.98 }}

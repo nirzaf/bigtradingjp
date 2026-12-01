@@ -5,6 +5,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { admin } from 'better-auth/plugins';
 import { adminAc, userAc } from 'better-auth/plugins/admin/access';
 import { accounts, rateLimits, sessions, users, verifications } from '../db/schema';
+import { siteOrigin } from '../utils/siteMetadata';
 
 function createAuth() {
   const { DATABASE_URL, BETTER_AUTH_SECRET } = process.env;
@@ -13,9 +14,14 @@ function createAuth() {
   if (!DATABASE_URL || !baseURL || !BETTER_AUTH_SECRET || BETTER_AUTH_SECRET.length < 32) {
     throw new Error('Authentication environment is incomplete');
   }
+  // Staff can use the public site's admin path if the dedicated hostname is unavailable.
+  const authBaseURL = process.env.VERCEL_ENV === 'production' ? {
+    allowedHosts: [new URL(baseURL).host, new URL(siteOrigin).host],
+    protocol: 'https' as const,
+  } : baseURL;
   return betterAuth({
     appName: 'BIG TRADING',
-    baseURL,
+    baseURL: authBaseURL,
     secret: BETTER_AUTH_SECRET,
     database: drizzleAdapter(drizzle(neon(DATABASE_URL)), {
       provider: 'pg',

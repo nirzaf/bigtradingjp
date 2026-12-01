@@ -13,6 +13,13 @@ async function waitForHydration(page) {
  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox']});
  const page = await browser.newPage();
  const errors=[]; page.on('pageerror', e=>errors.push(e.message));
+ const failedAssets = new Set();
+ page.on('response', (response) => {
+  const url = new URL(response.url());
+  if (url.origin === new URL(baseUrl).origin && /^\/(assets|images)\//.test(url.pathname) && response.status() >= 400) {
+   failedAssets.add(url.pathname);
+  }
+ });
  await page.addInitScript(() => {
   if (!localStorage.getItem('big_trading_language')) localStorage.setItem('big_trading_language', 'en');
  });
@@ -36,6 +43,46 @@ async function waitForHydration(page) {
  }
  await page.goto(`${baseUrl}/#/about`); await page.waitForURL('**/about');
  await page.getByText('Rikaz Mohamed',{exact:false}).first().waitFor();
+ await page.goto(baseUrl);
+ await waitForHydration(page);
+ const whatsappLinks = await page.locator('main a[href^="https://wa.me/"]').evaluateAll(links => links.map(link => link.href));
+ assert(whatsappLinks.length >= 2, 'homepage WhatsApp links exist');
+ for (const href of whatsappLinks) assert.match(new URL(href).pathname, /^\/\d+$/);
+ const construction = page.getByRole('button', { name: 'Construction', exact: true });
+ await construction.evaluate(button => button.scrollIntoView({ block: 'center', behavior: 'instant' }));
+ await construction.click();
+ await page.waitForURL('**/?category=Construction', { waitUntil: 'commit' });
+ await page.waitForFunction(() => {
+  const button = document.querySelector('#vehicle-gallery button[aria-pressed="true"]');
+  if (button?.textContent.trim() !== 'Construction') return false;
+  const { top, bottom } = button.getBoundingClientRect();
+  return window.scrollY > 0 && top >= 0 && bottom <= window.innerHeight;
+ });
+ const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+ await mobile.goto(baseUrl + '/about');
+ await waitForHydration(mobile);
+ const menu = mobile.getByRole('button', { name: 'Open main menu', exact: true });
+ await menu.click();
+ const closeMenu = mobile.getByRole('button', { name: 'Close main menu', exact: true });
+ await closeMenu.waitFor();
+ assert.equal(await closeMenu.getAttribute('aria-expanded'), 'true');
+ await mobile.keyboard.press('Escape');
+ await menu.waitFor();
+ assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+ assert.equal(await menu.evaluate(button => button === document.activeElement), true);
+ await mobile.goto(baseUrl + '/vehicles/1');
+ await waitForHydration(mobile);
+ const enterFullscreen = mobile.getByRole('button', { name: 'Enter fullscreen' });
+ await enterFullscreen.click();
+ const exitFullscreen = mobile.getByRole('button', { name: 'Exit fullscreen' });
+ const overlay = await exitFullscreen.evaluate(button => {
+  const rect = button.parentElement.getBoundingClientRect();
+  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+ });
+ assert.deepEqual(overlay, { x: 0, y: 0, width: 390, height: 844 });
+ await mobile.keyboard.press('Escape');
+ await enterFullscreen.waitFor();
+ await mobile.close();
  await page.goto(`${baseUrl}/vehicles?category=Excavator`);
  await page.locator('#vehicle-gallery').waitFor();
  await waitForHydration(page);
@@ -56,6 +103,6 @@ async function waitForHydration(page) {
  assert((await page.locator('#subject').innerText()).includes('件名'));
  await page.goto(`${baseUrl}/privacy-policy`); await page.locator('main h1').waitFor();
  assert(/[\u3040-\u30ff]/.test(await page.locator('main').innerText()));
- assert.deepEqual(errors,[]); await page.screenshot({path:'/tmp/big-japanese.png',fullPage:true});
+ assert.deepEqual(errors,[]); assert.deepEqual([...failedAssets],[]); await page.screenshot({path:'/tmp/big-japanese.png',fullPage:true});
  await browser.close(); console.log('PASS: SSR and 404 statuses, direct routes, legacy URL, category filters, metric units, navigation/scroll, Japanese contact/privacy, zero runtime errors');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -58,7 +58,7 @@ const CallToAction = () => {
               </motion.a>
 
               <motion.a
-                href="https://wa.me/+81804213-9008"
+                href={'https://wa.me/' + setting('whatsapp').replace(/\D/g, '')}
                 className="group flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-green-500 text-white font-medium text-sm transition-all duration-300"
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.98 }}

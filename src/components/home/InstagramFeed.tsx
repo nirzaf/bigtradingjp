@@ -84,9 +84,6 @@ const InstagramFeed = () => {
 
   return (
     <section className="py-12 bg-gradient-to-r from-[#F7F7EA]/50 to-white">
-      <div className="absolute left-0 right-0 w-full h-full max-h-[500px] overflow-hidden opacity-5 pointer-events-none">
-        <div className="instagram-pattern absolute inset-0 bg-repeat opacity-10" style={{ backgroundImage: 'url("/images/instagram-pattern.png")' }}></div>
-      </div>
       <div className="container-custom">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

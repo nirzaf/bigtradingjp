@@ -39,6 +39,8 @@ The Media Library accepts JPEG, PNG, and WebP. Administrators receive server-iss
 
 For Vercel build compatibility, run `NITRO_PRESET=vercel bun run build` and check the server function and static assets in `.vercel/output/`.
 
+The production staff portal normally opens at [admin.bigtradingjp.com](https://admin.bigtradingjp.com/). If a local resolver cannot find that hostname, staff can sign in at [www.bigtradingjp.com/admin](https://www.bigtradingjp.com/admin). Each hostname has its own session cookie.
+
 ## Recovery
 
 Record the deployed Worker version and the Neon migration state before a release. Workers rollback restores the previous application version. For database recovery, create a Neon branch from an available restore point, verify the copy, and switch the application connection only after checking catalog and enquiry records. The free recovery window is account-dependent. Keep originals in source control and capture ImageKit media metadata with database backups because rolling back Neon or the Worker does not restore deleted ImageKit files.
