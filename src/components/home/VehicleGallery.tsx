@@ -15,7 +15,11 @@ const VehicleGallery = ({ vehicles, serverFiltered }: { vehicles: PublicVehicle[
     (activeFilter === 'machinery' && ['Construction', 'Excavator', 'Bulldozer'].includes(v.bodyType)) ||
     v.categoryFilter === activeFilter || v.bodyType === activeFilter || v.fuelType === activeFilter);
   const filterVehicles = (category: string) => {
-    void navigate({ to, search: { category: category === 'all' ? undefined : category } });
+    void navigate({
+      to,
+      search: { category: category === 'all' ? undefined : category },
+      resetScroll: false,
+    });
   };
 
   const containerVariants = {
