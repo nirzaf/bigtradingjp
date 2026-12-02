@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import { and, count, eq, gt, sql } from 'drizzle-orm';
+import { and, count, eq, gte, or, sql } from 'drizzle-orm';
 import { withDatabase } from '../db/database.server';
 import { enquiries, products } from '../db/schema';
 
@@ -14,27 +14,38 @@ const input = z.object({
   website: z.string().max(200),
 });
 
+async function contactDigest(value: object) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)));
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 export const submitEnquiry = createServerFn({ method: 'POST' }).validator(input).handler(async ({ data }) => {
   const request = getRequest();
   if (request.headers.get('Origin') !== new URL(request.url).origin) return { accepted: false };
   if (data.website) return { accepted: false };
-  const { website: _honeypot, ...contact } = data;
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(contact)));
-  const requestKey = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const { website: _honeypot, ...legacy } = data;
+  const contact = {
+    name: data.name, email: data.email, phone: data.phone || null, country: data.country || null,
+    subject: data.subject, message: data.message, productId: data.productId || null,
+  };
+  const [digest, legacyKey] = await Promise.all([contactDigest(contact), contactDigest(legacy)]);
   return withDatabase((db) => db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${contact.email}))`);
-    const [duplicate] = await tx.select({ id: enquiries.id }).from(enquiries).where(eq(enquiries.requestKey, requestKey));
+    const [duplicate] = await tx.select({ id: enquiries.id }).from(enquiries).where(and(
+      or(eq(enquiries.payloadDigest, digest), eq(enquiries.requestKey, legacyKey)),
+      gte(enquiries.createdAt, sql`now() - interval '10 minutes'`),
+    )).limit(1);
     if (duplicate) return { accepted: true };
     const [recent] = await tx.select({ total: count() }).from(enquiries)
-      .where(and(eq(enquiries.email, contact.email), gt(enquiries.createdAt, new Date(Date.now() - 3600000))));
+      .where(and(eq(enquiries.email, contact.email), gte(enquiries.createdAt, sql`now() - interval '1 hour'`)));
     if (recent.total >= 5) return { accepted: false };
     if (contact.productId) {
       const [product] = await tx.select({ id: products.id }).from(products)
-        .where(and(eq(products.id, contact.productId), eq(products.publication, 'published')));
+        .where(and(eq(products.id, contact.productId), eq(products.publication, 'published'))).for('share');
       if (!product) return { accepted: false };
     }
     await tx.insert(enquiries).values({
-      ...contact, id: crypto.randomUUID(), requestKey, phone: contact.phone || null, country: contact.country || null,
+      ...contact, id: crypto.randomUUID(), requestKey: crypto.randomUUID(), payloadDigest: digest,
     });
     return { accepted: true };
   }));

@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { getProduct } from '../server/catalog';
 import VehicleDetailPage, { VehicleNotFound } from '../pages/VehicleDetailPage';
-import { pageHead, siteOrigin } from '../utils/siteMetadata';
+import { pageHead, scriptSafeJson, siteOrigin } from '../utils/siteMetadata';
 
 export const Route = createFileRoute('/vehicles/$vehicleId')({
   loader: async ({ params, context }) => {
@@ -25,7 +25,7 @@ export const Route = createFileRoute('/vehicles/$vehicleId')({
       ],
       scripts: [{
         type: 'application/ld+json',
-        children: JSON.stringify({
+        children: scriptSafeJson({
           '@context': 'https://schema.org',
           '@type': 'Vehicle',
           name: `${vehicle.make} ${vehicle.model}`,

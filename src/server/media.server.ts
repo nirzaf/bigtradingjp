@@ -1,104 +1,117 @@
-import { and, desc, eq, gt, lt, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, isNotNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { withDatabase } from '../db/database.server';
-import { audit, banners, brands, categories, media, mediaSources, productImages, settings, uploadTickets } from '../db/schema';
+import { media, uploadTickets } from '../db/schema';
 import { staffSession } from './auth.server';
-import { deleteImage, imageLimit, uploadImage } from './imagekit.server';
+import { imageLimit, multipartOverhead, prepareImage } from './imagekit.server';
+import {
+  AdminProblem, adminError, adminFailure, adminPage, adminResponse, literalSearch,
+  pageNumber, pageSize, readAdminJson, readBoundedBody, validationError,
+} from './admin-http.server';
+import { authorizeUploads, deleteMedia, mediaUsage, readUpload, reconcileUpload, replaceMedia, resumeUpload, transferUpload } from './media-operations.server';
 
-const maxBatch = 10;
+const id = z.string().trim().min(1).max(100);
 const commands = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('authorize'), count: z.number().int().min(1).max(maxBatch) }),
-  z.object({ action: z.literal('delete'), id: z.string().max(100) }),
-  z.object({ action: z.literal('replace'), id: z.string().max(100), replacementId: z.string().max(100) }),
+  z.object({ action: z.literal('authorize'), count: z.number().int().min(1).max(10) }),
+  z.object({ action: z.literal('delete'), id }),
+  z.object({ action: z.literal('replace'), id, replacementId: id, expectedUsageRevision: z.string().regex(/^[a-f0-9]{64}$/) }),
+  z.object({ action: z.literal('resume-upload'), id: z.uuid() }),
+  z.object({ action: z.literal('reconcile-upload'), id: z.uuid() }),
 ]);
 
-function json(body: unknown, status = 200) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
+async function readMedia(params: URLSearchParams, actorId: string, administrator: boolean) {
+  const view = params.get('view');
+  const lifecycle = params.get('lifecycle') === 'pending_delete' ? 'pending_delete' : 'active';
+  if ((view === 'usage' || view === 'upload' || view === 'upload-limits' || view === 'upload-recovery' || lifecycle === 'pending_delete') && !administrator) return adminError('FORBIDDEN');
+  if (view === 'upload-limits') return adminResponse({ maxBytes: imageLimit() });
+  if (view === 'upload') {
+    const result = z.uuid().safeParse(params.get('id'));
+    return result.success ? adminResponse(await readUpload(result.data, actorId)) : validationError(result.error);
+  }
+  return withDatabase(async (db) => {
+    if (view === 'upload-recovery') {
+      const page = pageNumber(params.get('page'));
+      const rows = await db.select({
+        id: uploadTickets.id, state: uploadTickets.state, updatedAt: uploadTickets.updatedAt,
+        leaseExpiresAt: uploadTickets.leaseExpiresAt, expectedSize: uploadTickets.expectedSize,
+        owned: sql<boolean>`${uploadTickets.actorId} = ${actorId}`,
+      }).from(uploadTickets).where(inArray(uploadTickets.state, ['processing', 'retryable', 'reconcile']))
+        .orderBy(desc(uploadTickets.updatedAt), desc(uploadTickets.id)).limit(pageSize + 1).offset(page * pageSize);
+      return adminResponse(adminPage(rows, page));
+    }
+    if (view === 'by-id') {
+      const parsed = z.array(id).min(1).max(100).safeParse(params.getAll('id'));
+      if (!parsed.success) return validationError(parsed.error);
+      return adminResponse(await db.select().from(media)
+        .where(and(inArray(media.id, [...new Set(parsed.data)]), eq(media.lifecycle, 'active'))).orderBy(desc(media.id)));
+    }
+    if (view === 'by-url') {
+      const parsed = z.array(z.string().min(1).max(2048)).min(1).max(100).safeParse(params.getAll('url'));
+      if (!parsed.success) return validationError(parsed.error);
+      return adminResponse(await db.select().from(media)
+        .where(and(inArray(media.url, [...new Set(parsed.data)]), eq(media.lifecycle, 'active'), isNotNull(media.providerFileId)))
+        .orderBy(desc(media.id)));
+    }
+    if (view === 'usage') {
+      const parsed = id.safeParse(params.get('id'));
+      if (!parsed.success) return validationError(parsed.error);
+      const [asset] = await db.select().from(media).where(eq(media.id, parsed.data));
+      return asset ? adminResponse(await mediaUsage(db, asset)) : adminError('NOT_FOUND');
+    }
+    if (view) return adminError('NOT_FOUND');
+    const paged = params.get('format') === 'page';
+    const page = pageNumber(params.get('page'));
+    const pattern = literalSearch(params.get('q'));
+    const rows = await db.select().from(media).where(and(eq(media.lifecycle, paged ? lifecycle : 'active'),
+      paged && params.get('verified') === '1' ? isNotNull(media.providerFileId) : undefined,
+      paged && pattern !== '%%' ? or(ilike(media.fileName, pattern), ilike(media.filePath, pattern), ilike(media.sourcePath, pattern)) : undefined,
+    )).orderBy(desc(media.createdAt), desc(media.id)).limit(paged ? pageSize + 1 : 100).offset(paged ? page * pageSize : 0);
+    return adminResponse(paged ? adminPage(rows, page) : rows);
+  });
+}
+
+async function receiveUpload(request: Request, actorId: string, contentType: string) {
+  const token = z.uuid().safeParse(request.headers.get('X-Upload-Ticket'));
+  if (!token.success) return adminError('UPLOAD_EXPIRED');
+  const bytes = await readBoundedBody(request, imageLimit() + multipartOverhead);
+  let form: FormData;
+  try {
+    form = await new Response(bytes, { headers: { 'Content-Type': contentType } }).formData();
+  } catch {
+    throw new AdminProblem('UPLOAD_INVALID_FILE');
+  }
+  const files = form.getAll('file');
+  if (files.length !== 1 || !(files[0] instanceof File)) return adminError('UPLOAD_INVALID_FILE');
+  const file = files[0];
+  const payload = await prepareImage(file, token.data);
+  const { asset, created } = await transferUpload(token.data, actorId, payload, file, request.signal);
+  return adminResponse(asset, created ? 201 : 200);
 }
 
 export async function mediaRequest(request: Request) {
-  if (request.method === 'POST' && request.headers.get('Origin') !== new URL(request.url).origin) return json({}, 403);
-  const member = await staffSession(request.headers);
-  if (!member) return json({ error: 'Sign in required' }, 401);
-  if (request.method === 'GET') {
-    return withDatabase(async (db) => json(await db.select().from(media).orderBy(desc(media.createdAt), desc(media.id)).limit(100)));
+  try {
+    const url = new URL(request.url);
+    if (request.method === 'POST' && request.headers.get('Origin') !== url.origin) return adminError('FORBIDDEN');
+    const member = await staffSession(request.headers);
+    if (!member) return adminError('AUTH_REQUIRED');
+    const administrator = member.user.role === 'admin';
+    const actorId = member.user.id;
+    if (request.method === 'GET') return await readMedia(url.searchParams, actorId, administrator);
+    if (!administrator) return adminError('FORBIDDEN');
+
+    const contentType = request.headers.get('Content-Type') ?? '';
+    if (contentType.toLowerCase().startsWith('multipart/form-data')) return await receiveUpload(request, actorId, contentType);
+    const parsed = commands.safeParse(await readAdminJson(request, 8_192));
+    if (!parsed.success) return validationError(parsed.error);
+    const command = parsed.data;
+    switch (command.action) {
+      case 'authorize': return adminResponse({ tickets: await authorizeUploads(actorId, command.count), maxBytes: imageLimit() });
+      case 'delete': return adminResponse(await deleteMedia(command.id, actorId));
+      case 'replace': return adminResponse(await replaceMedia(command.id, command.replacementId, command.expectedUsageRevision, actorId));
+      case 'resume-upload': return adminResponse(await resumeUpload(command.id, actorId));
+      case 'reconcile-upload': return adminResponse(await reconcileUpload(command.id, actorId));
+    }
+  } catch (error) {
+    return adminFailure(error, 'media');
   }
-  if (member.user.role !== 'admin') return json({ error: 'Administrator access required' }, 403);
-  const actorId = member.user.id;
-  if (request.headers.get('Content-Type')?.startsWith('multipart/form-data')) {
-    const length = Number(request.headers.get('Content-Length'));
-    if (length > imageLimit() + 16_384) return json({ error: 'Image exceeds the upload limit' }, 413);
-    const token = request.headers.get('X-Upload-Ticket');
-    if (!z.uuid().safeParse(token).success || !token) return json({ error: 'Upload authorization required' }, 403);
-    const [ticket] = await withDatabase((db) => db.delete(uploadTickets).where(and(
-      eq(uploadTickets.id, token), eq(uploadTickets.actorId, actorId), gt(uploadTickets.expiresAt, new Date()),
-    )).returning({ id: uploadTickets.id }));
-    if (!ticket) return json({ error: 'Upload authorization expired' }, 403);
-    const file = (await request.formData()).get('file');
-    if (!(file instanceof File)) return json({ error: 'Choose an image' }, 400);
-    try {
-      const image = await uploadImage(file, token, request.signal);
-      try {
-        return await withDatabase((db) => db.transaction(async (tx) => {
-          const [asset] = await tx.insert(media).values({ id: token, ...image }).returning();
-          await tx.insert(audit).values({ id: crypto.randomUUID(), actorId, action: 'upload', target: 'media', targetId: token });
-          return json(asset, 201);
-        }));
-      } catch (error) {
-        await deleteImage(image.providerFileId).catch(() => undefined);
-        throw error;
-      }
-    } catch {
-      return json({ error: 'Upload failed. Check the image type and size, then retry.' }, 422);
-    }
-  }
-  const parsed = commands.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return json({ error: 'Invalid request' }, 400);
-  const command = parsed.data;
-  return withDatabase((db) => db.transaction(async (tx) => {
-    if (command.action === 'authorize') {
-      const now = new Date();
-      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${actorId}))`);
-      await tx.delete(uploadTickets).where(lt(uploadTickets.expiresAt, now));
-      const existing = await tx.select({ id: uploadTickets.id }).from(uploadTickets).where(eq(uploadTickets.actorId, actorId)).limit(20);
-      if (existing.length + command.count > 20) return json({ error: 'Too many active uploads' }, 429);
-      const expiry = new Date(Date.now() + 5 * 60 * 1000);
-      const tickets = Array.from({ length: command.count }, () => ({ id: crypto.randomUUID(), actorId, expiresAt: expiry }));
-      await tx.insert(uploadTickets).values(tickets);
-      return json({ tickets: tickets.map(({ id }) => id), maxBytes: imageLimit() });
-    }
-    if (command.action === 'replace') {
-      if (command.id === command.replacementId) return json({ error: 'Select another image' }, 400);
-      await tx.execute(sql`select id from media where id in (${command.id}, ${command.replacementId}) order by id for update`);
-      const [previous] = await tx.select({ url: media.url }).from(media).where(eq(media.id, command.id));
-      const [replacement] = await tx.select({ id: media.id, url: media.url }).from(media).where(and(eq(media.id, command.replacementId), ne(media.id, command.id)));
-      if (!replacement || !previous) return json({ error: 'Replacement image was not found' }, 404);
-      await tx.update(productImages).set({ mediaId: replacement.id }).where(eq(productImages.mediaId, command.id));
-      await tx.update(categories).set({ imageId: replacement.id }).where(eq(categories.imageId, command.id));
-      await tx.update(brands).set({ logoId: replacement.id }).where(eq(brands.logoId, command.id));
-      await tx.update(banners).set({ imageId: replacement.id }).where(eq(banners.imageId, command.id));
-      await tx.update(settings).set({ value: sql`jsonb_strip_nulls(jsonb_build_object(
-        'en', case when value ->> 'en' = ${previous.url} then ${replacement.url} else value ->> 'en' end,
-        'ja', case when value ->> 'ja' = ${previous.url} then ${replacement.url} else value ->> 'ja' end))` })
-        .where(sql`key in ('logo','favicon') and (value ->> 'en' = ${previous.url} or value ->> 'ja' = ${previous.url})`);
-      await tx.update(mediaSources).set({ mediaId: replacement.id }).where(eq(mediaSources.mediaId, command.id));
-    } else {
-      const [asset] = await tx.select().from(media).where(eq(media.id, command.id)).for('update');
-      if (!asset) return json({ error: 'Image was not found' }, 404);
-      const dependencies = await tx.execute(sql`select 1 where
-        exists (select 1 from product_images where media_id = ${asset.id})
-        or exists (select 1 from categories where image_id = ${asset.id})
-        or exists (select 1 from brands where logo_id = ${asset.id})
-        or exists (select 1 from banners where image_id = ${asset.id})
-        or exists (select 1 from media_sources where media_id = ${asset.id})
-        or exists (select 1 from company_settings where key in ('logo','favicon') and
-          (value ->> 'en' = ${asset.url} or value ->> 'ja' = ${asset.url}))`);
-      if (dependencies.rows.length > 0) return json({ error: 'Replace or detach this image before deleting it' }, 409);
-      if (asset.sourcePath) return json({ error: 'Imported source images are retained' }, 409);
-      if (asset.providerFileId) await deleteImage(asset.providerFileId);
-      await tx.delete(media).where(eq(media.id, command.id));
-    }
-    await tx.insert(audit).values({ id: crypto.randomUUID(), actorId, action: command.action, target: 'media', targetId: command.id });
-    return json({ ok: true });
-  }));
 }

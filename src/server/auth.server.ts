@@ -19,6 +19,8 @@ function createAuth() {
     allowedHosts: [new URL(baseURL).host, new URL(siteOrigin).host],
     protocol: 'https' as const,
   } : baseURL;
+  // A standalone Node server has no trusted ingress that rewrites forwarded headers.
+  const hosted = !!process.env.VERCEL_ENV || import.meta.env.MODE === 'cloudflare';
   return betterAuth({
     appName: 'BIG TRADING',
     baseURL: authBaseURL,
@@ -29,6 +31,7 @@ function createAuth() {
     }),
     emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 12 },
     rateLimit: { enabled: true, storage: 'database', window: 60, max: 10 },
+    ...(hosted ? {} : { advanced: { ipAddress: { ipAddressHeaders: [] } } }),
     session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
     plugins: [admin({ defaultRole: 'staff', adminRoles: ['admin'], roles: { admin: adminAc, staff: userAc } })],
   });

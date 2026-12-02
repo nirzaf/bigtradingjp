@@ -30,7 +30,7 @@ const HomePage = ({ vehicles, categories, banners }: {
     <FeatureSection />
     <BusinessObjectivesSection />
     <CategoryGallery categories={categories} />
-    <VehicleGallery vehicles={vehicles} />
+    <VehicleGallery vehicles={vehicles} serverFiltered showInventoryLink />
     <InstagramFeed />
     <CallToAction />
   </motion.div>

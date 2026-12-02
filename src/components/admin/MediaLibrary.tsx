@@ -1,166 +1,168 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 import MediaImage from '../ui/MediaImage';
+import AssetPicker from './AssetPicker';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { adminMessage, adminRequest, formatTokyoDate, useAdminQuery, useDebouncedValue } from './adminApi';
+import { useAdminForm } from './adminEditing';
+import { Pager } from './AdminEditorControls';
+import type { AdminAsset, AdminPage, AdminUploadRecovery, AdminUploadStatus, MediaUsage } from '../../types/admin';
+import type { AdminUploads } from './useAdminUploads';
 
-export type Asset = {
-  id: string; url: string; fileName: string; width: number | null; height: number | null;
-  size: number | null; filePath: string | null; sourcePath: string | null;
-};
-type Upload = { id: string; file: File; status: 'queued' | 'uploading' | 'done' | 'failed' | 'cancelled'; progress: number };
+export { adminRequest } from './adminApi';
+export type Asset = AdminAsset;
 
-export async function adminRequest<T>(url: string, data?: unknown): Promise<T> {
-  const response = await fetch(url, data === undefined ? undefined : {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? 'Request failed');
-  return result;
+const endpoint = '/api/admin/media';
+
+export function UploadControls({ uploads, batch, disabled, maxFiles = 10 }: { uploads: AdminUploads; batch?: string; disabled?: boolean; maxFiles?: number }) {
+  const { t } = useLanguage();
+  const items = batch ? uploads.items.filter((item) => item.batch === batch) : uploads.items;
+  return <div className="space-y-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="btn btn-primary min-h-11 cursor-pointer gap-2 focus-within:ring-2 focus-within:ring-offset-2"
+        onDragOver={(event) => { if (!disabled) event.preventDefault(); }}
+        onDrop={(event) => {
+          event.preventDefault();
+          if (!disabled) uploads.enqueue(event.dataTransfer.files, batch, maxFiles);
+        }}>
+        <ImagePlus size={18} aria-hidden="true" />{t('admin.addImages')}
+        <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" multiple disabled={disabled}
+          onChange={(event) => {
+            if (event.currentTarget.files) uploads.enqueue(event.currentTarget.files, batch, maxFiles);
+            event.currentTarget.value = '';
+          }} />
+      </label>
+      {items.some((item) => ['failed', 'cancelled', 'recover'].includes(item.state)) && <button type="button" className="min-h-11 px-2 underline"
+        disabled={disabled}
+        onClick={() => batch ? items.forEach((item) => uploads.retry(item.id)) : uploads.retry()}>{t('admin.retryFailed')}</button>}
+      {!batch && items.some((item) => item.state === 'uploaded') && <button type="button" className="min-h-11 px-2 underline"
+        disabled={disabled} onClick={uploads.clearCompleted}>{t('admin.clearCompleted')}</button>}
+    </div>
+    {uploads.tooMany && <p role="alert" className="text-red-800">{t(maxFiles < 10 ? 'admin.galleryRoom' : 'admin.uploadMaxCount')}</p>}
+    {items.length > 0 && <ul className="divide-y rounded border bg-white" aria-live="polite">
+      {items.map((item) => <li key={item.id} className="flex flex-wrap items-center gap-2 p-3 text-sm">
+        <span className="min-w-0 flex-1 basis-28 break-all">{item.file.name}</span>
+        <span>{t('admin.' + item.state)}</span>
+        {item.state === 'uploading' && <progress max={100} value={item.progress} aria-label={item.file.name} />}
+        {['queued', 'uploading'].includes(item.state) && <button type="button" className="min-h-11 px-2"
+          disabled={disabled} onClick={() => uploads.cancel(item.id)}>{t('admin.cancel')}</button>}
+        {['failed', 'cancelled', 'recover'].includes(item.state) && <button type="button" className="min-h-11 px-2"
+          disabled={disabled} onClick={() => uploads.retry(item.id)}>{t(item.state === 'recover' ? 'admin.recover' : 'admin.retry')}</button>}
+        {item.error && <span className="w-full text-red-800">{t('admin.error.' + item.error)}</span>}
+      </li>)}
+    </ul>}
+  </div>;
 }
 
-export default function MediaLibrary({ assets, refresh, administrator, ja }: {
-  assets: Asset[]; refresh: () => Promise<void>; administrator: boolean; ja: boolean;
+export default function MediaLibrary({ administrator, uploads, version }: {
+  administrator: boolean; uploads: AdminUploads; version: number;
 }) {
-  const [uploads, setUploads] = useState<Upload[]>([]);
-  const [replacing, setReplacing] = useState<Asset | null>(null);
-  const [error, setError] = useState('');
-  const controllers = useRef(new Map<string, AbortController>());
-  const mounted = useRef(false);
-  const cancelled = useRef(new Set<string>());
-  useEffect(() => {
-    const pending = controllers.current;
-    mounted.current = true;
-    return () => { mounted.current = false; pending.forEach((controller) => controller.abort()); };
-  }, []);
+  const { t, language } = useLanguage();
+  const [page, setPage] = useState(0);
+  const [query, setQuery] = useState('');
+  const [view, setView] = useState<'active' | 'pending' | 'uploads'>('active');
+  const pending = view === 'pending';
+  const settledQuery = useDebouncedValue(query);
+  const [usageFor, setUsageFor] = useState<AdminAsset>();
+  const [error, setError] = useState<unknown>();
+  const [notice, setNotice] = useState('');
+  const { pending: working, start, finish } = useAdminForm();
+  const list = useAdminQuery<AdminPage<AdminAsset>>(view === 'uploads' ? null : endpoint + '?' + new URLSearchParams({
+    format: 'page', page: String(page), q: settledQuery, ...(pending ? { lifecycle: 'pending_delete' } : {}), v: String(version),
+  }));
+  const recovery = useAdminQuery<AdminPage<AdminUploadRecovery>>(view === 'uploads'
+    ? endpoint + '?view=upload-recovery&format=page&page=' + page + '&v=' + version : null);
+  const usage = useAdminQuery<MediaUsage>(usageFor ? endpoint + '?view=usage&id=' + encodeURIComponent(usageFor.id) : null);
+  const pageData = view === 'uploads' ? recovery : list;
 
-  function update(id: string, change: Partial<Upload>) {
-    setUploads((rows) => rows.map((row) => row.id === id ? { ...row, ...change } : row));
-  }
-
-  async function upload(row: Upload) {
-    if (!mounted.current || cancelled.current.has(row.id)) return;
-    const controller = new AbortController();
-    controllers.current.set(row.id, controller);
-    update(row.id, { status: 'uploading', progress: 0 });
+  async function mutate(data: { action: string; id: string; replacementId?: string; expectedUsageRevision?: string }) {
+    if (!start()) return;
+    setError(undefined);
+    setNotice('');
     try {
-      const info = await adminRequest<{ tickets: string[]; maxBytes: number }>('/api/admin/media', { action: 'authorize', count: 1 });
-      controller.signal.throwIfAborted();
-      if (row.file.size > info.maxBytes) throw new Error('File is too large');
-      await new Promise<void>((resolve, reject) => {
-        const request = new XMLHttpRequest();
-        const abort = () => request.abort();
-        request.open('POST', '/api/admin/media');
-        request.setRequestHeader('X-Upload-Ticket', info.tickets[0]);
-        request.upload.onprogress = (event) => {
-          if (event.lengthComputable) update(row.id, { progress: Math.min(99, Math.round(100 * event.loaded / event.total)) });
-        };
-        controller.signal.addEventListener('abort', abort, { once: true });
-        request.onloadend = () => {
-          controller.signal.removeEventListener('abort', abort);
-          if (request.status === 201) resolve();
-          else reject(new Error('Upload failed'));
-        };
-        request.timeout = 60_000;
-        const data = new FormData();
-        data.set('file', row.file);
-        request.send(data);
-      });
-      update(row.id, { status: 'done', progress: 100 });
-      void refresh();
-    } catch {
-      update(row.id, { status: controller.signal.aborted ? 'cancelled' : 'failed' });
+      const result = await adminRequest<AdminUploadStatus>(endpoint, data);
+      setNotice(t(data.action === 'reconcile-upload' ? 'admin.uploadState.' + result.state : 'admin.saved'));
+      setUsageFor(undefined);
+    } catch (failure) {
+      setError(failure);
+      if (usageFor) usage.refresh();
     } finally {
-      controllers.current.delete(row.id);
+      pageData.refresh();
+      finish();
     }
   }
 
-  function add(files: FileList | null) {
-    if (!files) return;
-    if (files.length > 10) {
-      setError(ja ? '一度に選択できる画像は10件までです。' : 'Select up to 10 images at a time.');
-      return;
-    }
-    setError('');
-    const batch = Array.from(files).slice(0, 10).map((file): Upload => ({
-      id: crypto.randomUUID(), file, status: 'queued', progress: 0,
-    }));
-    setUploads((previous) => [...batch, ...previous]);
-    void (async () => {
-      for (let i = 0; i < batch.length; i += 3) await Promise.all(batch.slice(i, i + 3).map(upload));
-    })();
+  function replace(assets: AdminAsset[]) {
+    if (!usage.data || !usageFor || !assets[0] || !window.confirm(t('admin.confirmReplace'))) return;
+    void mutate({ action: 'replace', id: usageFor.id, replacementId: assets[0].id, expectedUsageRevision: usage.data.usageRevision });
   }
 
-  async function mutate(action: 'delete' | 'replace', asset: Asset, replacementId?: string) {
-    setError('');
-    try {
-      await adminRequest('/api/admin/media', { action, id: asset.id, replacementId });
-      setReplacing(null);
-      await refresh();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Request failed');
-    }
-  }
-
-  const status = ja
-    ? { queued: '待機中', uploading: '送信中', done: '完了', failed: '失敗', cancelled: 'キャンセル済み' }
-    : { queued: 'Queued', uploading: 'Uploading', done: 'Uploaded', failed: 'Failed', cancelled: 'Cancelled' };
-
-  return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-semibold">{ja ? 'メディアライブラリ' : 'Media library'}</h2>
-        {administrator && <label className="btn btn-primary min-h-11 cursor-pointer gap-2 focus-within:ring-2 focus-within:ring-offset-2">
-          <ImagePlus size={19} aria-hidden="true" />
-          {ja ? '画像を追加' : 'Add images'}
-          <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" multiple
-            onChange={(e) => { add(e.currentTarget.files); e.currentTarget.value = ''; }} />
-        </label>}
-      </div>
-      {error && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-red-800">{error}</p>}
-      {uploads.length > 0 && <ul className="divide-y rounded border bg-white" aria-live="polite">
-        {uploads.map((row) => <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-          <span className="min-w-0 break-all text-sm">{row.file.name}</span>
-          <span className="text-sm">{status[row.status]}</span>
-          {row.status === 'uploading' && <>
-            <progress value={row.progress} max={100} aria-label={row.file.name} />
-            <button type="button" onClick={() => controllers.current.get(row.id)?.abort()} className="min-h-11 px-3">{ja ? '中止' : 'Cancel'}</button>
-          </>}
-          {row.status === 'queued' && <button type="button" className="min-h-11 px-3" onClick={() => {
-            cancelled.current.add(row.id);
-            update(row.id, { status: 'cancelled' });
-          }}>{ja ? '中止' : 'Cancel'}</button>}
-          {(row.status === 'failed' || row.status === 'cancelled') &&
-            <button type="button" onClick={() => { cancelled.current.delete(row.id); void upload(row); }} className="min-h-11 px-3">{ja ? '再試行' : 'Retry'}</button>}
-        </li>)}
-      </ul>}
-      {replacing && <form className="flex flex-wrap items-end gap-3 rounded border bg-white p-4" onSubmit={(event) => {
-        event.preventDefault();
-        void mutate('replace', replacing, String(new FormData(event.currentTarget).get('replacement')));
-      }}>
-        <label className="block">{ja ? '差し替える画像' : 'Replace references to'} {replacing.fileName}
-          <select name="replacement" className="mt-1 block min-h-11 max-w-full rounded border px-2" required>
-            <option value="">{ja ? '画像を選択' : 'Choose an image'}</option>
-            {assets.filter((asset) => asset.id !== replacing.id).map((asset) => <option key={asset.id} value={asset.id}>{asset.fileName}</option>)}
-          </select>
-        </label>
-        <button className="btn btn-primary min-h-11">{ja ? '差し替え' : 'Replace'}</button>
-        <button type="button" className="min-h-11 px-3" onClick={() => setReplacing(null)}>{ja ? 'キャンセル' : 'Cancel'}</button>
-      </form>}
-      {assets.length === 0 && <p>{ja ? '画像はありません。' : 'There are no images yet.'}</p>}
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
-        {assets.map((asset) => <li key={asset.id} className="min-w-0 overflow-hidden rounded border bg-white">
-          <MediaImage src={asset.url} alt="" width={320} sizes="(max-width: 640px) 45vw, 240px" loading="lazy" className="aspect-[4/3] w-full bg-slate-100 object-contain" />
-          <div className="space-y-1 p-3">
-            <p className="break-words text-sm font-semibold">{asset.fileName}</p>
-            {asset.width && asset.height && <p className="text-sm text-slate-600">{asset.width} × {asset.height}</p>}
-            {administrator && <div className="flex flex-wrap gap-2 text-sm">
-              <button type="button" className="min-h-11 text-primary-800" onClick={() => setReplacing(asset)}>{ja ? '差し替え' : 'Replace'}</button>
-              {!asset.sourcePath && <button type="button" className="min-h-11 text-red-700" onClick={() => {
-                if (window.confirm(ja ? 'この画像を削除しますか？' : 'Delete this image?')) void mutate('delete', asset);
-              }}>{ja ? '削除' : 'Delete'}</button>}
-            </div>}
-          </div>
-        </li>)}
-      </ul>
-    </section>
-  );
+  return <section className="space-y-5">
+    <h2 className="text-2xl font-semibold">{t('admin.mediaLibrary')}</h2>
+    {administrator && <UploadControls uploads={uploads} />}
+    {administrator && <div className="flex flex-wrap gap-2">
+      {(['active', 'pending', 'uploads'] as const).map((option) => <button type="button" key={option} aria-pressed={view === option}
+        disabled={working} className="btn btn-secondary min-h-11" onClick={() => { setView(option); setPage(0); setUsageFor(undefined); setError(undefined); setNotice(''); }}>
+        {t(option === 'active' ? 'admin.activeAssets' : option === 'pending' ? 'admin.pendingDelete' : 'admin.uploadRecovery')}
+      </button>)}
+    </div>}
+    {view !== 'uploads' && <label className="block">{t('admin.search')}
+      <input type="search" value={query} maxLength={100} disabled={working} className="mt-1 min-h-11 w-full rounded border p-2"
+        onChange={(event) => { setQuery(event.currentTarget.value); setPage(0); }} />
+    </label>}
+    {notice && <p role="status">{notice}</p>}
+    {!!error && <p role="alert" className="text-red-800">{adminMessage(error, language)}</p>}
+    {usageFor && <div className="space-y-2 rounded border bg-white p-3">
+      <h3 className="font-semibold">{usageFor.fileName}</h3>
+      {usage.loading && <p role="status">{t('admin.loading')}</p>}
+      {!!usage.error && <p role="alert">{adminMessage(usage.error, language)} <button type="button" className="min-h-11 underline" onClick={usage.refresh}>{t('admin.retry')}</button></p>}
+      {usage.data && <>
+        {usage.data.protected && <p>{t('admin.error.MEDIA_PROTECTED')}</p>}
+        <ul className="flex flex-wrap gap-2 text-sm">{Object.entries(usage.data.counts).map(([kind, count]) =>
+          <li key={kind} className="rounded bg-slate-100 px-2 py-1">{t('admin.usage.' + kind)} {count}</li>)}</ul>
+        <ul className="max-h-56 space-y-1 overflow-y-auto text-sm">{usage.data.references.map((reference, index) =>
+          <li key={reference.type + reference.id + index} className="break-words">{t('admin.usage.' + reference.type)} · {reference.label}</li>)}</ul>
+        <AssetPicker title={t('admin.replace')} exclude={[usageFor.id]} onSelect={replace} disabled={working || usageFor.lifecycle !== 'active'} />
+      </>}
+      <button type="button" className="min-h-11 px-3" onClick={() => setUsageFor(undefined)}>{t('admin.cancel')}</button>
+    </div>}
+    {(pageData.loading || view !== 'uploads' && query !== settledQuery) && <p role="status">{t('admin.loading')}</p>}
+    {!!pageData.error && <p role="alert">{adminMessage(pageData.error, language)} <button type="button" className="min-h-11 underline" onClick={pageData.refresh}>{t('admin.retry')}</button></p>}
+    {pageData.data?.rows.length === 0 && <p role="status">{t('admin.empty')}</p>}
+    {view === 'uploads' && <ul className="space-y-2">
+      {recovery.data?.rows.map((row) => <li key={row.id} className="space-y-2 rounded border bg-white p-3">
+        <p className="font-medium">{t('admin.uploadState.' + row.state)}</p>
+        <p className="break-all text-xs">{row.id} · {formatTokyoDate(row.updatedAt, language === 'ja')} JST</p>
+        {row.state === 'retryable' && row.owned ? <label className="block">{t('admin.resumeWithFile')}
+          <input type="file" accept="image/jpeg,image/png,image/webp" className="block w-full py-2" disabled={working}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = '';
+              if (file) uploads.resumeWithFile(file, row.id);
+            }} />
+        </label> : row.state !== 'retryable' && <button type="button" className="btn btn-secondary min-h-11" disabled={working}
+          onClick={() => void mutate({ action: 'reconcile-upload', id: row.id })}>{t('admin.recover')}</button>}
+      </li>)}
+    </ul>}
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
+      {list.data?.rows.map((asset) => <li key={asset.id} className="min-w-0 overflow-hidden rounded border bg-white">
+        {!pending && <MediaImage src={asset.url} alt="" width={320} sizes="(max-width: 640px) 45vw, 240px" loading="lazy" className="aspect-[4/3] w-full bg-slate-100 object-contain" />}
+        <div className="space-y-1 p-3">
+          <p className="break-all text-sm font-semibold">{asset.fileName}</p>
+          <p className="text-sm text-slate-600">{asset.width && asset.height ? asset.width + ' × ' + asset.height : ''}
+            {asset.size === null ? '' : ' · ' + new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(asset.size / 1000) + ' kB'}</p>
+          <p className="text-xs text-slate-600">{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'Asia/Tokyo' }).format(new Date(asset.createdAt))}
+            {' · ' + t(asset.sourcePath ? 'admin.importedAsset' : 'admin.libraryAsset')}</p>
+          {administrator && <div className="flex flex-wrap gap-1">
+            {!pending && <button type="button" className="min-h-11 px-2 text-sm underline" disabled={working || query !== settledQuery} onClick={() => { setError(undefined); setUsageFor(asset); }}>{t('admin.usage')}</button>}
+            <button type="button" className="min-h-11 px-2 text-sm text-red-800 underline" disabled={working || query !== settledQuery || !!asset.sourcePath}
+              onClick={() => { if (window.confirm(t('admin.confirmDelete'))) void mutate({ action: 'delete', id: asset.id }); }}>
+              {t(pending ? 'admin.retryDeletion' : 'admin.delete')}
+            </button>
+          </div>}
+        </div>
+      </li>)}
+    </ul>
+    <Pager page={page} more={!!pageData.data?.more} busy={working || pageData.loading || (view !== 'uploads' && query !== settledQuery)} change={setPage} />
+  </section>;
 }

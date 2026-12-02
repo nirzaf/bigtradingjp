@@ -1,4 +1,4 @@
-import { getCatalog, getCategoryGallery } from '../server/catalog';
+import { getCatalogPage, getCategoryGallery } from '../server/catalog';
 import { createFileRoute } from '@tanstack/react-router';
 import { Route as RootRoute } from './__root';
 import HomePage from '../pages/HomePage';
@@ -7,6 +7,14 @@ import { validateVehicleSearch } from '../utils/vehicleSearch';
 
 export const Route = createFileRoute('/')({
   validateSearch: validateVehicleSearch,
+  loaderDeps: ({ search }) => ({ category: search.category }),
+  loader: async ({ context, deps }) => {
+    const [{ vehicles }, categories] = await Promise.all([
+      getCatalogPage({ data: { language: context.language, category: deps.category, page: 1 } }),
+      getCategoryGallery({ data: context.language }),
+    ]);
+    return { vehicles, categories };
+  },
   head: ({ match }) => {
     const japanese = match.context.language === 'ja';
     const title = japanese ? 'BIG TRADING - 高品質な車両・機械輸出' : 'BIG TRADING - Quality Vehicle & Machinery Exports';
@@ -49,12 +57,6 @@ export const Route = createFileRoute('/')({
         },
       ],
     };
-  },
-  loader: async ({ context }) => {
-    const [vehicles, categories] = await Promise.all([
-      getCatalog({ data: context.language }), getCategoryGallery({ data: context.language }),
-    ]);
-    return { vehicles, categories };
   },
   component: HomeRoute,
 });

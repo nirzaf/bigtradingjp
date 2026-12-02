@@ -29,6 +29,27 @@
       "when": 1796137003663,
       "tag": "0003_auth_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796186845544,
+      "tag": "0004_admin_safety",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796189980697,
+      "tag": "0005_enquiry_retry_window",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796190506415,
+      "tag": "0006_listing_indexes_and_integrity",
+      "breakpoints": true
     }
   ]
 }

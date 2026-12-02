@@ -48,11 +48,12 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
               <p className="text-accent-400 text-lg md:text-xl font-semibold">
                 {t('vehicle.contactForPricing')}
               </p>
+              <p className="mt-1 text-sm font-medium">{t('vehicles.stock.' + vehicle.stock)}</p>
               {!preview && <Link to="/contact" search={{ product: vehicle.id }} className="mt-2 inline-block text-sm text-white underline">
                 {language === 'ja' ? 'この商品についてお問い合わせ' : 'Enquire about this product'}
               </Link>}
             </div>
-            <div className="mt-4 md:mt-0">
+            {!preview && <div className="mt-4 md:mt-0">
               <a
                 href={getWhatsAppUrl(`${t('vehicle.interestedInVehicle')} ${vehicle.make} ${vehicle.model}. ${t('vehicle.moreInfo')}`)}
                 target="_blank"
@@ -68,7 +69,7 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
                 </svg>
                 {t('vehicle.contactAboutVehicle')}
               </a>
-            </div>
+            </div>}
           </div>
         </div>
       </section>
@@ -80,9 +81,10 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
             {/* Image Gallery - Takes up 2/3 on large screens */}
             <div className="lg:col-span-2">
               <ImageGallery
+                key={vehicle.id}
                 images={allImages}
                 imageAlt={vehicle.imageAlt}
-                alt={`${vehicle.make} ${vehicle.model}`}
+                alt={vehicle.title || `${vehicle.make} ${vehicle.model}`}
               />
 
               {/* Description Section */}
@@ -162,37 +164,24 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
                 </div>
 
                 {/* Performance Specs */}
-                <div className="bg-gray-50 rounded-lg p-6">
+                {Object.keys(vehicle.specifications).length > 0 && <div className="bg-gray-50 rounded-lg p-6">
                   <h3 className="text-xl font-display font-semibold mb-4 flex items-center">
                     <Settings className="w-5 h-5 mr-2 text-primary-800" />
                     {t('vehicle.performanceSpecs')}
                   </h3>
 
-                  <div className="space-y-4">
-                    <div className="flex justify-between py-2 border-b border-gray-200">
-                      <div className="text-secondary-700">{t('vehicle.engine')}</div>
-                      <div className="font-medium text-right">{vehicle.specs.engine}</div>
-                    </div>
-
-                    <div className="flex justify-between py-2 border-b border-gray-200">
-                      <div className="text-secondary-700">{t('vehicle.power')}</div>
-                      <div className="font-medium">{vehicle.specs.power}</div>
-                    </div>
-
-                    <div className="flex justify-between py-2 border-b border-gray-200">
-                      <div className="text-secondary-700">{t('vehicle.acceleration')}</div>
-                      <div className="font-medium">{vehicle.specs.acceleration}</div>
-                    </div>
-
-                    <div className="flex justify-between py-2 border-b border-gray-200">
-                      <div className="text-secondary-700">{t('vehicle.topSpeed')}</div>
-                      <div className="font-medium">{vehicle.specs.topSpeed}</div>
-                    </div>
-                  </div>
-                </div>
+                  <dl className="space-y-4">
+                    {Object.entries(vehicle.specifications).map(([name, value]) => (
+                      <div key={name} className="grid grid-cols-2 gap-3 border-b border-gray-200 py-2">
+                        <dt className="break-words text-secondary-700">{Object.prototype.hasOwnProperty.call(vehicle.specs, name) ? t('vehicle.' + name) : name}</dt>
+                        <dd className="whitespace-pre-wrap break-words text-right font-medium">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>}
 
                 {/* Contact CTA */}
-                <div className="mt-6">
+                {!preview && <div className="mt-6">
                   <a
                     href={getWhatsAppUrl(`I'd like availability and a quotation for this ${vehicle.make} ${vehicle.model}.`)}
                     target="_blank"
@@ -223,7 +212,7 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
                     </svg>
                     Ask a Question
                   </a>
-                </div>
+                </div>}
               </div>
             </div>
           </div>

@@ -1,11 +1,11 @@
-import { useHydrated, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { Link, useHydrated, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import VehicleCard from '../vehicles/VehicleCard';
 import type { PublicVehicle } from '../../server/catalog.server';
 
 import { useLanguage } from '../../contexts/LanguageContext';
 
-const VehicleGallery = ({ vehicles, serverFiltered }: { vehicles: PublicVehicle[]; serverFiltered?: boolean }) => {
+const VehicleGallery = ({ vehicles, serverFiltered, showInventoryLink }: { vehicles: PublicVehicle[]; serverFiltered?: boolean; showInventoryLink?: boolean }) => {
   const { t, language } = useLanguage();
   const hydrated = useHydrated();
   const navigate = useNavigate();
@@ -85,6 +85,11 @@ const VehicleGallery = ({ vehicles, serverFiltered }: { vehicles: PublicVehicle[
             <VehicleCard key={vehicle.id} vehicle={vehicle} index={index} />
           ))}
         </motion.div>
+        {showInventoryLink && <div className="mt-8 text-center">
+          <Link className="btn btn-secondary" to="/vehicles" search={{ category: activeFilter === 'all' ? undefined : activeFilter }}>
+            {t('vehicles.viewInventory')}
+          </Link>
+        </div>}
       </div>
     </section>
   );

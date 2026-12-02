@@ -103,17 +103,17 @@ The application is built with a mobile-first mindset, ensuring optimal user expe
 
 ## Platform database and media
 
-Use a Neon Free project and an isolated branch for previews. Copy `.env.example` to `.env.local` and fill in the pooled `DATABASE_URL`, direct `DATABASE_URL_DIRECT`, application origin in `BETTER_AUTH_URL`, a strong `BETTER_AUTH_SECRET`, and the private ImageKit key. Local and deployed secrets belong in ignored environment files or the hosting provider's secret store.
+Use a disposable Neon branch for preview verification. Copy `.env.example` into an ignored environment file and set `DATABASE_URL`, `DATABASE_URL_DIRECT`, the local `BETTER_AUTH_URL`, and a dedicated `BETTER_AUTH_SECRET`. For the scripts also set `BTJ_TARGET_ENV=isolated`, `BTJ_ISOLATED_DB`, and `BTJ_ISOLATED_ENDPOINT` to the database and endpoint you verified. Use a dedicated ImageKit account and test folder for provider writes.
 
 ```sh
-bun --env-file=.env.local run db:migrate
-bun --env-file=.env.local run db:import
-bun --env-file=.env.local run db:import-images
-bun --env-file=.env.local run dev
+bun --no-env-file --env-file=.env.review run db:migrate
+bun --no-env-file --env-file=.env.review run db:import
+BTJ_IMAGE_IMPORT_MODE=report bun --no-env-file --env-file=.env.review run db:import-images
+bun --no-env-file --env-file=.env.review run dev
 ```
 
-The catalog import preserves existing product IDs and existing edits. The image import uses repository content hashes and records each original path as an alias. Existing bookmarked image paths continue to resolve from `public/`. Confirm ImageKit storage and delivery usage before adding large media collections.
+The catalog importer preserves existing product IDs and staff edits. The image importer reuses content hashes and keeps existing aliases. The public catalog uses published records in Neon. Staff use `/admin/login` and manage enquiries in the portal.
 
-The public catalog uses published records in Neon. Staff sign in at `/admin/login`. Bootstrap the first administrator once by setting `ADMIN_NAME` and `ADMIN_EMAIL` for the target environment and piping a strong password from a protected prompt or password store into `bun --env-file=.env.local run db:admin`. The command refuses to run when an active administrator already exists. Further staff accounts are managed in the portal. Enquiries are saved in the database for staff follow-up.
+Bootstrap the first administrator with `ADMIN_NAME`, `ADMIN_EMAIL`, and a password piped from a protected prompt or password store into `bun --no-env-file --env-file=.env.review run db:admin`. The script checks the target, whether an active administrator exists, and whether the requested email is already in use.
 
 See the [platform runbook](docs/platform-runbook.md) for verification, deployment, and recovery.

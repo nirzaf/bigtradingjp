@@ -1,16 +1,18 @@
-import { bigint, boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const updatedAt = () => timestamp('updated_at', { withTimezone: true }).notNull().defaultNow();
+const revision = () => integer().notNull().default(1);
 export type Bilingual = { en: string; ja?: string };
 
 export const users = pgTable('user', {
   id: text().primaryKey(), name: text().notNull(), email: text().notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false), image: text(),
-  role: text().notNull().default('staff'), banned: boolean().default(false),
+  role: text().notNull().default('staff'), banned: boolean().notNull().default(false),
   banReason: text('ban_reason'), banExpires: timestamp('ban_expires', { withTimezone: true }),
-  createdAt: createdAt(), updatedAt: updatedAt(),
-});
+  createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
+}, (t) => [check('user_role_supported', sql`${t.role} in ('admin', 'staff')`)]);
 export const sessions = pgTable('session', {
   id: text().primaryKey(), token: text().notNull().unique(),
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
@@ -31,23 +33,27 @@ export const verifications = pgTable('verification', {
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(), createdAt: createdAt(), updatedAt: updatedAt(),
 }, (t) => [index().on(t.identifier)]);
 
+export const mediaLifecycle = pgEnum('media_lifecycle', ['active', 'pending_delete']);
 export const media = pgTable('media', {
   id: text().primaryKey(), providerFileId: text('provider_file_id').unique(), url: text().notNull().unique(),
   fileName: text('file_name').notNull(), filePath: text('file_path'), sourcePath: text('source_path').unique(),
   mimeType: text('mime_type'), size: integer(),
   width: integer(), height: integer(), alt: jsonb().$type<Bilingual>(),
+  lifecycle: mediaLifecycle().notNull().default('active'),
+  deletionRequestedAt: timestamp('deletion_requested_at', { withTimezone: true }),
+  deletionRequestedBy: text('deletion_requested_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: createdAt(), updatedAt: updatedAt(),
-});
+}, (t) => [index('media_created_at_id_index').on(t.createdAt.desc().nullsFirst(), t.id.desc().nullsFirst())]);
 export const categories = pgTable('categories', {
   id: text().primaryKey(), slug: text().notNull().unique(), filter: text().notNull().unique(),
   name: jsonb().$type<Bilingual>().notNull(), description: jsonb().$type<Bilingual>(),
   imageId: text('image_id').references(() => media.id), visible: boolean().notNull().default(true),
-  sortOrder: integer('sort_order').notNull().default(0), createdAt: createdAt(), updatedAt: updatedAt(),
+  sortOrder: integer('sort_order').notNull().default(0), createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
 });
 export const brands = pgTable('brands', {
   id: text().primaryKey(), name: text().notNull().unique(), description: jsonb().$type<Bilingual>(),
   logoId: text('logo_id').references(() => media.id), visible: boolean().notNull().default(true),
-  createdAt: createdAt(), updatedAt: updatedAt(),
+  createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
 });
 export const publication = pgEnum('publication', ['draft', 'published', 'archived']);
 export const stock = pgEnum('stock', ['unknown', 'available', 'reserved', 'sold']);
@@ -63,8 +69,13 @@ export const products = pgTable('products', {
   publication: publication().notNull().default('draft'), stock: stock().notNull().default('unknown'),
   featured: boolean().notNull().default(false), previouslyTraded: boolean('previously_traded').notNull().default(false),
   seoTitle: jsonb('seo_title').$type<Bilingual>(), seoDescription: jsonb('seo_description').$type<Bilingual>(),
-  createdAt: createdAt(), updatedAt: updatedAt(),
-}, (t) => [index().on(t.publication, t.categoryId), index().on(t.brandId), index().on(t.stock)]);
+  createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
+}, (t) => [
+  index().on(t.publication, t.categoryId), index().on(t.brandId), index().on(t.stock),
+  index('products_updated_at_id_index').on(t.updatedAt.desc().nullsFirst(), t.id.asc()),
+  check('products_nonnegative_measurements', sql`${t.mileageKm} >= 0 and ${t.operatingHours} >= 0 and ${t.priceMinor} >= 0`),
+  check('products_price_currency_pair', sql`(${t.priceMinor} is null) = (${t.currency} is null)`),
+]);
 export const productImages = pgTable('product_images', {
   productId: text('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
   mediaId: text('media_id').notNull().references(() => media.id), position: integer().notNull(),
@@ -77,8 +88,9 @@ export const enquiries = pgTable('enquiries', {
   productId: text('product_id').references(() => products.id),
   assigneeId: text('assignee_id').references(() => users.id, { onDelete: 'set null' }),
   status: enquiryStatus().notNull().default('new'),
-  requestKey: text('request_key').notNull().unique(), createdAt: createdAt(), updatedAt: updatedAt(),
-}, (t) => [index().on(t.status, t.createdAt), index().on(t.productId), index().on(t.email, t.createdAt)]);
+  requestKey: text('request_key').notNull().unique(), payloadDigest: text('payload_digest'),
+  createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
+}, (t) => [index().on(t.status, t.createdAt), index().on(t.productId), index().on(t.email, t.createdAt), index().on(t.payloadDigest, t.createdAt)]);
 export const enquiryActivity = pgTable('enquiry_activity', {
   id: text().primaryKey(), enquiryId: text('enquiry_id').notNull().references(() => enquiries.id, { onDelete: 'cascade' }),
   actorId: text('actor_id').references(() => users.id, { onDelete: 'set null' }), kind: text().notNull(),
@@ -86,15 +98,15 @@ export const enquiryActivity = pgTable('enquiry_activity', {
 }, (t) => [index().on(t.enquiryId, t.createdAt)]);
 export const content = pgTable('website_content', {
   key: text().primaryKey(), published: jsonb().$type<Bilingual>(), draft: jsonb().$type<Bilingual>(),
-  createdAt: createdAt(), updatedAt: updatedAt(),
+  createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
 });
 export const settings = pgTable('company_settings', {
-  key: text().primaryKey(), value: jsonb().$type<Bilingual>().notNull(), updatedAt: updatedAt(),
+  key: text().primaryKey(), value: jsonb().$type<Bilingual>().notNull(), updatedAt: updatedAt(), revision: revision(),
 });
 export const banners = pgTable('banners', {
   id: text().primaryKey(), title: jsonb().$type<Bilingual>().notNull(), imageId: text('image_id').references(() => media.id),
   href: text(), publication: publication().notNull().default('draft'),
-  sortOrder: integer('sort_order').notNull().default(0), createdAt: createdAt(), updatedAt: updatedAt(),
+  sortOrder: integer('sort_order').notNull().default(0), createdAt: createdAt(), updatedAt: updatedAt(), revision: revision(),
 });
 export const audit = pgTable('audit_log', {
   id: text().primaryKey(), actorId: text('actor_id').references(() => users.id, { onDelete: 'set null' }),
@@ -102,9 +114,14 @@ export const audit = pgTable('audit_log', {
   createdAt: createdAt(),
 }, (t) => [index().on(t.createdAt)]);
 
+export const uploadState = pgEnum('upload_state', ['issued', 'processing', 'retryable', 'reconcile', 'complete']);
 export const uploadTickets = pgTable('upload_ticket', {
   id: text().primaryKey(), actorId: text('actor_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+  state: uploadState().notNull().default('issued'),
+  payloadDigest: text('payload_digest'), expectedPath: text('expected_path'), expectedSize: integer('expected_size'),
+  attemptId: text('attempt_id'), leaseExpiresAt: timestamp('lease_expires_at', { withTimezone: true }),
+  lastError: text('last_error'), updatedAt: updatedAt(),
 }, (t) => [index().on(t.expiresAt)]);
 
 export const mediaSources = pgTable('media_sources', {

@@ -6,6 +6,8 @@ import type { Language } from '../contexts/LanguageContext';
 import type { Vehicle } from '../types/vehicle';
 
 export type PublicVehicle = Omit<Vehicle, 'price' | 'mileage' | 'year' | 'transmission' | 'fuelType' | 'bodyType'> & {
+  stock: typeof products.$inferSelect.stock;
+  specifications: Record<string, string>;
   mileage: number | null;
   operatingHours?: number | null;
   year: number | null;
@@ -57,20 +59,22 @@ export async function readCatalog(language: Language, id?: string, draft = false
   return rows.map((row): PublicVehicle => {
     const all = byProduct.get(row.id) ?? [];
     const [main, ...gallery] = all;
+    const specifications = Object.fromEntries(Object.entries(row.specifications).filter(([key, value]) =>
+      key !== 'legacyMeterReading' && key.trim() && typeof value === 'string' && value.trim()));
     return {
       id: row.id, title: row.title[language] || row.title.en, make: row.make ?? '', model: row.model ?? '',
       year: row.year, mileage: row.mileage, operatingHours: row.operatingHours, transmission: row.transmission ?? '',
       fuelType: row.fuelType ?? '', bodyType: row.bodyType ?? '', color: row.color ?? '',
       description: row.description?.[language] || row.description?.en || '',
-      sold: row.stock === 'sold', categoryFilter: row.categoryFilter,
+      stock: row.stock, sold: row.stock === 'sold', categoryFilter: row.categoryFilter, specifications,
       features: row.features.map((item) => item[language] || item.en),
       images: { main: main?.url ?? '/images/logo.png', gallery: gallery.map(({ url }) => url) },
       imageAlt: all.map(({ alt }) => alt?.[language] || alt?.en || ''),
       seoTitle: row.seoTitle?.[language] || row.seoTitle?.en,
       seoDescription: row.seoDescription?.[language] || row.seoDescription?.en,
       specs: {
-        engine: row.specifications.engine ?? '', power: row.specifications.power ?? '',
-        acceleration: row.specifications.acceleration ?? '', topSpeed: row.specifications.topSpeed ?? '',
+        engine: specifications.engine ?? '', power: specifications.power ?? '',
+        acceleration: specifications.acceleration ?? '', topSpeed: specifications.topSpeed ?? '',
       },
     };
   });

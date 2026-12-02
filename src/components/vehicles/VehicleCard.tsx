@@ -41,6 +41,9 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
               {t('vehicles.sold')}
             </div>
           )}
+          {!vehicle.sold && <span className="absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow">
+            {t('vehicles.stock.' + vehicle.stock)}
+          </span>}
         </div>
         <div className="p-4 flex-grow flex flex-col">
           <h3 className="text-lg font-display font-semibold text-primary-900 mb-1">
@@ -54,7 +57,7 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
             <div className="grid grid-cols-3 gap-2 mb-4">
               <div className="flex items-center text-sm text-secondary-700">
                 <CalendarClock className="w-4 h-4 mr-1 text-accent-500" />
-                {t('vehicles.year')}: {vehicle.year}
+                {t('vehicles.year')}: {vehicle.year ?? '—'}
               </div>
               <div className="flex items-center text-sm text-secondary-700">
                 <Gauge className="w-4 h-4 mr-1 text-accent-500" />
@@ -62,7 +65,7 @@ const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
               </div>
               <div className="flex items-center text-sm text-secondary-700">
                 <Circle className="w-4 h-4 mr-1 text-accent-500" />
-                {t('vehicles.fuelType')}: {vehicle.fuelType}
+                {t('vehicles.fuelType')}: {vehicle.fuelType || '—'}
               </div>
             </div>
 

@@ -1,7 +1,9 @@
 import { vi } from 'vitest';
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-window.scrollTo = vi.fn();
-Object.defineProperty(window, 'matchMedia', { value: () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }) });
+if (typeof window !== 'undefined') {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  window.scrollTo = vi.fn();
+  Object.defineProperty(window, 'matchMedia', { value: () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }) });
+}
 class Observer {
   observe() {} unobserve() {} disconnect() {}
 }

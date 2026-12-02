@@ -16,3 +16,25 @@ export const businessDefaults: Record<string, Bilingual> = {
 };
 export const editableContent = (key: string) => /^(business\.|about\.|feature\.|cta\.|legal\.|company\.)/.test(key) ||
   ['footer.companyDescription', 'contact.title', 'contact.subtitle'].includes(key);
+
+const standardCurrencies = (Intl as typeof Intl & { supportedValuesOf?: (key: 'currency') => string[] }).supportedValuesOf?.('currency');
+const commonCurrencies = ['JPY', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'CHF'];
+
+export function currencyMinorDigits(code: string) {
+  if (!(standardCurrencies ?? commonCurrencies).includes(code)) return undefined;
+  return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
+}
+
+export function minorUnitAmount(text: string, digits: number) {
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(text.trim());
+  if (!match || (match[2]?.length ?? 0) > digits) return undefined;
+  const amount = BigInt(match[1] + (match[2] ?? '').padEnd(digits, '0'));
+  return amount <= 2147483647n ? Number(amount) : undefined;
+}
+
+export function displayMinorAmount(amount: number | null, digits?: number) {
+  if (amount === null) return '';
+  if (!digits) return String(amount);
+  const value = String(amount).padStart(digits + 1, '0');
+  return value.slice(0, -digits) + '.' + value.slice(-digits);
+}

@@ -12,23 +12,60 @@ export const csvRow = z.object({
   stock: z.enum(['available','reserved','sold','unknown']).default('unknown'),
   publication: z.enum(['published','draft','archived']).default('draft'),
 });
-export const csvRows = z.array(csvRow).min(1).max(100).refine((rows) => new Set(rows.map((row) => row.reference)).size === rows.length);
+export const csvRows = z.array(csvRow).min(1).max(100);
+export const csvMaxBytes = 200_000;
 
-export function parseInventory(text: string) {
-  if (text.length > 200_000) throw new Error('CSV is larger than 200 KB');
-  const records: unknown[] = parse(text, { columns: true, skip_empty_lines: true, bom: true, trim: true });
-  const result = csvRows.safeParse(records);
-  if (!result.success) throw new Error('Check required columns, year, status, and unique references. Import at most 100 rows.');
-  return result.data;
+type CsvIssue = 'size' | 'encoding' | 'syntax' | 'headers' | 'rows' | 'value';
+export class InventoryCsvError extends Error {
+  constructor(readonly issue: CsvIssue, readonly row?: number, readonly column?: string) {
+    super(issue);
+  }
+}
+
+export function parseInventory(input: string | ArrayBuffer) {
+  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input;
+  if (bytes.byteLength > csvMaxBytes) throw new InventoryCsvError('size');
+  let text: string;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { throw new InventoryCsvError('encoding'); }
+  const known = new Set<string>(csvHeaders);
+  let records: unknown[];
+  try {
+    records = parse(text, {
+      columns: (headers: string[]) => {
+        if (headers.some((header) => !known.has(header)) || new Set(headers).size !== headers.length ||
+            !headers.includes('reference') || !headers.includes('titleEn')) throw new InventoryCsvError('headers', 1);
+        return headers;
+      },
+      skip_empty_lines: true, bom: true, trim: true, to: 101,
+    });
+  } catch (error) {
+    if (error instanceof InventoryCsvError) throw error;
+    const line = (error as { lines?: unknown } | null)?.lines;
+    throw new InventoryCsvError('syntax', typeof line === 'number' ? line : undefined);
+  }
+  if (!records.length || records.length > 100) throw new InventoryCsvError('rows');
+  return records.map((record, index) => {
+    const result = csvRow.safeParse(record);
+    if (!result.success) throw new InventoryCsvError('value', index + 2, String(result.error.issues[0].path[0] ?? ''));
+    return result.data;
+  });
+}
+
+export function serializeCsv(rows: (string | number | null | undefined)[][]) {
+  const quote = (value: string | number | null | undefined) => {
+    const text = String(value ?? '');
+    const trimmed = text.trimStart();
+    const prefix = text.slice(0, text.length - trimmed.length + 1);
+    const startsWithControl = Array.from(prefix).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127);
+    const safe = startsWithControl || /^[=+\-@]/.test(trimmed) ? "'" + text : text;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  };
+  return '\uFEFF' + rows.map((row) => row.map(quote).join(',')).join('\r\n') + '\r\n';
 }
 
 export function writeCsv(name: string, rows: (string | number | null | undefined)[][]) {
-  const quote = (value: string | number | null | undefined) => {
-    const text = String(value ?? '');
-    const safe = /^\s*[=+\-@\t\r\n]/.test(text) ? "'" + text : text;
-    return '"' + safe.replace(/"/g, '""') + '"';
-  };
-  const blobUrl = URL.createObjectURL(new Blob([rows.map((row) => row.map(quote).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  const blobUrl = URL.createObjectURL(new Blob([serializeCsv(rows)], { type: 'text/csv;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = blobUrl;
   link.download = name;
