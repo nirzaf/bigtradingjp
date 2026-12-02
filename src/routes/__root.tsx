@@ -38,9 +38,9 @@ export const Route = createRootRoute({
       { rel: 'icon', href: homeRendition(loaderData?.aliases[loaderData.settings.favicon?.en ?? '/images/logo.png'] ?? loaderData?.settings.favicon?.en ?? '/images/logo.png', 192).src },
       { rel: 'preconnect', href: 'https://ik.imagekit.io' },
       { rel: 'stylesheet', href: '/fonts/site.css' },
-      { rel: 'preload', href: '/fonts/inter-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: '/fonts/inter-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const },
       ...(match.context.language === 'en' ? [
-        { rel: 'preload', href: '/fonts/montserrat-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+        { rel: 'preload', href: '/fonts/montserrat-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const },
       ] : []),
     ],
   }),
