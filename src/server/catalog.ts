@@ -1,13 +1,13 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { readCatalog, readCategories } from './catalog.server';
+import { readCatalog, readCatalogCards, readCategories } from './catalog.server';
 
 const language = z.enum(['en', 'ja']);
 export const getCatalog = createServerFn().validator(language).handler(({ data }) => readCatalog(data));
 export const getCatalogPage = createServerFn().validator(z.object({
   language, category: z.string().max(100).optional(), page: z.number().int().min(1).max(1000),
 })).handler(async ({ data }) => {
-  const rows = await readCatalog(data.language, undefined, false, { category: data.category, offset: (data.page - 1) * 24 });
+  const rows = await readCatalogCards(data.language, (data.page - 1) * 24, data.category);
   return { vehicles: rows.slice(0, 24), hasNext: rows.length > 24 };
 });
 export const getCategoryGallery = createServerFn().validator(language).handler(({ data }) => readCategories(data));

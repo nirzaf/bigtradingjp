@@ -54,8 +54,8 @@ export function UploadControls({ uploads, batch, disabled, maxFiles = 10 }: { up
   </div>;
 }
 
-export default function MediaLibrary({ administrator, uploads, version, search, onSearch }: {
-  administrator: boolean; uploads: AdminUploads; version: number; search: AdminSearch; onSearch: (next: AdminSearch) => void;
+export default function MediaLibrary({ administrator, uploads, search, onSearch }: {
+  administrator: boolean; uploads: AdminUploads; search: AdminSearch; onSearch: (next: AdminSearch) => void;
 }) {
   const { t, language } = useLanguage();
   const page = search.page ?? 0;
@@ -70,9 +70,9 @@ export default function MediaLibrary({ administrator, uploads, version, search, 
   const { pending: working, start, finish } = useAdminForm();
   const list = useAdminQuery<AdminPage<AdminAsset>>(view === 'uploads' || settling ? null : endpoint + '?' + new URLSearchParams({
     format: 'page', page: String(page), q: query, ...(pending ? { lifecycle: 'pending_delete' } : {}),
-  }), { revision: version });
+  }));
   const recovery = useAdminQuery<AdminPage<AdminUploadRecovery>>(view === 'uploads'
-    ? endpoint + '?view=upload-recovery&format=page&page=' + page : null, { revision: version });
+    ? endpoint + '?view=upload-recovery&format=page&page=' + page : null);
   const usage = useAdminQuery<MediaUsage>(usageFor ? endpoint + '?view=usage&id=' + encodeURIComponent(usageFor.id) : null);
   const pageData = view === 'uploads' ? recovery : list;
   const busy = working || pageData.loading || pageData.refreshing || (view !== 'uploads' && settling);

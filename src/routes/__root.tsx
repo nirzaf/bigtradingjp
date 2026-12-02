@@ -1,5 +1,5 @@
 import { useCallback, type ReactNode } from 'react';
-import { HeadContent, Outlet, Scripts, createRootRoute, lazyRouteComponent, useLocation, useRouter } from '@tanstack/react-router';
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext, lazyRouteComponent, useLocation, useRouter } from '@tanstack/react-router';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { MotionConfig } from 'framer-motion';
@@ -12,14 +12,22 @@ import WhatsAppButton from '../components/ui/WhatsAppButton';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { getInitialLanguage } from '../utils/initialLanguage';
 import { siteOrigin } from '../utils/siteMetadata';
-import { getSite } from '../server/site';
+import { getAdminBranding, getSite } from '../server/site';
 import '../index.css';
 
 const description = 'Leading exporter of high-quality Japanese vehicles, construction machinery, and spare parts. Specialized in Mitsubishi, Toyota, Komatsu, and Caterpillar.';
+export type SiteSurface = 'admin' | 'public';
+const surfaceFor = (pathname: string): SiteSurface => pathname === '/admin' || pathname.startsWith('/admin/') ? 'admin' : 'public';
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<{ currentSurface: () => SiteSurface | undefined }>()({
   beforeLoad: () => ({ language: getInitialLanguage() }),
-  loader: () => getSite(),
+  shouldReload: ({ context, location }) => context.currentSurface() !== surfaceFor(location.pathname),
+  loader: {
+    staleReloadMode: 'blocking',
+    handler: async ({ location }) => surfaceFor(location.pathname) === 'admin'
+      ? { surface: 'admin' as const, ...await getAdminBranding() }
+      : { surface: 'public' as const, ...await getSite() },
+  },
   head: ({ loaderData, match }) => ({
     meta: [
       { charSet: 'utf-8' },
@@ -68,14 +76,17 @@ function Document({ children }: { children: ReactNode }) {
 function SiteLayout() {
   const { language } = Route.useRouteContext();
   const router = useRouter();
-  const site = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
   const pathname = useLocation({ select: (location) => location.pathname });
+  const surface = surfaceFor(pathname);
+  const site = loaded?.surface === surface ? loaded : undefined;
   const workspace = pathname === '/admin' || pathname === '/admin/';
-  const admin = workspace || pathname.startsWith('/admin/');
+  const admin = surface === 'admin';
   const refreshMetadata = useCallback(() => { void router.invalidate(); }, [router]);
 
   return (
-    <LanguageProvider initialLanguage={language} onLanguageChange={refreshMetadata} siteContent={site?.content} siteSettings={site?.settings} mediaAliases={site?.aliases}>
+    <LanguageProvider initialLanguage={language} onLanguageChange={refreshMetadata}
+      siteContent={site?.surface === 'public' ? site.content : undefined} siteSettings={site?.settings} mediaAliases={site?.aliases}>
       <MotionConfig reducedMotion="user">
         {admin ? <><Outlet />{!workspace && <StaffLanguageControl />}</> : <div className="flex min-h-screen flex-col">
           <SkipLink />

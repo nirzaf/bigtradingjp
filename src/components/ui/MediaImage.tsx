@@ -7,6 +7,7 @@ type Props = Omit<ComponentProps<'img'>, 'src' | 'srcSet' | 'width'> & {
   localSrcSet?: string;
   imageBreakpoints?: number[];
   defer?: boolean;
+  priority?: boolean;
 };
 
 const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
@@ -19,9 +20,14 @@ export default function MediaImage({ defer, ...props }: Props) {
   return <ImageSource key={props.src} {...props} />;
 }
 
-function ImageSource({ src, width, onError, localSrcSet, imageBreakpoints, ...props }: Omit<Props, 'defer'>) {
+function ImageSource({ src, width, onError, localSrcSet, imageBreakpoints, priority, loading, fetchPriority, ...imageProps }: Omit<Props, 'defer'>) {
   const [failed, setFailed] = useState(false);
   const fallback = '/images/logo.png';
+  const props = {
+    ...imageProps,
+    loading: priority ? 'eager' as const : loading,
+    fetchPriority: priority ? 'high' as const : fetchPriority,
+  };
   const handleError: ReactEventHandler<HTMLImageElement> = (event) => {
     setFailed(true);
     onError?.(event);

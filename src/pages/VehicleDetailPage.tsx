@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
 import { Calendar, Gauge, Car, Info, SprayCan, Settings, Check } from 'lucide-react';
 import { useWhatsAppLink } from '../utils/whatsapp';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -31,12 +30,7 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
   const allImages = [vehicle.images.main, ...vehicle.images.gallery];
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-    >
+    <>
       {/* Vehicle Header */}
       <section className="bg-primary-900 text-white py-12">
         <div className="container-custom">
@@ -220,7 +214,7 @@ const VehicleDetailPage = ({ vehicle, preview }: { vehicle: Vehicle; preview?: b
       </section>
 
       {/* Related Vehicles Section (could be implemented in the future) */}
-    </motion.div>
+    </>
   );
 };
 

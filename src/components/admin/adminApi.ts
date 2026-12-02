@@ -4,7 +4,28 @@ import { translate, type Language } from '../../contexts/LanguageContext';
 import type { Bilingual } from '../../db/schema';
 
 export const adminSessionExpired = 'btj:admin-session-expired';
-export const adminLookupsChanged = 'btj:admin-lookups-changed';
+export const adminResourcesChanged = 'btj:admin-resources-changed';
+export type AdminReadResource = 'inventory' | 'dashboard' | 'categories' | 'brands' | 'staff-options' | 'media';
+
+const recordChanges: Partial<Record<string, AdminReadResource[]>> = {
+  product: ['inventory', 'dashboard'], bulk: ['inventory', 'dashboard'], import: ['inventory', 'dashboard'],
+  category: ['categories'], brand: ['brands'], user: ['staff-options'], enquiry: ['dashboard'],
+};
+const mediaChanges: Partial<Record<string, AdminReadResource[]>> = {
+  delete: ['media'], 'reconcile-upload': ['media'], replace: ['media', 'inventory', 'categories', 'brands'],
+};
+
+function readResource(url: string): AdminReadResource | undefined {
+  const [path, query] = url.split('?', 2);
+  if (path === '/api/admin/media') return 'media';
+  if (path !== '/api/admin/records') return;
+  const view = new URLSearchParams(query).get('view');
+  switch (view) {
+    case 'products': return 'inventory';
+    case null: return 'dashboard';
+    case 'dashboard': case 'categories': case 'brands': case 'staff-options': return view;
+  }
+}
 
 export function formatTokyoDate(value: string, japanese: boolean) {
   return new Intl.DateTimeFormat(japanese ? 'ja-JP' : 'en-GB', {
@@ -68,9 +89,12 @@ export async function adminRequest<T = unknown>(path: string, data?: unknown, si
   }
   signal?.throwIfAborted();
   const action = data && typeof data === 'object' && 'action' in data ? data.action : undefined;
-  if (typeof window !== 'undefined' && (response.ok || response.status === 503) && action && path.startsWith('/api/admin/') &&
-      !['import-preview', 'authorize', 'resume-upload'].includes(String(action))) {
-    window.dispatchEvent(new Event(adminLookupsChanged));
+  if (typeof window !== 'undefined' && typeof action === 'string') {
+    const changes = path === '/api/admin/records' && response.ok ? recordChanges
+      : path === '/api/admin/media' && (response.ok || response.status === 503) ? mediaChanges : undefined;
+    if (changes && Object.prototype.hasOwnProperty.call(changes, action)) {
+      window.dispatchEvent(new CustomEvent(adminResourcesChanged, { detail: changes[action] }));
+    }
   }
   if (!response.ok) throw adminApiError(response.status, value);
   if (value === undefined && response.status !== 204) throw adminApiError(0);
@@ -93,30 +117,39 @@ export function bilingualValue(en: string, ja: string, field: string, previous?:
   return null;
 }
 
-type PendingRead = { controller: AbortController; promise: Promise<unknown>; readers: number; lookup: boolean };
+type CacheKind = 'lookup' | 'inventory';
+type PendingRead = { controller: AbortController; promise: Promise<unknown>; readers: number; cache?: CacheKind };
+type CachedRead = { data: unknown; expires: number };
 
 // The workspace owns this instance. General record responses only share in-flight requests.
 export function createAdminReads() {
   const pending = new Map<string, PendingRead>();
-  const lookups = new Map<string, { data: unknown; expires: number }>();
+  const lookups = new Map<string, CachedRead>();
+  const inventory = new Map<string, CachedRead>();
   const abort = (url: string, read: PendingRead) => {
     pending.delete(url);
     read.controller.abort();
   };
+  const cached = (entries: Map<string, CachedRead>, url: string) => {
+    const entry = entries.get(url);
+    return entry && entry.expires > Date.now() ? entry : undefined;
+  };
 
-  function read<T>(url: string, signal: AbortSignal, lookup: boolean): Promise<T> {
+  function read<T>(url: string, signal: AbortSignal, cache?: CacheKind): Promise<T> {
     if (signal.aborted) return Promise.reject(signal.reason);
-    const cached = lookup ? lookups.get(url) : undefined;
-    if (cached && cached.expires > Date.now()) return Promise.resolve(cached.data as T);
-    lookups.delete(url);
+    const lookup = cache === 'lookup' ? cached(lookups, url) : undefined;
+    if (lookup) return Promise.resolve(lookup.data as T);
     let request = pending.get(url);
     if (!request) {
       const controller = new AbortController();
-      const started: PendingRead = { controller, readers: 0, lookup, promise: adminRequest(url, undefined, controller.signal)
+      const started: PendingRead = { controller, readers: 0, cache, promise: adminRequest(url, undefined, controller.signal)
         .then((data) => {
-          if (started.lookup && pending.get(url) === started && !controller.signal.aborted) {
-            if (lookups.size >= 128) lookups.delete(lookups.keys().next().value!);
-            lookups.set(url, { data, expires: Date.now() + 300_000 });
+          if (started.cache && pending.get(url) === started && !controller.signal.aborted) {
+            const isInventory = started.cache === 'inventory';
+            const entries = isInventory ? inventory : lookups;
+            entries.delete(url);
+            if (entries.size >= (isInventory ? 32 : 128)) entries.delete(entries.keys().next().value!);
+            entries.set(url, { data, expires: Date.now() + (isInventory ? 30_000 : 300_000) });
           }
           return data;
         }).finally(() => { if (pending.get(url) === started) pending.delete(url); }) };
@@ -124,7 +157,7 @@ export function createAdminReads() {
       request = started;
     }
     const active = request;
-    active.lookup ||= lookup;
+    active.cache ??= cache;
     active.readers++;
     return new Promise<T>((resolve, reject) => {
       let finished = false;
@@ -144,15 +177,27 @@ export function createAdminReads() {
 
   return {
     read,
-    forget: (url: string) => lookups.delete(url),
-    clear(lookupOnly = false) {
-      lookups.clear();
-      for (const [url, entry] of pending) if (!lookupOnly || entry.lookup) abort(url, entry);
+    peekInventory: <T,>(url: string) => cached(inventory, url)?.data as T | undefined,
+    forget(url: string) { lookups.delete(url); inventory.delete(url); },
+    clear(resources?: readonly AdminReadResource[]) {
+      const matches = (url: string) => {
+        const resource = readResource(url);
+        return !resources || (resource !== undefined && resources.includes(resource));
+      };
+      for (const entries of [lookups, inventory]) {
+        for (const url of entries.keys()) if (matches(url)) entries.delete(url);
+      }
+      for (const [url, entry] of pending) if (matches(url)) abort(url, entry);
     },
   };
 }
 
-type ReadScope = { reads: ReturnType<typeof createAdminReads>; lookupVersion: number; sessionVersion: number; paused: boolean };
+type ReadScope = {
+  reads: ReturnType<typeof createAdminReads>;
+  resourceVersions: Partial<Record<AdminReadResource, number>>;
+  sessionVersion: number;
+  paused: boolean;
+};
 const ReadContext = createContext<ReadScope | null>(null);
 export const AdminReadProvider = ReadContext.Provider;
 
@@ -160,37 +205,41 @@ export function useAdminReadsPaused() { return useContext(ReadContext)?.paused ?
 
 export function useAdminLookup() {
   const reads = useContext(ReadContext)?.reads;
-  return <T,>(url: string, signal: AbortSignal) => reads ? reads.read<T>(url, signal, true) : adminRequest<T>(url, undefined, signal);
+  return <T,>(url: string, signal: AbortSignal) => reads ? reads.read<T>(url, signal, 'lookup') : adminRequest<T>(url, undefined, signal);
 }
 
-export function useAdminQuery<T>(url: string | null, { lookup = false, revision = 0 } = {}) {
+export function useAdminQuery<T>(url: string | null, { lookup = false, inventory = false } = {}) {
   const [version, setVersion] = useState(0);
   const scope = useContext(ReadContext);
   const reads = scope?.reads;
-  const key = `${version}:${revision}`;
-  const lookupVersion = lookup ? scope?.lookupVersion ?? 0 : 0;
+  const resource = url ? readResource(url) : undefined;
+  const resourceVersion = resource ? scope?.resourceVersions[resource] ?? 0 : 0;
+  const cache = inventory ? 'inventory' : lookup ? 'lookup' : undefined;
   const session = scope?.sessionVersion ?? 0;
   const activeUrl = scope?.paused ? null : url;
-  const [result, setResult] = useState<{ url: string; key: string; session: number; lookupVersion: number; data?: T; error?: unknown }>();
+  const [result, setResult] = useState<{ url: string; version: number; session: number; resourceVersion: number; data?: T; error?: unknown }>();
   if (result && result.session !== session) setResult(undefined);
   useEffect(() => {
     if (!activeUrl) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const request = reads ? reads.read<T>(activeUrl, signal, lookup) : adminRequest<T>(activeUrl, undefined, signal);
-    void request.then((data) => { if (!signal.aborted) setResult({ url: activeUrl, key, session, lookupVersion, data }); })
+    const request = reads ? reads.read<T>(activeUrl, signal, cache) : adminRequest<T>(activeUrl, undefined, signal);
+    void request.then((data) => { if (!signal.aborted) setResult({ url: activeUrl, version, session, resourceVersion, data }); })
       .catch((error: unknown) => {
         if (signal.aborted) return;
         const denied = error instanceof AdminApiError && (error.status === 401 || error.status === 403);
-        setResult((previous) => ({ url: activeUrl, key, session, lookupVersion, error,
-          data: !denied && previous?.url === activeUrl && previous.session === session && previous.lookupVersion === lookupVersion ? previous.data : undefined }));
+        if (denied) reads?.forget(activeUrl);
+        setResult((previous) => ({ url: activeUrl, version, session, resourceVersion, error,
+          data: !denied && previous?.url === activeUrl && previous.session === session && previous.resourceVersion === resourceVersion
+            ? previous.data : undefined }));
       });
     return () => controller.abort();
-  }, [activeUrl, key, lookup, lookupVersion, reads, session]);
-  const current = activeUrl && result?.url === activeUrl && result.session === session && result.lookupVersion === lookupVersion ? result : undefined;
-  const busy = !!activeUrl && current?.key !== key;
-  return { data: current?.data, error: busy ? undefined : current?.error,
-    loading: busy && current?.data === undefined, refreshing: busy && current?.data !== undefined,
+  }, [activeUrl, cache, reads, resourceVersion, session, version]);
+  const current = activeUrl && result?.url === activeUrl && result.session === session && result.resourceVersion === resourceVersion ? result : undefined;
+  const data = current?.data ?? (inventory && activeUrl && !current ? reads?.peekInventory<T>(activeUrl) : undefined);
+  const busy = !!activeUrl && current?.version !== version;
+  return { data, error: busy ? undefined : current?.error,
+    loading: busy && data === undefined, refreshing: busy && data !== undefined,
     refresh: () => { if (lookup && activeUrl) reads?.forget(activeUrl); setVersion((value) => value + 1); } };
 }
 

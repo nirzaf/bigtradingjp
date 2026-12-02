@@ -1,10 +1,11 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { audit, banners, brands, categories, content, enquiries, media, mediaSources, productImages, products, settings, uploadTickets, users } from '../src/db/schema';
 import { adminRequest } from '../src/server/admin.server';
 import { mediaRequest } from '../src/server/media.server';
 import { ImageVerificationError } from '../src/server/imagekit.server';
+import { readCatalog, readCatalogCards } from '../src/server/catalog.server';
 
 const { staffSession, withDatabase, provider } = vi.hoisted(() => ({
   staffSession: vi.fn(),
@@ -42,7 +43,17 @@ beforeEach(() => {
 describe('admin preservation boundaries', () => {
   it('returns a typed authentication error for anonymous record and media lookups', async () => {
     await expectCode(await adminRequest(request()), 401, 'AUTH_REQUIRED');
+    await expectCode(await adminRequest(request('/api/admin/records?view=dashboard')), 401, 'AUTH_REQUIRED');
+    await expectCode(await adminRequest(request('/api/admin/records?view=reference-suggestion&reference=fixture')), 401, 'AUTH_REQUIRED');
     await expectCode(await mediaRequest(request('/api/admin/media?view=by-id&id=older')), 401, 'AUTH_REQUIRED');
+    expect(withDatabase).not.toHaveBeenCalled();
+  });
+
+  it('returns a private 404 for any unsupported explicit record view', async () => {
+    actor('staff');
+    for (const suffix of ['?view=unknown', '?view=', '?view=unknown&format=export']) {
+      await expectCode(await adminRequest(request('/api/admin/records' + suffix)), 404, 'NOT_FOUND');
+    }
     expect(withDatabase).not.toHaveBeenCalled();
   });
 
@@ -129,6 +140,7 @@ describe.skipIf(!isolated)('disposable Neon transactions with a mocked provider'
     const url = new URL(process.env.DATABASE_URL ?? 'http://missing.invalid/');
     expect(url.username).toBe('btj_review_owner');
     expect(url.pathname).toBe('/btj_review_upgrade');
+    expect(url.hostname.split('.')[0].replace(/-pooler$/, '')).toBe(process.env.BTJ_ISOLATED_ENDPOINT);
     expect(process.env.IMAGEKIT_PRIVATE_KEY).toBeUndefined();
     real = (await vi.importActual<typeof import('../src/db/database.server')>('../src/db/database.server')).withDatabase;
     const identity = await real((db) => db.execute<{ database: string }>(sql`select current_database() as database`));
@@ -143,6 +155,86 @@ describe.skipIf(!isolated)('disposable Neon transactions with a mocked provider'
       return real(callback);
     });
   });
+
+  it('serves the same dashboard counts and recent rows to staff with either view format', async () => {
+    staffSession.mockResolvedValue({ user: { id: adminId, role: 'staff' } });
+    const [inventory, contacts, assets] = await real(async (db) => Promise.all([
+      db.select({ id: products.id, stock: products.stock, publication: products.publication, title: products.title }).from(products),
+      db.select({ id: enquiries.id, subject: enquiries.subject, status: enquiries.status, createdAt: enquiries.createdAt }).from(enquiries)
+        .orderBy(desc(enquiries.createdAt), asc(enquiries.id)),
+      db.selectDistinct({ id: productImages.productId }).from(productImages).innerJoin(media, eq(productImages.mediaId, media.id))
+        .where(eq(media.lifecycle, 'active')),
+    ]));
+    const hasPhoto = new Set(assets.map(({ id }) => id));
+    const drafts = inventory.filter((row) => row.publication === 'draft');
+    const counts: Record<string, number> = {};
+    for (const row of inventory) {
+      const key = row.publication + ':' + row.stock;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    const explicit = await adminRequest(request('/api/admin/records?view=dashboard'));
+    expect(explicit.status).toBe(200);
+    expect(explicit.headers.get('Cache-Control')).toBe('private, no-store');
+    const dashboard = await explicit.json();
+    expect(dashboard).toMatchObject({
+      unresolved: contacts.filter(({ status }) => status !== 'resolved' && status !== 'closed').length,
+      recent: contacts.slice(0, 5).map((row) => ({ ...row, createdAt: row.createdAt.toISOString() })),
+      missingPhotoDrafts: drafts.filter(({ id }) => !hasPhoto.has(id)).length,
+      untranslatedDrafts: drafts.filter(({ title }) => !title.ja?.trim()).length,
+    });
+    expect(Object.fromEntries(dashboard.inventory.map((row: { publication: string; stock: string; total: number }) =>
+      [row.publication + ':' + row.stock, row.total]))).toEqual(counts);
+    const legacy = await adminRequest(request());
+    expect(legacy.status).toBe(200);
+    expect(await legacy.json()).toEqual(dashboard);
+  }, 20_000);
+
+  it('suggests the first free bounded reference and still rejects a later collision at save', async () => {
+    const endpoint = '/api/admin/records';
+    const original = `suggestion-${crypto.randomUUID()}`.padEnd(100, 'x');
+    const candidates = ['-copy', '-copy-2', '-copy-3'].map((suffix) => original.slice(0, 100 - suffix.length) + suffix);
+    const ids = candidates.map(() => crypto.randomUUID());
+    const fixture = (index: number) => ({ id: ids[index], reference: candidates[index], title: { en: 'Disposable collision fixture' } });
+    await real((db) => db.insert(products).values([fixture(0), fixture(1)]));
+    try {
+      const suggestion = await adminRequest(request(endpoint + '?' + new URLSearchParams({ view: 'reference-suggestion', reference: original })));
+      expect(suggestion.status).toBe(200);
+      expect(suggestion.headers.get('Cache-Control')).toBe('private, no-store');
+      expect(await suggestion.json()).toEqual({ reference: candidates[2] });
+      await real((db) => db.insert(products).values(fixture(2)));
+      const source = await (await adminRequest(request(endpoint + '?view=product&id=fixture-product'))).json();
+      await expectCode(await adminRequest(request(endpoint, {
+        ...source, id: undefined, action: 'product', reference: candidates[2], publication: 'draft', stock: 'unknown',
+      })), 409, 'DUPLICATE_REFERENCE');
+      expect(await real((db) => db.select({ id: products.id }).from(products).where(eq(products.reference, candidates[2]))))
+        .toEqual([{ id: ids[2] }]);
+    } finally {
+      await real((db) => db.delete(products).where(inArray(products.id, ids)));
+    }
+  }, 20_000);
+
+  it('matches the full public catalog’s ordering, localized data and cover without serializing details', async () => {
+    const excavatorIds = await real((db) => db.select({ id: products.id }).from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id)).where(and(eq(products.publication, 'published'),
+        or(eq(products.bodyType, 'Excavator'), eq(products.fuelType, 'Excavator'), eq(categories.filter, 'Excavator'))))
+      .orderBy(asc(products.createdAt), asc(products.id)).limit(25));
+    expect(excavatorIds.length).toBeGreaterThan(0);
+    for (const language of ['en', 'ja'] as const) {
+      const [full, first, second, excavators] = await Promise.all([
+        readCatalog(language), readCatalogCards(language, 0), readCatalogCards(language, 24), readCatalogCards(language, 0, 'Excavator'),
+      ]);
+      const card = (row: (typeof full)[number]) => ({
+        id: row.id, title: row.title || `${row.make} ${row.model}`, description: row.description,
+        year: row.year, mileage: row.mileage, operatingHours: row.operatingHours, fuelType: row.fuelType,
+        stock: row.stock, image: row.images.main, imageAlt: row.imageAlt?.[0] ?? '',
+      });
+      expect(first).toEqual(full.slice(0, 25).map(card));
+      expect(second).toEqual(full.slice(24, 49).map(card));
+      expect(excavators.map(({ id }) => ({ id }))).toEqual(excavatorIds);
+      const [detail] = await readCatalog(language, excavatorIds[0].id);
+      expect(excavators[0]).toEqual(card(detail));
+    }
+  }, 20_000);
 
   it('preserves old associated records and rejects stale gallery writes and stale bulk edits', async () => {
     const productId = 'fixture-product';

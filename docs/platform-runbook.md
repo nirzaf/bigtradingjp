@@ -82,6 +82,35 @@ Isolated Neon fixtures contained 1,057 products, 3,746 media rows, 131 enquiries
 
 These measurements cover SQL on the disposable database. Hosted pool reuse, root-loader overhead and CDN freshness need isolated runtime measurements before changes to caching or connection lifecycle.
 
+### Local performance review from `86ff8710`
+
+The loopback Node builds used the same disposable Neon fixtures for both versions. Each row below alternates versions over ten requests per client mode. A fresh client uses a new HTTP context. A reused client keeps its connection across the samples. The app and Neon compute were already running. Timings include the full response body, and byte counts are uncompressed. Database counts include the session lookup on the dashboard. The reported p95 is the slowest of ten samples.
+
+| Request | SQL statements before → after | Response bytes before → after | Fresh p50 / p95 in ms before → after | Reused p50 / p95 in ms before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Staff login HTML | 3 → 1 | 30,303 → 5,941 | 105.8 / 207.7 → 100.5 / 303.2 | 100.8 / 102.3 → 99.3 / 101.9 |
+| Dashboard JSON | 7 → 4 | 1,019 → 1,019 | 974.7 / 1,257.8 → 687.6 / 990.6 | 978.0 / 2,055.0 → 714.5 / 1,570.8 |
+| Home HTML | 7 → 6 | 322,718 → 310,329 | 216.2 / 417.8 → 138.5 / 324.0 | 210.4 / 392.5 → 115.2 / 307.2 |
+| Inventory HTML | 5 → 4 | 125,654 → 119,090 | 204.6 / 260.0 → 114.6 / 130.1 | 201.0 / 204.3 → 105.9 / 108.2 |
+| Machine detail HTML | 5 → 5 | 62,299 → 62,114 | 202.7 / 294.5 → 214.2 / 288.8 | 198.9 / 205.9 → 197.7 / 203.0 |
+
+`EXPLAIN (ANALYZE, BUFFERS)` on the same fixture showed that the combined dashboard aggregates returned identical counts and recent enquiries. Dashboard SQL dropped from five statements to two. Five warm plan samples showed about 0.74 → 1.04 ms of database execution time across the statements. Ten fresh single-connection pools showed 754.7 / 821.7 → 476.9 / 522.5 ms end to end for the dashboard query group.
+
+Ten paired Chromium sessions at 390 × 844 used the same isolated administrator and product. On revisits, the cached page appeared first with row controls disabled until revalidation completed. Two occupied reference suggestions were seeded temporarily and removed afterward.
+
+| Mobile action | p50 / p95 in ms before → after |
+| --- | ---: |
+| Open inventory in a fresh browser context | 1,662.2 / 1,846.0 → 1,499.9 / 1,768.9 |
+| Revisit inventory until rows appear | 1,320.6 / 1,323.0 → 317.2 / 822.4 |
+| Revisit inventory until actions enable | 1,322.2 / 1,324.9 → 927.0 / 1,145.0 |
+| Open duplication form with two collisions | 2,824.7 / 2,832.1 → 1,331.7 / 1,828.1 |
+
+Duplication used four → two API calls and 1,878 → 1,858 response bytes. The reference suggestion uses one lookup, and the save still handles a concurrent `DUPLICATE_REFERENCE`. The workspace holds up to 32 inventory responses for 30 seconds and caches classification, media and staff lookups for five minutes. These caches are in memory and scoped to the current workspace. Affected resources invalidate on writes. Session recovery, logout and changes to the active user or role clear the workspace data.
+
+Three cold Lighthouse mobile runs per page used the same local storefront fixture and simulated slow network. On the performance candidate before the homepage redesign, median LCP moved from 10.61 to 3.40 s on Home and from 10.94 to 8.95 s on Inventory. Detail with the large local originals moved from 10.98 to 12.23 s despite the new priority hint and deferred thumbnails. After the homepage release added bundled WebP renditions and static compression, the local detail implementation reused the smaller covers while preserving the full photo in fullscreen. The detail retest measured 3.75 s median LCP and 2.62 MB transferred, down from 4.45 MB on the original baseline. The homepage release has its own three-run evidence. [Homepage Lighthouse evidence](ux-audit/evidence/lighthouse-home-after.json)
+
+Typecheck, the source suite, lint and the Node build passed. Lint retained 13 Fast Refresh warnings from the baseline. The disposable Neon DOM suite passed all 47 tests, including projection parity, dashboard counts and duplicate collisions. The isolated platform smoke passed sign-in, staff authorization, mobile editing, stale inventory controls, preview and gallery restoration. The combined local working tree also passed typecheck, the browser smoke and the credential-free unit run. Hosted ImageKit delivery and production Web Vitals are outside the local comparison.
+
 ## Local audit review
 
 The audit started from `main@3f69e588821a74807f34aff6300a2fa8f414469e`. The initial frozen install, typecheck, lint, source tests, DOM tests and build passed. Lint reported 13 Fast Refresh warnings. The new red checks reproduced unsafe banner input and missing revision enforcement on the pinned version. The standalone Node runtime also reproduced a forwarded-header sign-in rate-limit bypass and executable product JSON-LD markup. Targeted local retests confirmed the fixes. The standalone sign-in limiter now uses Better Auth's shared per-path bucket when the runtime has no trusted client-address source.

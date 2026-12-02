@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getRouter } from '../src/router';
+import { getAdminBranding, getSite } from '../src/server/site';
 
 vi.mock('../src/utils/initialLanguage', async () => {
   const { getLanguagePreference } = await import('../src/utils/storage');
@@ -10,9 +11,14 @@ vi.mock('../src/utils/initialLanguage', async () => {
 });
 
 vi.mock('../src/server/site', () => ({
-  getSite: () => Promise.resolve({ settings: {}, content: {}, aliases: {} }),
+  getSite: vi.fn(async () => ({
+    settings: { logo: { en: '/images/storefront-brand.png' } },
+    content: { 'about.title': { en: 'Storefront company profile' } }, aliases: {},
+  })),
+  getAdminBranding: vi.fn(async () => ({ settings: { logo: { en: '/images/staff-brand.png' } }, aliases: {} })),
   getHomeBanners: () => Promise.resolve([]),
 }));
+vi.mock('../src/server/staff', () => ({ getStaff: async () => null }));
 
 vi.mock('../src/server/catalog', async () => {
   const { vehicles } = await import('../src/data/vehicles');
@@ -45,6 +51,7 @@ async function renderRoute(path:string) {
  await router.load();
  await act(async () => { root.render(<RouterProvider router={router} />); });
  await vi.waitFor(async()=>{ await act(async()=>{ await new Promise(resolve=>setTimeout(resolve,20)); }); expect(host.querySelector('main h1, main h2')).not.toBeNull(); });
+ return router;
 }
 test('direct company route renders verified company profile', async()=>{
  await renderRoute('/about'); expect(host.textContent).toContain('Rikaz Mohamed'); expect(host.textContent).toContain('498-0801');
@@ -82,4 +89,23 @@ test('home leads with the buyer journey and labels its feature sections', async 
     'home-why', 'home-sellers', 'home-instagram', 'home-contact',
   ]);
   expect(sections.every((section) => section.querySelector('#' + section.getAttribute('aria-labelledby')))).toBe(true);
+});
+
+test('loads branding alone in staff and refreshes the shell when crossing to or from storefront', async () => {
+  vi.mocked(getAdminBranding).mockClear();
+  vi.mocked(getSite).mockClear();
+  const router = await renderRoute('/admin/login');
+  expect(getAdminBranding).toHaveBeenCalledOnce();
+  expect(getSite).not.toHaveBeenCalled();
+  expect(host.querySelector('img')?.getAttribute('src')).toBe('/images/staff-brand.png');
+
+  await act(async () => router.navigate({ to: '/about' }));
+  expect(host.textContent).toContain('Storefront company profile');
+  expect(host.querySelector('nav img')?.getAttribute('src')).toBe('/images/storefront-brand.png');
+  expect(getSite).toHaveBeenCalledOnce();
+
+  await act(async () => router.navigate({ to: '/admin/login' }));
+  expect(host.querySelector('img')?.getAttribute('src')).toBe('/images/staff-brand.png');
+  expect(getAdminBranding).toHaveBeenCalledTimes(2);
+  expect(getSite).toHaveBeenCalledOnce();
 });

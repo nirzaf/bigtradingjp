@@ -47,6 +47,14 @@ export type AdminMutation = { id: string; revision: number };
 export type AdminBulkMutation = { affected: number; ids: string[] };
 export type AdminImportPreview = { count: number; fieldErrors: Record<string, AdminFieldError> };
 export type AdminImportResult = { id: string; count: number; references: string[] };
+export type AdminReferenceSuggestion = { reference: string };
+export type AdminDashboard = {
+  inventory: (Pick<typeof products.$inferSelect, 'publication' | 'stock'> & { total: number })[];
+  unresolved: number;
+  recent: (Pick<typeof enquiries.$inferSelect, 'id' | 'subject' | 'status'> & { createdAt: string })[];
+  missingPhotoDrafts: number;
+  untranslatedDrafts: number;
+};
 
 type Serialized<T> = T extends Date ? string : T extends object ? { [K in keyof T]: Serialized<T[K]> } : T;
 

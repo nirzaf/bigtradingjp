@@ -6,7 +6,7 @@ import { accounts, audit, banners, brands, categories, content, enquiries, enqui
 import { staffSession } from './auth.server';
 import { businessDefaults, currencyMinorDigits, editableContent } from '../utils/business';
 import { csvRows } from '../utils/inventoryCsv';
-import { validateAdminSearch, type AdminFieldError, type AdminImportPreview, type AdminSearch } from '../types/admin';
+import { validateAdminSearch, type AdminFieldError, type AdminImportPreview, type AdminReferenceSuggestion, type AdminSearch } from '../types/admin';
 import {
   AdminProblem, adminError, adminFailure, adminPage, adminResponse as response, literalSearch,
   pageNumber, pageSize, readAdminJson, validationError,
@@ -101,6 +101,10 @@ const commandSchema = z.discriminatedUnion('action', [
 
 type Command = z.infer<typeof commandSchema>;
 const privilegedViews = new Set(['content', 'settings', 'banners', 'audit', 'users']);
+const recordViews = new Set([
+  ...privilegedViews, 'dashboard', 'products', 'product', 'reference-available', 'reference-suggestion',
+  'categories', 'brands', 'staff-options', 'enquiry', 'enquiries', 'enquiry-activity', 'session',
+]);
 const privilegedActions = new Set(['banner', 'content', 'setting', 'user']);
 const userColumns = { id: users.id, name: users.name, email: users.email, role: users.role, banned: users.banned, revision: users.revision };
 const activeUser = (user: { role: string; banned: boolean | null }) =>
@@ -150,10 +154,11 @@ function dateBounds(search: AdminSearch) {
 }
 
 async function readRecords(db: AdminDatabase, params: URLSearchParams) {
+  const view = params.get('view');
   const page = pageNumber(params.get('page'));
   const paged = params.get('format') === 'page';
   const exporting = params.get('format') === 'export';
-  if (exporting && !['products', 'enquiries'].includes(params.get('view') ?? '')) return adminError('INVALID_INPUT');
+  if (exporting && view !== 'products' && view !== 'enquiries') return adminError('INVALID_INPUT');
   const pattern = literalSearch(params.get('q'));
   const search = validateAdminSearch(Object.fromEntries(params));
   const dates = dateBounds(search);
@@ -166,7 +171,7 @@ async function readRecords(db: AdminDatabase, params: URLSearchParams) {
     }
     return response({ rows });
   }
-  switch (params.get('view')) {
+  switch (view) {
     case 'products': {
       const where = and(
         pattern !== '%%' ? or(ilike(products.reference, pattern), ilike(products.make, pattern), ilike(products.model, pattern),
@@ -231,6 +236,19 @@ async function readRecords(db: AdminDatabase, params: URLSearchParams) {
       if (!reference.success) return adminError('INVALID_INPUT', { fieldErrors: { reference: 'INVALID_VALUE' } });
       const [existing] = await db.select({ id: products.id }).from(products).where(eq(products.reference, reference.data)).limit(1);
       return response({ available: !existing });
+    }
+    case 'reference-suggestion': {
+      const reference = id.safeParse(params.get('reference'));
+      if (!reference.success) return adminError('INVALID_INPUT', { fieldErrors: { reference: 'INVALID_VALUE' } });
+      const candidates = Array.from({ length: 12 }, (_, index) => {
+        const suffix = index === 0 ? '-copy' : '-copy-' + (index + 1);
+        return reference.data.slice(0, 100 - suffix.length) + suffix;
+      });
+      const matches = await db.select({ reference: products.reference }).from(products).where(inArray(products.reference, candidates));
+      const occupied = new Set(matches.map((row) => row.reference));
+      const suggested = candidates.find((candidate) => !occupied.has(candidate));
+      if (!suggested) return adminError('DUPLICATE_REFERENCE');
+      return response({ reference: suggested } satisfies AdminReferenceSuggestion);
     }
     case 'categories': {
       const lookup = params.get('format') === 'by-id';
@@ -326,15 +344,27 @@ async function readRecords(db: AdminDatabase, params: URLSearchParams) {
     }
     case null:
     case 'dashboard': {
-      const [inventory, open, recent, missing, translations] = await Promise.all([
-        db.select({ publication: products.publication, stock: products.stock, total: count() }).from(products).groupBy(products.publication, products.stock),
-        db.select({ total: count() }).from(enquiries).where(notInArray(enquiries.status, ['resolved', 'closed'])),
-        db.select({ id: enquiries.id, subject: enquiries.subject, status: enquiries.status, createdAt: enquiries.createdAt })
+      const draft = eq(products.publication, 'draft');
+      const open = notInArray(enquiries.status, ['resolved', 'closed']);
+      const [groups, latest] = await Promise.all([
+        db.select({
+          publication: products.publication, stock: products.stock, total: count(),
+          missing: sql`count(*) filter (where ${draft} and ${missingPhoto()})`.mapWith(Number),
+          untranslated: sql`count(*) filter (where ${draft} and ${untranslated()})`.mapWith(Number),
+        }).from(products).groupBy(products.publication, products.stock).orderBy(asc(products.publication), asc(products.stock)),
+        db.select({
+          id: enquiries.id, subject: enquiries.subject, status: enquiries.status, createdAt: enquiries.createdAt,
+          unresolved: sql`count(*) filter (where ${open}) over ()`.mapWith(Number),
+        })
           .from(enquiries).orderBy(desc(enquiries.createdAt), asc(enquiries.id)).limit(5),
-        db.select({ total: count() }).from(products).where(and(eq(products.publication, 'draft'), missingPhoto())),
-        db.select({ total: count() }).from(products).where(and(eq(products.publication, 'draft'), untranslated())),
       ]);
-      return response({ inventory, unresolved: open[0].total, recent, missingPhotoDrafts: missing[0].total, untranslatedDrafts: translations[0].total });
+      return response({
+        inventory: groups.map(({ publication, stock, total }) => ({ publication, stock, total })),
+        unresolved: latest[0]?.unresolved ?? 0,
+        recent: latest.map(({ id, subject, status, createdAt }) => ({ id, subject, status, createdAt })),
+        missingPhotoDrafts: groups.reduce((total, group) => total + group.missing, 0),
+        untranslatedDrafts: groups.reduce((total, group) => total + group.untranslated, 0),
+      });
     }
     default:
       return adminError('NOT_FOUND');
@@ -637,8 +667,10 @@ export async function adminRequest(request: Request) {
     if (!member) return adminError('AUTH_REQUIRED');
     const administrator = member.user.role === 'admin';
     if (request.method === 'GET') {
-      if (privilegedViews.has(url.searchParams.get('view') ?? '') && !administrator) return adminError('FORBIDDEN');
-      if (url.searchParams.get('view') === 'session') return response({ active: true, id: member.user.id, role: member.user.role });
+      const view = url.searchParams.get('view');
+      if (view !== null && !recordViews.has(view)) return adminError('NOT_FOUND');
+      if (view !== null && privilegedViews.has(view) && !administrator) return adminError('FORBIDDEN');
+      if (view === 'session') return response({ active: true, id: member.user.id, role: member.user.role });
       return await withDatabase((db) => readRecords(db, url.searchParams));
     }
 

@@ -10,7 +10,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { csvHeaders, csvMaxBytes, InventoryCsvError, parseInventory, writeCsv } from '../../utils/inventoryCsv';
 import MediaImage from '../ui/MediaImage';
 import type { Bilingual } from '../../db/schema';
-import type { AdminBulkMutation, AdminImportPreview, AdminImportResult, AdminPage, AdminProductDetail, AdminProductSummary, AdminSearch } from '../../types/admin';
+import type { AdminBulkMutation, AdminImportPreview, AdminImportResult, AdminPage, AdminProductDetail, AdminProductSummary, AdminReferenceSuggestion, AdminSearch } from '../../types/admin';
 import { adminQuery, productStocks, publicationStates, validateAdminSearch } from '../../types/admin';
 
 type Choice = { id: string; name: string | Bilingual; visible?: boolean };
@@ -68,9 +68,9 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
   const setQuery = useCallback((q: string) => onSearch({ ...search, q: q || undefined, page: undefined }), [onSearch, search]);
   const searchInput = useScopedSearch(query, setQuery);
   const scope = adminQuery('products', search);
-  const inventory = useAdminQuery<AdminPage<AdminProductSummary>>(searchInput.settling ? null : records + '?' + scope + '&summary=1');
+  const inventory = useAdminQuery<AdminPage<AdminProductSummary>>(searchInput.settling ? null : records + '?' + scope + '&summary=1', { inventory: true });
   const result = inventory.data;
-  const inventoryBusy = inventory.loading || inventory.refreshing || searchInput.settling;
+  const inventoryBusy = inventory.loading || inventory.refreshing || !!inventory.error || searchInput.settling;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editor, setEditor] = useState<ProductDraft>();
   const [formVersion, setFormVersion] = useState(0);
@@ -117,21 +117,12 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
     try {
       const path = records + '?view=product&id=' + encodeURIComponent(id);
       const product = await adminRequest<AdminProductDetail>(path, undefined, controller.signal);
-      let copyReference: string | undefined;
-      if (duplicate) {
-        for (let index = 1; index <= 12; index++) {
-          const suffix = index === 1 ? '-copy' : '-copy-' + index;
-          const reference = product.reference.slice(0, 100 - suffix.length) + suffix;
-          const { available } = await adminRequest<{ available: boolean }>(records + '?' + new URLSearchParams({
-            view: 'reference-available', reference,
-          }), undefined, controller.signal);
-          if (available) { copyReference = reference; break; }
-        }
-        if (!copyReference) throw new AdminApiError('DUPLICATE_REFERENCE', 409);
-      }
+      const copy = duplicate ? await adminRequest<AdminReferenceSuggestion>(records + '?' + new URLSearchParams({
+        view: 'reference-suggestion', reference: product.reference,
+      }), undefined, controller.signal) : undefined;
       if (!controller.signal.aborted) {
         setEditor({
-          product: copyReference ? { ...product, id: '', reference: copyReference, revision: 0, publication: 'draft', stock: 'unknown' } : product,
+          product: copy ? { ...product, id: '', reference: copy.reference, revision: 0, publication: 'draft', stock: 'unknown' } : product,
           category: product.category ?? undefined, brand: product.brand ?? undefined,
         });
         setFormVersion((version) => version + 1);
@@ -158,7 +149,6 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
       const updated = await adminRequest<AdminBulkMutation>(records, { action: 'bulk', items: selected, publication, stock });
       setNotice(t('admin.updated') + ' ' + updated.affected);
       selection.clear();
-      inventory.refresh();
     } catch (failure) { setError(failure); }
     finally { operation.finish(); }
   }
@@ -172,7 +162,6 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
       setCsv(undefined);
       setCsvPreview(undefined);
       setNotice(t('admin.imported') + ' ' + imported.count + ' · ' + imported.references.join(', '));
-      inventory.refresh();
     } catch (failure) { setCsvPreview(undefined); setError(failure); }
     finally { operation.finish(); }
   }
@@ -229,7 +218,6 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
       onReload={(id) => { void open(id); }} onSaved={(saved, preview) => {
         setEditor(undefined);
         setNotice(t('admin.saved'));
-        inventory.refresh();
         if (preview) void navigate({ to: '/admin/products/preview/$productId', params: { productId: saved.id }, search, ignoreBlocker: true });
       }} /> : <>
       <label className="block font-medium">

@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { adminLookupsChanged, adminMessage, adminRequest, adminSessionExpired, bilingualValue, createAdminReads, useAdminQuery, usePagedSearch } from '../src/components/admin/adminApi';
+import { AdminReadProvider, adminMessage, adminRequest, adminResourcesChanged, adminSessionExpired, bilingualValue, createAdminReads, useAdminQuery, usePagedSearch } from '../src/components/admin/adminApi';
 import { useAdminPageSelection } from '../src/components/admin/adminEditing';
 import { useAdminUploads, type AdminUploads } from '../src/components/admin/useAdminUploads';
 import { scriptSafeJson } from '../src/utils/siteMetadata';
@@ -18,16 +18,18 @@ describe('admin client contracts', () => {
       const reads = createAdminReads();
       const url = '/api/admin/records?view=brands&format=page';
       const signal = new AbortController().signal;
-      const read = () => reads.read(url, signal, true);
+      const read = () => reads.read(url, signal, 'lookup');
       expect(await Promise.all([read(), read()])).toEqual([{ attempt: 1 }, { attempt: 1 }]);
       vi.advanceTimersByTime(299_999);
       expect(await read()).toEqual({ attempt: 1 });
       vi.advanceTimersByTime(1);
       expect(await read()).toEqual({ attempt: 2 });
-      reads.clear(true);
+      reads.clear(['media']);
+      expect(await read()).toEqual({ attempt: 2 });
+      reads.clear(['brands']);
       expect(await read()).toEqual({ attempt: 3 });
-      await reads.read(url, signal, false);
-      await reads.read(url, signal, false);
+      await reads.read(url, signal);
+      await reads.read(url, signal);
       expect(requests).toHaveBeenCalledTimes(5);
     } finally { vi.useRealTimers(); }
   });
@@ -43,18 +45,70 @@ describe('admin client contracts', () => {
     const first = new AbortController();
     const second = new AbortController();
     const url = '/api/admin/media?view=by-id&id=asset';
-    const removed = reads.read(url, first.signal, true).catch((error: unknown) => error);
-    const kept = reads.read(url, second.signal, true);
+    const removed = reads.read(url, first.signal, 'lookup').catch((error: unknown) => error);
+    const kept = reads.read(url, second.signal, 'lookup');
     first.abort();
     expect((await removed).name).toBe('AbortError');
     expect(fetchSignal?.aborted).toBe(false);
     respond(Response.json([{ id: 'asset' }]));
     expect(await kept).toEqual([{ id: 'asset' }]);
-    const alone = reads.read('/api/admin/media?page=2', second.signal, true).catch((error: unknown) => error);
+    const alone = reads.read('/api/admin/media?page=2', second.signal, 'lookup').catch((error: unknown) => error);
     second.abort();
     expect((await alone).name).toBe('AbortError');
     expect(fetchSignal?.aborted).toBe(true);
     respond(Response.json([]));
+  });
+
+  it('bounds inventory snapshots to 32 scopes and 30 seconds in one workspace', async () => {
+    const fetcher = vi.fn(async () => Response.json({ rows: [] }));
+    vi.stubGlobal('fetch', fetcher);
+    vi.useFakeTimers();
+    try {
+      const reads = createAdminReads();
+      const signal = new AbortController().signal;
+      const url = (page: number) => '/api/admin/records?view=products&format=page&summary=1&page=' + page;
+      for (let page = 0; page < 33; page++) await reads.read(url(page), signal, 'inventory');
+      expect(reads.peekInventory(url(0))).toBeUndefined();
+      expect(createAdminReads().peekInventory(url(32))).toBeUndefined();
+      expect(reads.peekInventory(url(32))).toEqual({ rows: [] });
+      await reads.read(url(32), signal, 'inventory');
+      expect(fetcher).toHaveBeenCalledTimes(34);
+      vi.advanceTimersByTime(29_999);
+      reads.clear(['categories']);
+      expect(reads.peekInventory(url(32))).toEqual({ rows: [] });
+      reads.clear(['inventory']);
+      expect(reads.peekInventory(url(32))).toBeUndefined();
+      await reads.read(url(32), signal, 'inventory');
+      vi.advanceTimersByTime(30_000);
+      expect(reads.peekInventory(url(32))).toBeUndefined();
+      await reads.read(url(32), signal, 'inventory');
+      reads.clear();
+      expect(reads.peekInventory(url(32))).toBeUndefined();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('displays cached inventory while revalidating and discards it on refusal', async () => {
+    const target = document.createElement('div');
+    const root = createRoot(target);
+    const reads = createAdminReads();
+    const url = '/api/admin/records?view=products&format=page&summary=1';
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ name: 'Cached item' })));
+    await reads.read(url, new AbortController().signal, 'inventory');
+    let respond: (response: Response) => void = () => undefined;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => { respond = resolve; })));
+    function Inventory() {
+      const result = useAdminQuery<{ name: string }>(url, { inventory: true });
+      return <p>{result.data?.name ?? 'No data'}{result.refreshing ? ' refreshing' : ''}</p>;
+    }
+    try {
+      await act(async () => root.render(<AdminReadProvider value={{ reads, resourceVersions: {}, sessionVersion: 0, paused: false }}>
+        <Inventory />
+      </AdminReadProvider>));
+      expect(target.textContent).toBe('Cached item refreshing');
+      await act(async () => respond(new Response(null, { status: 403 })));
+      expect(target.textContent).toBe('No data');
+      expect(reads.peekInventory(url)).toBeUndefined();
+    } finally { await act(async () => root.unmount()); }
   });
 
   it('keeps same-page data while refreshing and ignores a superseded response', async () => {
@@ -98,16 +152,23 @@ describe('admin client contracts', () => {
     } finally { await act(async () => root.unmount()); vi.useRealTimers(); }
   });
 
-  it('invalidates workspace lookups after a successful mutation and not a CSV preview', async () => {
+  it('invalidates only affected resources after a write or a recoverable media result', async () => {
     const invalidated = vi.fn();
-    window.addEventListener(adminLookupsChanged, invalidated);
-    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ok: true })));
+    window.addEventListener(adminResourcesChanged, invalidated);
+    const fetcher = vi.fn(async () => Response.json({ ok: true }));
+    vi.stubGlobal('fetch', fetcher);
     try {
       await adminRequest('/api/admin/records', { action: 'import-preview' });
       expect(invalidated).not.toHaveBeenCalled();
       await adminRequest('/api/admin/records', { action: 'category' });
-      expect(invalidated).toHaveBeenCalledOnce();
-    } finally { window.removeEventListener(adminLookupsChanged, invalidated); }
+      await adminRequest('/api/admin/records', { action: 'product' });
+      await adminRequest('/api/admin/media', { action: 'replace' });
+      fetcher.mockResolvedValueOnce(new Response(null, { status: 503 }));
+      await expect(adminRequest('/api/admin/media', { action: 'delete' })).rejects.toMatchObject({ status: 503 });
+      expect(invalidated.mock.calls.map(([event]) => event.detail)).toEqual([
+        ['categories'], ['inventory', 'dashboard'], ['media', 'inventory', 'categories', 'brands'], ['media'],
+      ]);
+    } finally { window.removeEventListener(adminResourcesChanged, invalidated); }
   });
 
   it('keeps provider HTML and error details out of the visible error', async () => {
@@ -225,7 +286,10 @@ describe('admin client contracts', () => {
     const root = createRoot(target);
     const failed = vi.fn();
     const original = 'https://ik.imagekit.io/example/picture.png?updatedAt=123&tr=w-500';
-    await act(async () => root.render(<MediaImage src={original} width={180} alt="Fixture" onError={failed} />));
+    await act(async () => root.render(<MediaImage src={original} width={180} sizes="50vw" priority loading="lazy" alt="Fixture" onError={failed} />));
+    expect(target.querySelector('img')?.getAttribute('fetchpriority')).toBe('high');
+    expect(target.querySelector('img')?.getAttribute('loading')).toBe('eager');
+    expect(target.querySelector('img')?.getAttribute('srcset')).toMatch(/320w/);
     const generated = new URL(target.querySelector('img')!.src);
     expect(generated.searchParams.get('updatedAt')).toBe('123');
     expect(generated.searchParams.getAll('tr')).toHaveLength(1);

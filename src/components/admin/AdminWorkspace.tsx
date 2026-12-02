@@ -8,11 +8,11 @@ import EnquiryEditor from './EnquiryEditor';
 import RecordEditor from './RecordEditor';
 import UserEditor from './UserEditor';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
-import { AdminApiError, AdminReadProvider, adminLookupsChanged, adminMessage, adminRequest, adminSessionExpired, createAdminReads, formatTokyoDate, useAdminQuery } from './adminApi';
+import { AdminApiError, AdminReadProvider, adminMessage, adminRequest, adminResourcesChanged, adminSessionExpired, createAdminReads, formatTokyoDate, useAdminQuery, type AdminReadResource } from './adminApi';
 import { AdminEditProvider, useWorkspaceEditGuard } from './adminEditing';
 import { SectionLoading, SectionRefresh } from './AdminEditorControls';
 import { useAdminUploads } from './useAdminUploads';
-import { type AdminSearch, type AdminSection, staffSections, validateAdminSearch } from '../../types/admin';
+import { type AdminDashboard, type AdminSearch, type AdminSection, staffSections, validateAdminSearch } from '../../types/admin';
 
 const base = '/api/admin/records';
 const items = [
@@ -38,9 +38,8 @@ export default function AdminWorkspace({ administrator, name, staffId, search }:
   const view = search.section ?? 'dashboard';
   const [openView, setOpenView] = useState<AdminSection | null>(null);
   const open = openView === view;
-  const [mediaVersion, setMediaVersion] = useState(0);
   const [reads] = useState(createAdminReads);
-  const [lookupVersion, setLookupVersion] = useState(0);
+  const [resourceVersions, setResourceVersions] = useState<Partial<Record<AdminReadResource, number>>>({});
   const [sessionVersion, setSessionVersion] = useState(0);
   const [privateVersion, setPrivateVersion] = useState(0);
   const navigation = useRef<Partial<Record<AdminSection, AdminSearch>>>({});
@@ -48,14 +47,15 @@ export default function AdminWorkspace({ administrator, name, staffId, search }:
   const [expired, setExpired] = useState(false);
   const [exitPending, setExitPending] = useState(false);
   const signingOut = useRef(false);
-  const invalidateLookups = useCallback(() => {
-    reads.clear(true);
-    setLookupVersion((value) => value + 1);
+  const invalidate = useCallback((resources: readonly AdminReadResource[]) => {
+    reads.clear(resources);
+    setResourceVersions((previous) => {
+      const versions = { ...previous };
+      for (const resource of resources) versions[resource] = (versions[resource] ?? 0) + 1;
+      return versions;
+    });
   }, [reads]);
-  const uploadComplete = useCallback(() => {
-    invalidateLookups();
-    setMediaVersion((value) => value + 1);
-  }, [invalidateLookups]);
+  const uploadComplete = useCallback(() => invalidate(['media']), [invalidate]);
   const uploads = useAdminUploads(administrator && !expired, uploadComplete);
   const { clear: clearUploads } = uploads;
   const guard = useWorkspaceEditGuard(
@@ -70,14 +70,15 @@ export default function AdminWorkspace({ administrator, name, staffId, search }:
       setSessionVersion((value) => value + 1);
       setExpired(true);
     };
+    const resourcesChanged = (event: Event) => invalidate((event as CustomEvent<AdminReadResource[]>).detail);
     window.addEventListener(adminSessionExpired, showRecovery);
-    window.addEventListener(adminLookupsChanged, invalidateLookups);
+    window.addEventListener(adminResourcesChanged, resourcesChanged);
     return () => {
       reads.clear();
       window.removeEventListener(adminSessionExpired, showRecovery);
-      window.removeEventListener(adminLookupsChanged, invalidateLookups);
+      window.removeEventListener(adminResourcesChanged, resourcesChanged);
     };
-  }, [clearUploads, invalidateLookups, reads]);
+  }, [clearUploads, invalidate, reads]);
   useEffect(() => { if (!expired) navigation.current[view] = search; }, [expired, search, view]);
 
   function changeSearch(next: AdminSearch, replace = false) {
@@ -122,6 +123,7 @@ export default function AdminWorkspace({ administrator, name, staffId, search }:
     try {
       const member = await adminRequest<{ id: string; role: string }>(base + '?view=session');
       if (member.id !== staffId || (member.role === 'admin') !== administrator) {
+        reads.clear();
         window.location.reload();
         return;
       }
@@ -170,10 +172,10 @@ export default function AdminWorkspace({ administrator, name, staffId, search }:
             </div>
           </div>}
           {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
-          <AdminReadProvider value={{ reads, lookupVersion, sessionVersion, paused: expired }}>
+          <AdminReadProvider value={{ reads, resourceVersions, sessionVersion, paused: expired }}>
             <div key={privateVersion} hidden={expired} inert={expired}>
               {view === 'dashboard' && <Dashboard ja={ja} />}
-              {view === 'media' && <MediaLibrary uploads={uploads} version={mediaVersion} administrator={administrator}
+              {view === 'media' && <MediaLibrary uploads={uploads} administrator={administrator}
                 search={search} onSearch={(next) => changeSearch(next, next.q !== search.q)} />}
               {view === 'products' && <ProductEditor search={search} uploads={uploads} administrator={administrator}
                 onSearch={(next) => changeSearch(next, next.q !== search.q)} />}
@@ -190,11 +192,7 @@ export default function AdminWorkspace({ administrator, name, staffId, search }:
 }
 
 function Dashboard({ ja }: { ja: boolean }) {
-  const { data, error, refresh, refreshing } = useAdminQuery<{
-    inventory: { stock: string; publication: string; total: number }[]; unresolved: number;
-    recent: { id: string; subject: string; status: string; createdAt: string }[];
-    missingPhotoDrafts: number; untranslatedDrafts: number;
-  }>(base);
+  const { data, error, refresh, refreshing } = useAdminQuery<AdminDashboard>(base + '?view=dashboard');
   const { language, t } = useLanguage();
   if (!data) return error
     ? <p role="alert">{adminMessage(error, language)} <button type="button" className="min-h-11 underline" onClick={refresh}>{t('admin.retry')}</button></p>

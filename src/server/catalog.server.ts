@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, or } from 'drizzle-orm';
+import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { categories, media, productImages, products } from '../db/schema';
@@ -22,19 +22,52 @@ export type PublicVehicle = Omit<Vehicle, 'price' | 'mileage' | 'year' | 'transm
 };
 
 export type PublicCategory = { id: string; name: string; filter: string; image: string };
+export type PublicVehicleCard = Pick<PublicVehicle, 'id' | 'description' | 'year' | 'mileage' | 'operatingHours' | 'fuelType' | 'stock'> & {
+  title: string;
+  image: string;
+  imageAlt: string;
+};
 
 export function catalogDatabase() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
   return drizzle(neon(process.env.DATABASE_URL));
 }
 
-export async function readCatalog(language: Language, id?: string, draft = false, page?: { offset: number; category?: string }) {
-  const db = catalogDatabase();
-  const filter = page?.category;
+function categoryCondition(filter?: string) {
   const exact = filter ? or(eq(products.bodyType, filter), eq(products.fuelType, filter), eq(categories.filter, filter)) : undefined;
-  const category = filter === 'vehicles' ? or(exact, inArray(products.bodyType, ['Sedan', 'SUV', 'Coupe', 'Convertible', 'Truck', 'Van']))
+  return filter === 'vehicles' ? or(exact, inArray(products.bodyType, ['Sedan', 'SUV', 'Coupe', 'Convertible', 'Truck', 'Van']))
     : filter === 'machinery' ? or(exact, inArray(products.bodyType, ['Construction', 'Excavator', 'Bulldozer']))
     : !filter || filter === 'all' ? undefined : exact;
+}
+
+export async function readCatalogCards(language: Language, offset: number, category?: string): Promise<PublicVehicleCard[]> {
+  const db = catalogDatabase();
+  const page = db.select({
+    id: products.id, title: products.title, description: products.description, make: products.make, model: products.model,
+    year: products.year, mileage: products.mileageKm, operatingHours: products.operatingHours, fuelType: products.fuelType,
+    stock: products.stock, createdAt: products.createdAt,
+  }).from(products).leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(and(eq(products.publication, 'published'), categoryCondition(category)))
+    .orderBy(asc(products.createdAt), asc(products.id)).limit(25).offset(offset).as('catalog_page');
+  const cover = db.select({ url: media.url, alt: productImages.alt }).from(productImages)
+    .innerJoin(media, eq(productImages.mediaId, media.id)).where(eq(productImages.productId, page.id))
+    .orderBy(asc(productImages.position)).limit(1).as('catalog_cover');
+  const rows = await db.select({
+    id: page.id, title: page.title, description: page.description, make: page.make, model: page.model,
+    year: page.year, mileage: page.mileage, operatingHours: page.operatingHours, fuelType: page.fuelType,
+    stock: page.stock, image: cover.url, alt: cover.alt,
+  }).from(page)
+    .leftJoinLateral(cover, sql`true`).orderBy(asc(page.createdAt), asc(page.id));
+  return rows.map((row) => ({
+    id: row.id, title: row.title[language] || row.title.en || `${row.make ?? ''} ${row.model ?? ''}`,
+    description: row.description?.[language] || row.description?.en || '',
+    year: row.year, mileage: row.mileage, operatingHours: row.operatingHours, fuelType: row.fuelType ?? '', stock: row.stock,
+    image: row.image ?? '/images/logo.png', imageAlt: row.alt?.[language] || row.alt?.en || '',
+  }));
+}
+
+export async function readCatalog(language: Language, id?: string, draft = false) {
+  const db = catalogDatabase();
   const rows = await db.select({
     id: products.id, title: products.title, description: products.description, make: products.make,
     model: products.model, year: products.year, mileage: products.mileageKm, operatingHours: products.operatingHours,
@@ -43,8 +76,8 @@ export async function readCatalog(language: Language, id?: string, draft = false
     seoTitle: products.seoTitle, seoDescription: products.seoDescription,
     stock: products.stock, categoryFilter: categories.filter,
   }).from(products).leftJoin(categories, eq(products.categoryId, categories.id))
-    .where(and(draft ? undefined : eq(products.publication, 'published'), id === undefined ? undefined : eq(products.id, id), category))
-    .orderBy(asc(products.createdAt), asc(products.id)).limit(id === undefined ? (page ? 25 : 100) : 1).offset(page?.offset ?? 0);
+    .where(and(draft ? undefined : eq(products.publication, 'published'), id === undefined ? undefined : eq(products.id, id)))
+    .orderBy(asc(products.createdAt), asc(products.id)).limit(id === undefined ? 100 : 1);
   if (!rows.length) return [];
   const images = await db.select({ id: productImages.productId, url: media.url, alt: productImages.alt }).from(productImages)
     .innerJoin(media, eq(media.id, productImages.mediaId))

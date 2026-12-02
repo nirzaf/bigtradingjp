@@ -40,7 +40,7 @@ const media = '/api/admin/media';
     page.on('pageerror', (error) => pageErrors.push(error.message));
     const anonymousReads = [records, media,
       ...['products', 'product', 'categories', 'brands', 'banners', 'content', 'settings', 'users', 'audit',
-        'enquiries', 'enquiry', 'enquiry-activity', 'staff-options', 'reference-available', 'session']
+        'enquiries', 'enquiry', 'enquiry-activity', 'staff-options', 'reference-available', 'reference-suggestion', 'session', 'dashboard']
         .map((view) => records + '?format=page&view=' + view),
       ...['by-id', 'by-url', 'usage', 'upload', 'upload-limits', 'upload-recovery'].map((view) => media + '?view=' + view),
       records + '?view=enquiries&format=export', media + '?format=page&lifecycle=pending_delete',
@@ -62,9 +62,14 @@ const media = '/api/admin/media';
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password').fill(password);
     const signedIn = page.waitForResponse((response) => response.url().endsWith('/api/auth/sign-in/email'));
+    const dashboardReady = page.waitForResponse((response) => response.url() === base + records + '?view=dashboard');
     await page.getByRole('button', { name: 'Sign in' }).click();
     assert.equal((await signedIn).status(), 200, 'browser sign-in');
+    const dashboardResponse = await dashboardReady;
+    assert.equal(dashboardResponse.status(), 200, 'the explicit dashboard read');
+    assert.equal(dashboardResponse.headers()['cache-control'], 'private, no-store');
     await page.getByRole('heading', { name: 'Dashboard' }).waitFor({ timeout: 30_000 });
+    assert.equal(await page.locator('main dl dd').count(), 7, 'dashboard intake and inventory metrics rendered');
     const session = (await page.context().cookies()).find((cookie) => cookie.name.includes('session_token'));
     assert(session && session.httpOnly && session.sameSite === 'Lax' && session.domain === local.hostname);
     assert(Math.abs(session.expires - Date.now() / 1000 - 12 * 3600) < 60, 'local session cookie uses the configured expiration');
@@ -75,6 +80,10 @@ const media = '/api/admin/media';
       return response.json();
     };
     const post = (path, data) => page.request.post(base + path, { headers: { Origin: base }, data });
+    assert.deepEqual(await get(records), await dashboardResponse.json(), 'omitted-view dashboard compatibility');
+    const unknownView = await page.request.get(base + records + '?view=unknown');
+    assert.equal(unknownView.status(), 404);
+    assert.equal((await unknownView.json()).code, 'NOT_FOUND');
     const visibleFixture = await get(records + '?view=product&id=fixture-product');
     assert.equal(visibleFixture.reference, identity.reference, 'the loopback server uses the same isolated fixture database');
     assert.equal((await page.request.post(base + media, {
@@ -189,9 +198,10 @@ const media = '/api/admin/media';
     });
     assert.equal(independentSignIn.status(), 200);
     const current = await get(productPath);
+    const concurrentCondition = 'Second isolated operator ' + randomUUID();
     try {
       const concurrent = await secondOperator.request.post(base + records, {
-        headers: { Origin: base }, data: { ...current, action: 'product', expectedRevision: current.revision, condition: 'Second isolated operator' },
+        headers: { Origin: base }, data: { ...current, action: 'product', expectedRevision: current.revision, condition: concurrentCondition },
       });
       assert.equal(concurrent.status(), 200);
       await page.getByRole('button', { name: 'Save changes', exact: true }).click();
@@ -199,10 +209,18 @@ const media = '/api/admin/media';
       assert.equal(await condition.inputValue(), draft, 'a revision conflict preserves the draft');
       page.once('dialog', (dialog) => dialog.accept());
       await page.getByRole('button', { name: 'Reload Latest' }).click();
-      await page.waitForFunction(() => document.querySelector('input[name=condition]')?.value === 'Second isolated operator');
+      await page.waitForFunction((value) => document.querySelector('input[name=condition]')?.value === value, concurrentCondition);
       await page.getByRole('button', { name: 'Close', exact: true }).click();
+      const suggestions = [];
+      const watchSuggestions = (request) => {
+        const view = new URL(request.url()).searchParams.get('view');
+        if (view === 'reference-suggestion' || view === 'reference-available') suggestions.push(view);
+      };
+      page.on('request', watchSuggestions);
       await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
       await page.getByRole('heading', { name: 'Add product' }).waitFor();
+      page.off('request', watchSuggestions);
+      assert.deepEqual(suggestions, ['reference-suggestion'], 'one availability request per duplicate');
       assert.equal(await page.getByLabel('Stock status', { exact: true }).inputValue(), 'unknown');
       assert.match(await page.getByLabel('Reference', { exact: true }).inputValue(), /^older-fixture-copy/);
       await page.setViewportSize({ width: 1366, height: 900 });
@@ -213,13 +231,35 @@ const media = '/api/admin/media';
       await page.getByRole('searchbox', { name: 'Search products' }).fill('legacy-1');
       await page.waitForURL((url) => url.searchParams.get('q') === 'legacy-1');
       await page.getByText('Selected 1', { exact: true }).waitFor({ state: 'hidden' });
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('button')).some((button) => button.textContent === 'Edit' && !button.disabled));
       await page.getByRole('button', { name: 'Media Library', exact: true }).click();
       const mediaSearch = page.getByRole('searchbox', { name: 'Search', exact: true });
       await mediaSearch.fill('scale-photo-');
       await page.waitForURL((url) => url.searchParams.get('q') === 'scale-photo-' && !url.searchParams.has('page'));
-      await page.getByRole('button', { name: 'Products', exact: true }).click();
-      await page.getByRole('searchbox', { name: 'Search products' }).waitFor();
-      assert.equal(await page.getByRole('searchbox', { name: 'Search products' }).inputValue(), 'legacy-1');
+      const isInventory = (url) => url.pathname === records && url.searchParams.get('view') === 'products' && url.searchParams.get('q') === 'legacy-1';
+      let releaseInventory;
+      const gate = new Promise((resolve) => { releaseInventory = resolve; });
+      const heldInventory = [];
+      const holdInventory = (route) => {
+        const continuation = gate.then(() => route.continue());
+        heldInventory.push(continuation);
+        return continuation;
+      };
+      await page.route(isInventory, holdInventory);
+      try {
+        const revalidation = page.waitForRequest((request) => isInventory(new URL(request.url())));
+        await page.getByRole('button', { name: 'Products', exact: true }).click();
+        await revalidation;
+        assert.equal(await page.getByRole('searchbox', { name: 'Search products' }).inputValue(), 'legacy-1');
+        const edit = page.getByRole('button', { name: 'Edit', exact: true }).first();
+        await edit.waitFor({ timeout: 5_000 });
+        assert(await edit.isDisabled(), 'cached rows display while their mutation controls remain disabled');
+      } finally {
+        releaseInventory();
+        await Promise.all(heldInventory);
+        await page.unroute(isInventory, holdInventory);
+      }
+      await page.waitForFunction(() => Array.from(document.querySelectorAll('button')).some((button) => button.textContent === 'Edit' && !button.disabled));
       await page.getByRole('button', { name: 'Media Library', exact: true }).click();
       await mediaSearch.waitFor();
       assert.equal(await mediaSearch.inputValue(), 'scale-photo-', 'section navigation retains media search');
@@ -261,7 +301,7 @@ const media = '/api/admin/media';
     context = await browser.newContext();
     const signIn = await context.request.post(base + '/api/auth/sign-in/email', { headers: { Origin: base }, data: { email: testEmail, password: staffPassword } });
     assert.equal(signIn.status(), 200);
-    for (const view of ['products', 'categories', 'brands', 'enquiries', 'staff-options']) {
+    for (const view of ['products', 'categories', 'brands', 'enquiries', 'staff-options', 'dashboard', 'reference-suggestion&reference=older-fixture']) {
       assert.equal((await context.request.get(base + records + '?view=' + view + '&format=page')).status(), 200, view);
     }
     for (const view of ['content', 'settings', 'banners', 'users', 'audit']) {

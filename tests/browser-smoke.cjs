@@ -37,6 +37,39 @@ async function checkScriptlessHome(browser) {
   assert.equal(await page.locator('#vehicle-gallery button[aria-pressed="true"]').innerText(), 'Construction');
  } finally { await context.close(); }
 }
+async function checkMobileSsr(browser, language) {
+ const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, javaScriptEnabled: false });
+ try {
+  await context.addCookies([{ name: 'big_trading_language', value: language, url: baseUrl }]);
+  const page = await context.newPage();
+  let detailPhotoPath;
+  for (const route of ['/vehicles', '/vehicles/1', '/admin/login']) {
+   const response = await page.goto(new URL(route, baseUrl).href);
+   assert.equal(response.status(), 200, language + ' ' + route);
+   assert.equal(await page.locator('html').getAttribute('lang'), language);
+   const heading = page.locator('main h1, main h2').first();
+   assert((await heading.innerText()).trim());
+   assert(await heading.evaluate((node) => {
+    for (let element = node; element; element = element.parentElement) {
+     const style = getComputedStyle(element);
+     if (style.opacity === '0' || style.visibility === 'hidden') return false;
+    }
+    return node.getBoundingClientRect().height > 0;
+   }), 'SSR heading is visible on ' + route);
+   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'SSR viewport fits on ' + route);
+   const priority = page.locator('main img[fetchpriority="high"]');
+   if (route.startsWith('/vehicles')) {
+    assert.equal(await priority.count(), 1, 'one leading image has priority on ' + route);
+    assert.equal(await priority.getAttribute('loading'), 'eager');
+    assert(await priority.evaluate((image) => image.getBoundingClientRect().height >= 192), 'cover reserves its space');
+    if (route === '/vehicles/1') detailPhotoPath = await priority.evaluate((image) => new URL(image.currentSrc || image.src).pathname);
+
+   }
+  }
+  return detailPhotoPath;
+ } finally { await context.close(); }
+}
+
 (async () => {
  const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH || undefined, args:['--no-sandbox']});
  const page = await browser.newPage();
@@ -59,6 +92,8 @@ async function checkScriptlessHome(browser) {
  assert.match(japaneseHtml, /<html lang="ja">/);
  assert.match(japaneseHtml, /<title>BIG TRADING - 高品質な車両・機械輸出<\/title>/);
  await checkScriptlessHome(browser);
+ const detailPhotoPath = await checkMobileSsr(browser, 'en');
+ await checkMobileSsr(browser, 'ja');
  const vehicle = await page.request.get(`${baseUrl}/vehicles/1`);
  const vehicleHtml = await vehicle.text();
  assert.match(vehicleHtml, /<h1[^>]*>Mitsubishi/);
@@ -87,8 +122,9 @@ async function checkScriptlessHome(browser) {
   const { top, bottom } = button.getBoundingClientRect();
   return window.scrollY > 0 && top >= 0 && bottom <= window.innerHeight;
  });
- const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
+ const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
  await mobile.goto(baseUrl + '/about');
+ assert.equal(await mobile.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto');
  await waitForHydration(mobile);
  const menu = mobile.locator('nav summary[aria-label="Open main menu"]');
  await menu.click();
@@ -99,8 +135,27 @@ async function checkScriptlessHome(browser) {
  await menu.waitFor();
  assert.equal(await menu.getAttribute('aria-expanded'), 'false');
  assert.equal(await menu.evaluate(button => button === document.activeElement), true);
- await mobile.goto(baseUrl + '/vehicles/1');
- await waitForHydration(mobile);
+ const isDetailPhoto = (url) => url.pathname === detailPhotoPath;
+ let releasePhoto;
+ const photoGate = new Promise((resolve) => { releasePhoto = resolve; });
+ const heldPhotos = [];
+ const holdPhoto = (route) => {
+  const continuation = photoGate.then(() => route.continue());
+  heldPhotos.push(continuation);
+  return continuation;
+ };
+ await mobile.route(isDetailPhoto, holdPhoto);
+ try {
+  await mobile.goto(baseUrl + '/vehicles/1', { waitUntil: 'domcontentloaded' });
+  await waitForHydration(mobile);
+  assert((await mobile.locator('main button[aria-label]').filter({ hasText: /^\d+$/ }).count()) > 1, 'thumbnail slots remain visible while the cover loads');
+  assert.equal(await mobile.locator('main button img').count(), 0, 'thumbnails do not compete with the initial cover');
+ } finally {
+  releasePhoto();
+  await Promise.all(heldPhotos);
+  await mobile.unroute(isDetailPhoto, holdPhoto);
+ }
+ await mobile.locator('main button img').first().waitFor();
  const enterFullscreen = mobile.getByRole('button', { name: 'Enter fullscreen' });
  await enterFullscreen.click();
  const exitFullscreen = mobile.getByRole('button', { name: 'Exit fullscreen' });
