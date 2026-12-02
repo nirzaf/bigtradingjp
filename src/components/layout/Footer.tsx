@@ -1,145 +1,69 @@
-import MediaImage from '../ui/MediaImage';
-import Instagram from '../ui/InstagramIcon';
 import { Link } from '@tanstack/react-router';
-import { Mail, MapPin, Phone, Code } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import MediaImage from '../ui/MediaImage';
+import { formatNumber, homeRendition } from '../home/homeMedia';
 
-const Footer = () => {
-  const { t, setting, mediaUrl } = useLanguage();
+const link = 'site-focus-dark inline-flex min-h-11 min-w-11 items-center rounded-lg text-sm font-medium text-primary-100 underline-offset-4 hover:text-brand-white hover:underline';
+const heading = 'text-lg font-semibold text-brand-white';
+const products = [
+  ['footer.motorVehicles', 'vehicles'], ['footer.constructionMachinery', 'Construction'], ['footer.heavyEquipment', 'machinery'],
+] as const;
+
+export default function Footer() {
+  const { t, language, setting, mediaUrl } = useLanguage();
+  const phone = setting('phone');
+  const email = setting('email');
   return (
-    <footer className="bg-primary-900 text-white pt-12 pb-6"> {/* Violet Blue */}
+    <footer aria-labelledby="site-footer" className="border-t border-primary-800 bg-brand-ink pb-24 pt-12 text-primary-100 lg:pb-12">
       <div className="container-custom">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-          {/* Logo and About */}
-          <div className="md:col-span-4">
-            <Link to="/" className="flex items-center space-x-2 mb-4">
-              <MediaImage src={mediaUrl(setting("logo"))} alt="Bigtrading Logo" className="h-8 w-auto" style={{ clipPath: 'inset(0 0 13% 0)' }} />
-              <div className="flex flex-col">
-                <span className="text-xl font-display font-bold text-white uppercase tracking-wider">
-                  BIG TRADING CO., LTD.
-                </span>
-                <span className="text-xs text-gray-300 uppercase tracking-tight">
-                {t('business.navbarTagline')}
-                </span>
-              </div>
+        <h2 id="site-footer" className="sr-only">{t('home.footer.title')}</h2>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <Link to="/" className="site-focus-dark mb-4 inline-flex min-h-12 items-center gap-2 rounded-lg font-display font-bold text-brand-white">
+              <MediaImage {...homeRendition(mediaUrl(setting('logo')), 192)} alt="" loading="lazy" width={40} height={40}
+                className="size-10 object-contain" />
+              {t('home.siteName')}
             </Link>
-            <p className="text-gray-300 mb-4">
-              {t('footer.companyDescription')}
-            </p>
-            <div className="flex space-x-4">
-              <a href={setting('instagram')} target="_blank" rel="noreferrer" className="text-gray-300 hover:text-accent-500 transition-colors"> {/* Pumpkin */}
-                <Instagram className="w-5 h-5" />
-                <span className="sr-only">Instagram</span>
-              </a>
-            </div>
+            <p className="home-prose">{t('home.footer.company')}</p>
           </div>
-
-          {/* Quick Links */}
-          <div className="md:col-span-2">
-            <h3 className="text-white font-display text-lg font-semibold mb-4">{t('footer.quickLinks')}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/" className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('nav.home')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('footer.aboutUs')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('nav.contact')}
-                </Link>
-              </li>
+          <div>
+            <h3 className={heading}>{t('footer.quickLinks')}</h3>
+            <ul className="mt-2">
+              <li><Link to="/" className={link}>{t('nav.home')}</Link></li>
+              <li><Link to="/vehicles" className={link}>{t('home.nav.inventory')}</Link></li>
+              <li><Link to="/about" className={link}>{t('footer.aboutUs')}</Link></li>
+              <li><Link to="/contact" className={link}>{t('footer.contactUs')}</Link></li>
             </ul>
           </div>
-
-          {/* Vehicles */}
-          <div className="md:col-span-3">
-            <h3 className="text-white font-display text-lg font-semibold mb-4">{t('footer.ourProducts')}</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/vehicles" search={{ category: 'vehicles' }} className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('footer.motorVehicles')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/contact" className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('footer.spareParts')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/vehicles" search={{ category: 'Construction' }} className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('footer.constructionMachinery')}
-                </Link>
-              </li>
-              <li>
-                <Link to="/vehicles" search={{ category: 'machinery' }} className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {t('footer.heavyEquipment')}
-                </Link>
-              </li>
+          <div>
+            <h3 className={heading}>{t('footer.ourProducts')}</h3>
+            <ul className="mt-2">
+              {products.map(([label, category]) => <li key={category}><Link to="/vehicles" search={{ category }} className={link}>{t(label)}</Link></li>)}
+              <li><Link to="/contact" className={link}>{t('footer.spareParts')}</Link></li>
             </ul>
           </div>
-
-          {/* Contact Information */}
-          <div className="md:col-span-3">
-            <h3 className="text-white font-display text-lg font-semibold mb-4">{t('footer.contactUs')}</h3>
-            <ul className="space-y-3">
-              <li className="flex items-start">
-                <MapPin className="w-5 h-5 text-accent-500 mr-2 mt-0.5" />
-                <span className="text-gray-300">
-                  {setting('address')}
-                </span>
-              </li>
-              <li className="flex items-center">
-                <Phone className="w-5 h-5 text-accent-500 mr-2" />
-                <a href={'tel:' + setting('phone').replace(/[^+\d]/g, '')} className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {setting('phone')}
-                </a>
-              </li>
-              <li className="flex items-center">
-                <Mail className="w-5 h-5 text-accent-500 mr-2" />
-                <a href={'mailto:' + setting('email')} className="text-gray-300 hover:text-accent-500 transition-colors">
-                  {setting('email')}
-                </a>
-              </li>
-            </ul>
+          <div>
+            <h3 className={heading}>{t('footer.contactUs')}</h3>
+            <address className="mt-4 not-italic">
+              <p className="home-prose">{setting('address')}</p>
+              <ul className="mt-2">
+                {phone && <li><a className={link} href={'tel:' + phone.replace(/[^+\d]/g, '')}>{phone}</a></li>}
+                {email && <li><a className={link + ' break-all'} href={'mailto:' + email}>{email}</a></li>}
+                {setting('instagram') && <li><a className={link} href={setting('instagram')} target="_blank" rel="noopener noreferrer">{t('home.instagram.profile')}</a></li>}
+              </ul>
+            </address>
           </div>
         </div>
-
-        <hr className="border-gray-700 my-6" />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center text-center md:text-left">
-          <p className="text-gray-400 text-sm">
-            &copy; {new Date().getFullYear()} BIG TRADING. {t('footer.rights')}
-          </p>
-
-          <div className="flex items-center justify-center">
-            <a
-              href="https://quadrate.lk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-gray-300 text-sm flex items-center group transition-colors duration-300"
-            >
-              <Code className="w-4 h-4 text-accent-500 group-hover:text-accent-400 mr-1 transition-colors duration-300" />
-              {t('footer.poweredBy')}
-            </a>
-          </div>
-
-          <div className="flex space-x-4 justify-center md:justify-end">
-            <Link to="/privacy-policy" className="text-gray-400 hover:text-accent-500 text-sm transition-colors">
-              {t('footer.privacyPolicy')}
-            </Link>
-            <Link to="/terms-of-service" className="text-gray-400 hover:text-accent-500 text-sm transition-colors">
-              {t('footer.termsOfService')}
-            </Link>
-          </div>
+        <div className="mt-8 flex flex-col gap-2 border-t border-primary-800 pt-6 text-sm font-medium md:flex-row md:items-center md:justify-between">
+          <p>{t('home.footer.copyright').replace('{year}', formatNumber(new Date().getUTCFullYear(), language, false))
+            .replace('{company}', setting('name')).replace('{rights}', t('footer.rights'))}</p>
+          <ul className="flex flex-wrap gap-x-4">
+            <li><Link to="/privacy-policy" className={link}>{t('footer.privacyPolicy')}</Link></li>
+            <li><Link to="/terms-of-service" className={link}>{t('footer.termsOfService')}</Link></li>
+            <li><a href="https://quadrate.lk" className={link} target="_blank" rel="noopener noreferrer">{t('footer.poweredBy')}</a></li>
+          </ul>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

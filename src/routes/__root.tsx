@@ -1,13 +1,15 @@
 import { useCallback, type ReactNode } from 'react';
-import { HeadContent, Outlet, Scripts, createRootRoute, useLocation, useRouter } from '@tanstack/react-router';
+import { HeadContent, Outlet, Scripts, createRootRoute, lazyRouteComponent, useLocation, useRouter } from '@tanstack/react-router';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { MotionConfig } from 'framer-motion';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
+import SkipLink from '../components/layout/SkipLink';
+import StaffLanguageControl from '../components/layout/StaffLanguageControl';
+import { homeRendition } from '../components/home/homeMedia';
 import WhatsAppButton from '../components/ui/WhatsAppButton';
-import FloatingLanguageSwitcher from '../components/ui/FloatingLanguageSwitcher';
 import { LanguageProvider } from '../contexts/LanguageContext';
-import NotFoundPage from '../pages/NotFoundPage';
 import { getInitialLanguage } from '../utils/initialLanguage';
 import { siteOrigin } from '../utils/siteMetadata';
 import { getSite } from '../server/site';
@@ -32,11 +34,19 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:description', content: description },
     ],
-    links: [{ rel: 'icon', type: 'image/png', href: loaderData?.aliases[loaderData.settings.favicon?.en ?? '/images/logo.png'] ?? loaderData?.settings.favicon?.en ?? '/images/logo.png' }],
+    links: [
+      { rel: 'icon', href: homeRendition(loaderData?.aliases[loaderData.settings.favicon?.en ?? '/images/logo.png'] ?? loaderData?.settings.favicon?.en ?? '/images/logo.png', 192).src },
+      { rel: 'preconnect', href: 'https://ik.imagekit.io' },
+      { rel: 'stylesheet', href: '/fonts/site.css' },
+      { rel: 'preload', href: '/fonts/inter-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      ...(match.context.language === 'en' ? [
+        { rel: 'preload', href: '/fonts/montserrat-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      ] : []),
+    ],
   }),
   shellComponent: Document,
   component: SiteLayout,
-  notFoundComponent: NotFoundPage,
+  notFoundComponent: lazyRouteComponent(() => import('../pages/NotFoundPage')),
 });
 
 function Document({ children }: { children: ReactNode }) {
@@ -66,15 +76,19 @@ function SiteLayout() {
 
   return (
     <LanguageProvider initialLanguage={language} onLanguageChange={refreshMetadata} siteContent={site?.content} siteSettings={site?.settings} mediaAliases={site?.aliases}>
-      {admin ? <><Outlet />{!workspace && <FloatingLanguageSwitcher />}</> : <div className="flex flex-col min-h-screen">
-        <Navbar />
-        <main className="flex-grow">
-          <Outlet />
-        </main>
-        <Footer />
-        <WhatsAppButton />
-        <FloatingLanguageSwitcher />
-      </div>}
+      <MotionConfig reducedMotion="user">
+        {admin ? <><Outlet />{!workspace && <StaffLanguageControl />}</> : <div className="flex min-h-screen flex-col">
+          <SkipLink />
+          <Navbar />
+          <div className="relative flex flex-grow flex-col">
+            <main id="main" tabIndex={-1} className="flex-grow scroll-mt-24">
+              <Outlet />
+            </main>
+            {pathname !== '/' && <WhatsAppButton />}
+          </div>
+          <Footer />
+        </div>}
+      </MotionConfig>
     </LanguageProvider>
   );
 }

@@ -20,7 +20,8 @@ vi.mock('../src/server/catalog', async () => {
   return {
     getCatalog: async () => vehicles.map(({ price: _price, ...vehicle }) => vehicle),
     getCatalogPage: async ({ data }: { data: { category?: string } }) => ({
-      vehicles: vehicles.filter((vehicle) => !data.category || vehicle.bodyType === data.category),
+      vehicles: vehicles.filter((vehicle) => !data.category || vehicle.bodyType === data.category)
+        .map((vehicle) => ({ ...vehicle, stock: vehicle.sold ? 'sold' : 'available' })),
       hasNext: false,
     }),
     getProduct: async ({ data }: { data: { id: string } }) => vehicles.find((vehicle) => vehicle.id === data.id) ?? null,
@@ -68,7 +69,17 @@ test('Japanese privacy content remains available',async()=>{
  await renderRoute('/privacy-policy'); expect(host.querySelector('main')?.textContent).toMatch(/[\u3040-\u30ff]/);
 });
 
-test('home keeps the restored hero heading', async()=>{
- await renderRoute('/'); expect(host.querySelector('#hero-title')).toBeNull();
- expect(host.querySelector('main h1')?.textContent).toContain('TRADING');
+test('home leads with the buyer journey and labels its feature sections', async () => {
+  await renderRoute('/');
+  expect(host.querySelectorAll('main h1')).toHaveLength(1);
+  expect(host.querySelector('main h1')?.textContent).toBe('Used machinery and vehicles from Japan');
+  const hero = host.querySelector('section[aria-labelledby="home-hero"]')!;
+  expect(hero.querySelector('a[href="/vehicles"]')?.textContent).toBe('Browse inventory');
+  expect(hero.querySelector('a[href="/vehicles/1"]')).not.toBeNull();
+  const sections = [...host.querySelectorAll('main section')];
+  expect(sections.map((section) => section.getAttribute('aria-labelledby'))).toEqual([
+    'home-hero', 'home-trust', 'home-categories', 'vehicle-gallery-title', 'home-process',
+    'home-why', 'home-sellers', 'home-instagram', 'home-contact',
+  ]);
+  expect(sections.every((section) => section.querySelector('#' + section.getAttribute('aria-labelledby')))).toBe(true);
 });
