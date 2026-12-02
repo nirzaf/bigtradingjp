@@ -58,9 +58,10 @@ export type AdminProduct = Serialized<typeof products.$inferSelect> & {
 };
 export type AdminProductDetail = Omit<AdminProduct, 'gallery'> & {
   gallery: (AdminGalleryImage & { asset: AdminAsset | null })[];
+  category: Pick<AdminCategory, 'id' | 'name' | 'visible'> | null;
+  brand: Pick<AdminBrand, 'id' | 'name' | 'visible'> | null;
 };
-export type AdminProductSummary = Pick<AdminProduct, 'id' | 'revision' | 'reference' | 'title' | 'stock' | 'publication' |
-  'make' | 'model' | 'year' | 'categoryId' | 'brandId' | 'updatedAt' | 'coverUrl'>;
+export type AdminProductSummary = Pick<AdminProduct, 'id' | 'revision' | 'reference' | 'title' | 'stock' | 'publication' | 'coverUrl'>;
 export type AdminCategory = Serialized<typeof categories.$inferSelect>;
 export type AdminBrand = Serialized<typeof brands.$inferSelect>;
 export type AdminBanner = Serialized<typeof banners.$inferSelect>;
@@ -116,6 +117,7 @@ export type AdminSearch = {
   openOnly?: true;
   assigneeId?: string;
   enquiryId?: string;
+  mediaView?: 'pending' | 'uploads';
 };
 
 const safeIdentifier = (value: unknown) => typeof value === 'string' && value.trim() && value.length <= 100 ? value : undefined;
@@ -145,6 +147,7 @@ export function validateAdminSearch(input: Record<string, unknown>): AdminSearch
     openOnly: flag(input.openOnly),
     assigneeId: safeIdentifier(input.assigneeId),
     enquiryId: safeIdentifier(input.enquiryId),
+    mediaView: section === 'media' && (input.mediaView === 'pending' || input.mediaView === 'uploads') ? input.mediaView : undefined,
   };
   return {
     ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined)),

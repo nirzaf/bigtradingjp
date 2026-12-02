@@ -1,8 +1,9 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ImageOff, Plus, Search } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AdminApiError, adminMessage, adminRequest, useAdminQuery, useDebouncedValue, useScopedSearch } from './adminApi';
+import { AdminApiError, adminMessage, adminRequest, useAdminQuery, usePagedSearch, useScopedSearch } from './adminApi';
 import { useAdminForm, useAdminPageSelection } from './adminEditing';
+import { SectionLoading, SectionRefresh } from './AdminEditorControls';
 import ProductForm, { type ProductDraft } from './ProductForm';
 import type { AdminUploads } from './useAdminUploads';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -30,33 +31,30 @@ function ProductThumbnail({ src, fallback }: { src: string | null; fallback: str
 
 const records = '/api/admin/records';
 
-function lookup(view: 'categories' | 'brands', id: string | null, signal?: AbortSignal) {
-  return id ? adminRequest<Choice[]>(records + '?' + new URLSearchParams({ view, format: 'by-id', id }), undefined, signal)
-    : Promise.resolve([]);
-}
-
-function InventoryClassification({ view, value, onChange }: { view: 'categories' | 'brands'; value?: string; onChange: (id: string) => void }) {
+function InventoryClassification({ view, value, onChange, enabled }: {
+  view: 'categories' | 'brands'; value?: string; onChange: (id: string) => void; enabled: boolean;
+}) {
   const { language, t } = useLanguage();
-  const [q, setQ] = useState('');
-  const [page, setPage] = useState(0);
-  const settled = useDebouncedValue(q);
-  const list = useAdminQuery<AdminPage<Choice>>(records + '?' + new URLSearchParams({ view, format: 'page', q: settled, page: String(page) }));
-  const current = useAdminQuery<Choice[]>(value ? records + '?' + new URLSearchParams({ view, format: 'by-id', id: value }) : null);
+  const { text, setText, query: q, page, setPage, settling } = usePagedSearch();
+  const list = useAdminQuery<AdminPage<Choice>>(enabled && !settling
+    ? records + '?' + new URLSearchParams({ view, format: 'page', q, page: String(page) }) : null, { lookup: true });
+  const current = useAdminQuery<Choice[]>(enabled && value ? records + '?' + new URLSearchParams({ view, format: 'by-id', id: value }) : null, { lookup: true });
   const selected = current.data?.[0];
   const name = (item: Choice) => typeof item.name === 'string' ? item.name : item.name[language] || item.name.en;
   const label = t(view === 'categories' ? 'admin.filterCategory' : 'admin.filterBrand');
   return <div className="min-w-0">
-    <label>{label}<select className={input} value={value ?? ''} disabled={q !== settled} onChange={(event) => onChange(event.currentTarget.value)}>
+    <label>{label}<select className={input} value={value ?? ''} disabled={settling || list.loading || list.refreshing} onChange={(event) => onChange(event.currentTarget.value)}>
       <option value="">{t('admin.all')}</option>
       {value && <option value={value}>{selected ? name(selected) : value}</option>}
       {list.data?.rows.filter((row) => row.id !== value).map((row) => <option value={row.id} key={row.id}>{name(row)}</option>)}
     </select></label>
     <details>
       <summary className="cursor-pointer py-2 text-sm">{t('admin.search')} · {label}</summary>
-      <input type="search" aria-label={t('admin.search') + ' · ' + label} className={input} value={q} maxLength={100}
-        onChange={(event) => { setQ(event.currentTarget.value); setPage(0); }} />
-      <button type="button" className="min-h-11 px-2" disabled={!page || list.loading} onClick={() => setPage(page - 1)}>{t('admin.previous')}</button>
-      <button type="button" className="min-h-11 px-2" disabled={!list.data?.more} onClick={() => setPage(page + 1)}>{t('admin.next')}</button>
+      <input type="search" aria-label={t('admin.search') + ' · ' + label} className={input} value={text} maxLength={100}
+        onChange={(event) => setText(event.currentTarget.value)} />
+      {!!list.error && <p role="alert">{adminMessage(list.error, language)} <button type="button" className="min-h-11 underline" onClick={list.refresh}>{t('admin.retry')}</button></p>}
+      <button type="button" className="min-h-11 px-2" disabled={!page || list.loading || settling} onClick={() => setPage(page - 1)}>{t('admin.previous')}</button>
+      <button type="button" className="min-h-11 px-2" disabled={!list.data?.more || list.refreshing} onClick={() => setPage(page + 1)}>{t('admin.next')}</button>
     </details>
   </div>;
 }
@@ -70,8 +68,10 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
   const setQuery = useCallback((q: string) => onSearch({ ...search, q: q || undefined, page: undefined }), [onSearch, search]);
   const searchInput = useScopedSearch(query, setQuery);
   const scope = adminQuery('products', search);
-  const inventory = useAdminQuery<AdminPage<AdminProductSummary>>(records + '?' + scope + '&projection=summary');
+  const inventory = useAdminQuery<AdminPage<AdminProductSummary>>(searchInput.settling ? null : records + '?' + scope + '&summary=1');
   const result = inventory.data;
+  const inventoryBusy = inventory.loading || inventory.refreshing || searchInput.settling;
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [editor, setEditor] = useState<ProductDraft>();
   const [formVersion, setFormVersion] = useState(0);
   const [csv, setCsv] = useState<ReturnType<typeof parseInventory>>();
@@ -92,10 +92,10 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
   const operation = useAdminForm();
   const navigate = useNavigate();
   useEffect(() => {
-    if (page > 0 && result?.rows.length === 0 && !editor) {
+    if (page > 0 && result?.rows.length === 0 && !inventoryBusy && !editor) {
       onSearch({ ...search, page: page > 1 ? page - 1 : undefined });
     }
-  }, [editor, onSearch, page, result, search]);
+  }, [editor, inventoryBusy, onSearch, page, result, search]);
 
 
   useEffect(() => () => prepare.current?.abort(), []);
@@ -117,9 +117,6 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
     try {
       const path = records + '?view=product&id=' + encodeURIComponent(id);
       const product = await adminRequest<AdminProductDetail>(path, undefined, controller.signal);
-      const [categories, brands] = await Promise.all([
-        lookup('categories', product.categoryId, controller.signal), lookup('brands', product.brandId, controller.signal),
-      ]);
       let copyReference: string | undefined;
       if (duplicate) {
         for (let index = 1; index <= 12; index++) {
@@ -135,7 +132,7 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
       if (!controller.signal.aborted) {
         setEditor({
           product: copyReference ? { ...product, id: '', reference: copyReference, revision: 0, publication: 'draft', stock: 'unknown' } : product,
-          category: categories[0], brand: brands[0],
+          category: product.category ?? undefined, brand: product.brand ?? undefined,
         });
         setFormVersion((version) => version + 1);
       }
@@ -150,7 +147,7 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
   }
 
   async function bulk(publication?: 'published' | 'archived', stock?: typeof productStocks[number]) {
-    if (inventory.loading || searchInput.settling || !selected.length || !result || operation.pending) return;
+    if (inventoryBusy || !selected.length || !result || operation.pending) return;
     const affected = result.rows.filter((row) => selected.some((item) => item.id === row.id));
     const target = publication ? t('admin.publication.' + publication) : t('admin.stock.' + stock);
     if (!window.confirm(t('admin.confirmBulk') + ' ' + target + '\n' + affected.map((row) => row.reference).join('\n'))) return;
@@ -196,16 +193,17 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
     finally { operation.finish(); }
   }
 
-  type ProductExportRow = Pick<AdminProductSummary, 'reference' | 'title' | 'make' | 'model' | 'year' | 'stock' | 'publication'>;
+  type ProductExportRow = Pick<AdminProductDetail, 'reference' | 'title' | 'make' | 'model' | 'year' | 'stock' | 'publication'>;
   function downloadProducts(rows: ProductExportRow[]) {
     writeCsv('products.csv', [[...csvHeaders], ...rows.map((row) =>
       [row.reference, row.title.en, row.title.ja, row.make, row.model, row.year, row.stock, row.publication])]);
   }
 
-  async function exportFiltered() {
-    if (searchInput.settling || !operation.start()) return;
+  async function exportProducts(currentPage = false) {
+    if (inventoryBusy || !operation.start()) return;
     setError(undefined);
-    try { downloadProducts((await adminRequest<{ rows: ProductExportRow[] }>(records + '?' + adminQuery('products', search, 'export'))).rows); }
+    const query = adminQuery('products', search, 'export') + (currentPage ? '&scope=page' : '');
+    try { downloadProducts((await adminRequest<{ rows: ProductExportRow[] }>(records + '?' + query)).rows); }
     catch (failure) {
       setError(failure);
       if (failure instanceof AdminApiError && failure.code === 'PAYLOAD_TOO_LARGE') setNotice(t('admin.narrowExport'));
@@ -217,6 +215,7 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
   return <section className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 ref={heading} tabIndex={-1} className="scroll-mt-4 text-2xl font-semibold">{title}</h2>
+      {!editor && result && <SectionRefresh refreshing={inventory.refreshing} refresh={inventory.refresh} disabled={opening || operation.pending || searchInput.settling} />}
       {!editor && <button type="button" className="btn btn-primary min-h-11 gap-1.5" disabled={opening || operation.pending} onClick={() => void open()}>
         <Plus size={16} aria-hidden="true" />{t('admin.product.add')}
       </button>}
@@ -242,7 +241,7 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
             onChange={(event) => { selection.clear(); searchInput.setText(event.currentTarget.value); }} />
         </span>
       </label>
-      <details className="rounded-lg border border-slate-200 bg-white px-3">
+      <details className="rounded-lg border border-slate-200 bg-white px-3" onToggle={(event) => setFiltersOpen(event.currentTarget.open)}>
         <summary className="cursor-pointer py-3 font-medium">{t('admin.filters')}</summary>
         <fieldset disabled={operation.pending || opening} className="grid min-w-0 gap-3 pb-3 sm:grid-cols-2 lg:grid-cols-3">
           <label>{t('admin.filterStock')}<select className={input} value={search.stock ?? ''} onChange={(event) => changeFilter('stock', event.currentTarget.value)}>
@@ -253,8 +252,8 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
             <option value="">{t('admin.all')}</option>
             {publicationStates.map((state) => <option key={state} value={state}>{t('admin.publication.' + state)}</option>)}
           </select></label>
-          <InventoryClassification view="categories" value={search.categoryId} onChange={(value) => changeFilter('categoryId', value)} />
-          <InventoryClassification view="brands" value={search.brandId} onChange={(value) => changeFilter('brandId', value)} />
+          <InventoryClassification enabled={filtersOpen} view="categories" value={search.categoryId} onChange={(value) => changeFilter('categoryId', value)} />
+          <InventoryClassification enabled={filtersOpen} view="brands" value={search.brandId} onChange={(value) => changeFilter('brandId', value)} />
           <label>{t('admin.updatedFrom')}<input type="date" className={input} value={search.from ?? ''} onChange={(event) => changeFilter('from', event.currentTarget.value)} /></label>
           <label>{t('admin.updatedTo')}<input type="date" className={input} value={search.to ?? ''} onChange={(event) => changeFilter('to', event.currentTarget.value)} /></label>
           <label>{t('admin.sort')}<select className={input} value={search.sort ?? 'updated'} onChange={(event) => changeFilter('sort', event.currentTarget.value)}>
@@ -287,10 +286,10 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
             }} />
           </label>
           <button type="button" className="min-h-11 px-3 underline" onClick={() => writeCsv('products-template.csv', [[...csvHeaders]])}>{t('admin.csv.template')}</button>
-          <button type="button" className="min-h-11 px-3 underline" disabled={!result || operation.pending || searchInput.settling}
-            onClick={() => downloadProducts(result?.rows ?? [])}>{t('admin.exportPage')}</button>
-          <button type="button" className="min-h-11 px-3 underline" disabled={operation.pending || searchInput.settling}
-            onClick={() => void exportFiltered()}>{t('admin.exportFiltered')}</button>
+          <button type="button" className="min-h-11 px-3 underline" disabled={!result || operation.pending || inventoryBusy}
+            onClick={() => void exportProducts(true)}>{t('admin.exportPage')}</button>
+          <button type="button" className="min-h-11 px-3 underline" disabled={operation.pending || inventoryBusy}
+            onClick={() => void exportProducts()}>{t('admin.exportFiltered')}</button>
         </div>
       </details>
       {csv && <div className="rounded border bg-white p-4">
@@ -310,9 +309,9 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
       {selected.length > 0 && <div className="flex flex-wrap items-center gap-2 rounded border bg-white p-2">
         <span aria-live="polite">{t('admin.selected')} {selected.length}</span>
         <button type="button" className="min-h-11 px-2 underline" disabled={operation.pending} onClick={selection.clear}>{t('admin.clearSelection')}</button>
-        <button className="min-h-11 px-2 underline" disabled={operation.pending || opening || searchInput.settling} onClick={() => void bulk('published')}>{t('admin.product.publishSelected')}</button>
-        <button className="min-h-11 px-2 underline" disabled={operation.pending || opening || searchInput.settling} onClick={() => void bulk('archived')}>{t('admin.product.archiveSelected')}</button>
-        <button className="min-h-11 px-2 underline" disabled={operation.pending || opening || searchInput.settling} onClick={() => void bulk(undefined, 'sold')}>{t('admin.product.soldSelected')}</button>
+        <button className="min-h-11 px-2 underline" disabled={operation.pending || opening || inventoryBusy} onClick={() => void bulk('published')}>{t('admin.product.publishSelected')}</button>
+        <button className="min-h-11 px-2 underline" disabled={operation.pending || opening || inventoryBusy} onClick={() => void bulk('archived')}>{t('admin.product.archiveSelected')}</button>
+        <button className="min-h-11 px-2 underline" disabled={operation.pending || opening || inventoryBusy} onClick={() => void bulk(undefined, 'sold')}>{t('admin.product.soldSelected')}</button>
       </div>}
       <ul className="space-y-2">
         {result?.rows.map((row) => {
@@ -329,16 +328,16 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
                 </div>
               </div>
               <label className="grid min-h-11 min-w-11 shrink-0 cursor-pointer place-items-center">
-                <input type="checkbox" className="h-4 w-4 accent-primary-600" checked={selected.some((item) => item.id === row.id)} disabled={operation.pending || opening || searchInput.settling}
+                <input type="checkbox" className="h-4 w-4 accent-primary-600" checked={selected.some((item) => item.id === row.id)} disabled={operation.pending || opening || inventoryBusy}
                   aria-label={t('admin.product.select').replace('{name}', name)}
                   onChange={(event) => selection.change(row.id, row.revision, event.currentTarget.checked)} />
               </label>
             </div>
             <div className="col-span-2 grid grid-cols-3 gap-2 xl:col-span-1 xl:flex">
-              <button type="button" className="btn btn-primary min-h-11 px-2 disabled:opacity-50" disabled={operation.pending || opening || searchInput.settling}
+              <button type="button" className="btn btn-primary min-h-11 px-2 disabled:opacity-50" disabled={operation.pending || opening || inventoryBusy}
                 onClick={() => void open(row.id)}>{t('admin.edit')}</button>
-              <Link to="/admin/products/preview/$productId" params={{ productId: row.id }} search={search} disabled={operation.pending || opening || searchInput.settling} className="btn min-h-11 border-slate-300 px-2 text-primary-800">{t('admin.preview')}</Link>
-              <button type="button" className="btn min-h-11 border-slate-300 px-2 text-primary-800 disabled:opacity-50" disabled={operation.pending || opening || searchInput.settling}
+              <Link to="/admin/products/preview/$productId" params={{ productId: row.id }} search={search} disabled={operation.pending || opening || inventoryBusy} className="btn min-h-11 border-slate-300 px-2 text-primary-800">{t('admin.preview')}</Link>
+              <button type="button" className="btn min-h-11 border-slate-300 px-2 text-primary-800 disabled:opacity-50" disabled={operation.pending || opening || inventoryBusy}
                 onClick={() => void open(row.id, true)}>
                 {t('admin.duplicate')}
               </button>
@@ -346,12 +345,12 @@ export default function ProductEditor({ search, onSearch, uploads, administrator
           </li>;
         })}
       </ul>
-      {(inventory.loading || searchInput.settling) && <p role="status">{t('admin.loading')}</p>}
+      {(inventory.loading || searchInput.settling) && <SectionLoading />}
       {!!inventory.error && <p role="alert">{adminMessage(inventory.error, language)} <button type="button" className="min-h-11 underline" onClick={inventory.refresh}>{t('admin.retry')}</button></p>}
       {result?.rows.length === 0 && <p role="status">{t('admin.product.noResults')}</p>}
       {(page > 0 || result?.more) && <div className="flex gap-3">
-        <button className="min-h-11 disabled:opacity-40" disabled={page === 0 || inventory.loading || operation.pending || opening || searchInput.settling} onClick={() => onSearch({ ...search, page: page > 1 ? page - 1 : undefined })}>{t('admin.previous')}</button>
-        <button className="min-h-11 disabled:opacity-40" disabled={!result?.more || operation.pending || opening || searchInput.settling} onClick={() => onSearch({ ...search, page: page + 1 })}>{t('admin.next')}</button>
+        <button className="min-h-11 disabled:opacity-40" disabled={page === 0 || inventoryBusy || operation.pending || opening} onClick={() => onSearch({ ...search, page: page > 1 ? page - 1 : undefined })}>{t('admin.previous')}</button>
+        <button className="min-h-11 disabled:opacity-40" disabled={!result?.more || operation.pending || opening || inventoryBusy} onClick={() => onSearch({ ...search, page: page + 1 })}>{t('admin.next')}</button>
       </div>}
     </>}
   </section>;

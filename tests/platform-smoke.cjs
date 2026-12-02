@@ -33,6 +33,7 @@ const media = '/api/admin/media';
   let staffId;
   let context;
   let secondOperator;
+  const bannerFixture = 'perf-banner-' + randomUUID();
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
     await page.addInitScript(() => localStorage.setItem('big_trading_language', 'en'));
@@ -121,13 +122,36 @@ const media = '/api/admin/media';
       assert.deepEqual((await get(productPath)).gallery.map(({ mediaId, alt }) => ({ mediaId, alt })), gallery);
     }
 
+    const inventoryReads = [];
+    const watch = (request) => {
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.origin === base && url.pathname.startsWith('/api/admin/')) inventoryReads.push(url);
+    };
+    page.on('request', watch);
     await page.goto(base + '/admin?section=products&q=older-fixture');
     await page.getByRole('button', { name: 'Edit', exact: true }).waitFor();
+    assert(inventoryReads.some((url) => url.searchParams.get('summary') === '1'));
+    assert(!inventoryReads.some((url) => url.pathname === media || ['categories','brands'].includes(url.searchParams.get('view'))), 'inventory avoids eager media and classification reads');
     const inventoryRow = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Edit', exact: true }) });
     assert.equal(await inventoryRow.locator('img').count(), 1, 'the mobile product list includes a cover thumbnail');
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'mobile inventory fits its viewport');
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByRole('heading', { name: 'Edit product' }).waitFor();
+    assert.equal(inventoryReads.filter((url) => url.searchParams.get('view') === 'product').length, 1);
+    assert(!inventoryReads.some((url) => ['categories','brands'].includes(url.searchParams.get('view'))), 'edit resolves attached classifications in its detail response');
+    const categoryToggle = page.getByText('Search · Category', { exact: true });
+    const choicesReady = page.waitForResponse((response) => response.url().includes('view=categories&format=page'));
+    await categoryToggle.click();
+    assert.equal((await choicesReady).status(), 200);
+    const knownCategory = page.locator('select option[value="1"]').filter({ hasText: 'Excavators' });
+    await knownCategory.waitFor({ state: 'attached' });
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.getByRole('heading', { name: 'Edit product' }).waitFor();
+    await categoryToggle.click();
+    await knownCategory.waitFor({ state: 'attached' });
+    assert.equal(inventoryReads.filter((url) => url.searchParams.get('view') === 'categories').length, 1, 'reopened editor reuses the workspace lookup');
+    page.off('request', watch);
     const condition = page.getByLabel('Condition', { exact: true });
     const draft = 'Unsaved mobile draft ' + randomUUID();
     await condition.fill(draft);
@@ -189,11 +213,29 @@ const media = '/api/admin/media';
       await page.getByRole('searchbox', { name: 'Search products' }).fill('legacy-1');
       await page.waitForURL((url) => url.searchParams.get('q') === 'legacy-1');
       await page.getByText('Selected 1', { exact: true }).waitFor({ state: 'hidden' });
+      await page.getByRole('button', { name: 'Media Library', exact: true }).click();
+      const mediaSearch = page.getByRole('searchbox', { name: 'Search', exact: true });
+      await mediaSearch.fill('scale-photo-');
+      await page.waitForURL((url) => url.searchParams.get('q') === 'scale-photo-' && !url.searchParams.has('page'));
+      await page.getByRole('button', { name: 'Products', exact: true }).click();
+      await page.getByRole('searchbox', { name: 'Search products' }).waitFor();
+      assert.equal(await page.getByRole('searchbox', { name: 'Search products' }).inputValue(), 'legacy-1');
+      await page.getByRole('button', { name: 'Media Library', exact: true }).click();
+      await mediaSearch.waitFor();
+      assert.equal(await mediaSearch.inputValue(), 'scale-photo-', 'section navigation retains media search');
     } finally {
       const edited = await get(productPath);
       const restore = await post(records, { ...current, action: 'product', expectedRevision: edited.revision });
       assert.equal(restore.status(), 200);
     }
+
+    await db`insert into banners (id,title,image_id,publication) values
+       (${bannerFixture}, ${JSON.stringify({ en: 'Visible isolated ' + bannerFixture })}::jsonb, 'fixture-media-2', 'published'),
+       (${bannerFixture + '-draft'}, ${JSON.stringify({ en: 'Private isolated ' + bannerFixture })}::jsonb, 'fixture-media-2', 'draft')`;
+    const homepage = await (await page.request.get(base + '/')).text();
+    assert(homepage.includes('Visible isolated ' + bannerFixture) && !homepage.includes('Private isolated ' + bannerFixture));
+    const about = await (await page.request.get(base + '/about')).text();
+    assert(!about.includes(bannerFixture), 'non-home routes do not serialize homepage banners');
 
     const [scale] = await db`select id from products where id = 'scale-product-1048'`;
     if (scale) {
@@ -278,6 +320,7 @@ const media = '/api/admin/media';
     if (secondOperator) await secondOperator.close();
     await browser.close();
     // This exact cleanup runs only in the independently verified disposable database.
+    await db`delete from banners where id in (${bannerFixture}, ${bannerFixture + '-draft'})`;
     await db`delete from enquiries where email = ${testEmail}`;
     if (staffId) {
       await db`delete from audit_log where target_id = ${staffId} and target = 'user'`;

@@ -54,6 +54,14 @@ export function useAdminUploads(enabled: boolean, completed?: () => void) {
   const patch = useCallback((id: string, changes: Partial<AdminUploadItem>) =>
     setItems((rows) => rows.map((item) => item.id === id ? { ...item, ...changes } : item)), []);
 
+  const clear = useCallback(() => {
+    for (const controller of controllers.current.values()) controller.abort();
+    controllers.current.clear();
+    limits.current = undefined;
+    setItems([]);
+    setTooMany(false);
+  }, []);
+
   useEffect(() => {
     const active = controllers.current;
     alive.current = true;
@@ -68,7 +76,7 @@ export function useAdminUploads(enabled: boolean, completed?: () => void) {
     let ticket = item.ticket;
     const status = (id: string, check?: AbortSignal) => adminRequest<AdminUploadStatus>(endpoint + '?view=upload&id=' + encodeURIComponent(id), undefined, check);
     const success = (asset: AdminAsset) => {
-      if (alive.current) {
+      if (alive.current && controllers.current.has(item.id)) {
         patch(item.id, { asset, ticket, progress: 100, state: 'uploaded', error: undefined });
         completed?.();
       }
@@ -98,7 +106,7 @@ export function useAdminUploads(enabled: boolean, completed?: () => void) {
       }
       success(await transfer(item.file, ticket, signal, (value) => patch(item.id, { progress: value })));
     } catch (error) {
-      if (!alive.current) return;
+      if (!alive.current || !controllers.current.has(item.id)) return;
       const code = error instanceof AdminApiError ? error.code : 'INTERNAL_ERROR';
       if (ticket && (signal.aborted || code === 'INTERNAL_ERROR' || code === 'MEDIA_RECONCILIATION_REQUIRED' || code === 'UPLOAD_IN_PROGRESS')) {
         try {
@@ -157,7 +165,7 @@ export function useAdminUploads(enabled: boolean, completed?: () => void) {
   const retry = (id?: string) => setItems((rows) => rows.map((row) =>
     (!id || row.id === id) && retryable(row) ? { ...row, state: 'queued', error: undefined } : row));
   const clearCompleted = () => setItems((rows) => rows.filter((row) => row.state !== 'uploaded'));
-  return { items, tooMany, enqueue, resumeWithFile, cancel, retry, clearCompleted };
+  return { items, tooMany, enqueue, resumeWithFile, cancel, retry, clearCompleted, clear };
 }
 
 export type AdminUploads = ReturnType<typeof useAdminUploads>;

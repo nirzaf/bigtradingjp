@@ -3,10 +3,10 @@ import { ImagePlus } from 'lucide-react';
 import MediaImage from '../ui/MediaImage';
 import AssetPicker from './AssetPicker';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { adminMessage, adminRequest, formatTokyoDate, useAdminQuery, useDebouncedValue } from './adminApi';
+import { adminMessage, adminRequest, formatTokyoDate, useAdminQuery, useScopedSearch } from './adminApi';
 import { useAdminForm } from './adminEditing';
-import { Pager } from './AdminEditorControls';
-import type { AdminAsset, AdminPage, AdminUploadRecovery, AdminUploadStatus, MediaUsage } from '../../types/admin';
+import { Pager, SectionLoading, SectionRefresh } from './AdminEditorControls';
+import type { AdminAsset, AdminPage, AdminSearch, AdminUploadRecovery, AdminUploadStatus, MediaUsage } from '../../types/admin';
 import type { AdminUploads } from './useAdminUploads';
 
 export { adminRequest } from './adminApi';
@@ -54,26 +54,28 @@ export function UploadControls({ uploads, batch, disabled, maxFiles = 10 }: { up
   </div>;
 }
 
-export default function MediaLibrary({ administrator, uploads, version }: {
-  administrator: boolean; uploads: AdminUploads; version: number;
+export default function MediaLibrary({ administrator, uploads, version, search, onSearch }: {
+  administrator: boolean; uploads: AdminUploads; version: number; search: AdminSearch; onSearch: (next: AdminSearch) => void;
 }) {
   const { t, language } = useLanguage();
-  const [page, setPage] = useState(0);
-  const [query, setQuery] = useState('');
-  const [view, setView] = useState<'active' | 'pending' | 'uploads'>('active');
+  const page = search.page ?? 0;
+  const setPage = (page: number) => onSearch({ ...search, page: page || undefined });
+  const query = search.q ?? '';
+  const { text, setText, settling } = useScopedSearch(query, (q) => onSearch({ ...search, q: q || undefined, page: undefined }));
+  const view = administrator ? search.mediaView ?? 'active' : 'active';
   const pending = view === 'pending';
-  const settledQuery = useDebouncedValue(query);
   const [usageFor, setUsageFor] = useState<AdminAsset>();
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState('');
   const { pending: working, start, finish } = useAdminForm();
-  const list = useAdminQuery<AdminPage<AdminAsset>>(view === 'uploads' ? null : endpoint + '?' + new URLSearchParams({
-    format: 'page', page: String(page), q: settledQuery, ...(pending ? { lifecycle: 'pending_delete' } : {}), v: String(version),
-  }));
+  const list = useAdminQuery<AdminPage<AdminAsset>>(view === 'uploads' || settling ? null : endpoint + '?' + new URLSearchParams({
+    format: 'page', page: String(page), q: query, ...(pending ? { lifecycle: 'pending_delete' } : {}),
+  }), { revision: version });
   const recovery = useAdminQuery<AdminPage<AdminUploadRecovery>>(view === 'uploads'
-    ? endpoint + '?view=upload-recovery&format=page&page=' + page + '&v=' + version : null);
+    ? endpoint + '?view=upload-recovery&format=page&page=' + page : null, { revision: version });
   const usage = useAdminQuery<MediaUsage>(usageFor ? endpoint + '?view=usage&id=' + encodeURIComponent(usageFor.id) : null);
   const pageData = view === 'uploads' ? recovery : list;
+  const busy = working || pageData.loading || pageData.refreshing || (view !== 'uploads' && settling);
 
   async function mutate(data: { action: string; id: string; replacementId?: string; expectedUsageRevision?: string }) {
     if (!start()) return;
@@ -98,17 +100,23 @@ export default function MediaLibrary({ administrator, uploads, version }: {
   }
 
   return <section className="space-y-5">
-    <h2 className="text-2xl font-semibold">{t('admin.mediaLibrary')}</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-2xl font-semibold">{t('admin.mediaLibrary')}</h2>
+      {pageData.data && <SectionRefresh refreshing={pageData.refreshing} refresh={pageData.refresh} disabled={working || settling} />}
+    </div>
     {administrator && <UploadControls uploads={uploads} />}
     {administrator && <div className="flex flex-wrap gap-2">
       {(['active', 'pending', 'uploads'] as const).map((option) => <button type="button" key={option} aria-pressed={view === option}
-        disabled={working} className="btn btn-secondary min-h-11" onClick={() => { setView(option); setPage(0); setUsageFor(undefined); setError(undefined); setNotice(''); }}>
+        disabled={working || settling} className="btn btn-secondary min-h-11" onClick={() => {
+          onSearch({ ...search, page: undefined, mediaView: option === 'active' ? undefined : option });
+          setUsageFor(undefined); setError(undefined); setNotice('');
+        }}>
         {t(option === 'active' ? 'admin.activeAssets' : option === 'pending' ? 'admin.pendingDelete' : 'admin.uploadRecovery')}
       </button>)}
     </div>}
     {view !== 'uploads' && <label className="block">{t('admin.search')}
-      <input type="search" value={query} maxLength={100} disabled={working} className="mt-1 min-h-11 w-full rounded border p-2"
-        onChange={(event) => { setQuery(event.currentTarget.value); setPage(0); }} />
+      <input type="search" value={text} maxLength={100} disabled={working} className="mt-1 min-h-11 w-full rounded border p-2"
+        onChange={(event) => setText(event.currentTarget.value)} />
     </label>}
     {notice && <p role="status">{notice}</p>}
     {!!error && <p role="alert" className="text-red-800">{adminMessage(error, language)}</p>}
@@ -126,7 +134,7 @@ export default function MediaLibrary({ administrator, uploads, version }: {
       </>}
       <button type="button" className="min-h-11 px-3" onClick={() => setUsageFor(undefined)}>{t('admin.cancel')}</button>
     </div>}
-    {(pageData.loading || view !== 'uploads' && query !== settledQuery) && <p role="status">{t('admin.loading')}</p>}
+    {(pageData.loading || view !== 'uploads' && settling) && <SectionLoading />}
     {!!pageData.error && <p role="alert">{adminMessage(pageData.error, language)} <button type="button" className="min-h-11 underline" onClick={pageData.refresh}>{t('admin.retry')}</button></p>}
     {pageData.data?.rows.length === 0 && <p role="status">{t('admin.empty')}</p>}
     {view === 'uploads' && <ul className="space-y-2">
@@ -154,8 +162,8 @@ export default function MediaLibrary({ administrator, uploads, version }: {
           <p className="text-xs text-slate-600">{new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'Asia/Tokyo' }).format(new Date(asset.createdAt))}
             {' · ' + t(asset.sourcePath ? 'admin.importedAsset' : 'admin.libraryAsset')}</p>
           {administrator && <div className="flex flex-wrap gap-1">
-            {!pending && <button type="button" className="min-h-11 px-2 text-sm underline" disabled={working || query !== settledQuery} onClick={() => { setError(undefined); setUsageFor(asset); }}>{t('admin.usage')}</button>}
-            <button type="button" className="min-h-11 px-2 text-sm text-red-800 underline" disabled={working || query !== settledQuery || !!asset.sourcePath}
+            {!pending && <button type="button" className="min-h-11 px-2 text-sm underline" disabled={busy} onClick={() => { setError(undefined); setUsageFor(asset); }}>{t('admin.usage')}</button>}
+            <button type="button" className="min-h-11 px-2 text-sm text-red-800 underline" disabled={busy || !!asset.sourcePath}
               onClick={() => { if (window.confirm(t('admin.confirmDelete'))) void mutate({ action: 'delete', id: asset.id }); }}>
               {t(pending ? 'admin.retryDeletion' : 'admin.delete')}
             </button>
@@ -163,6 +171,6 @@ export default function MediaLibrary({ administrator, uploads, version }: {
         </div>
       </li>)}
     </ul>
-    <Pager page={page} more={!!pageData.data?.more} busy={working || pageData.loading || (view !== 'uploads' && query !== settledQuery)} change={setPage} />
+    <Pager page={page} more={!!pageData.data?.more} busy={busy} change={setPage} />
   </section>;
 }

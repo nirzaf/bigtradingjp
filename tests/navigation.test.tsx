@@ -10,7 +10,8 @@ vi.mock('../src/utils/initialLanguage', async () => {
 });
 
 vi.mock('../src/server/site', () => ({
-  getSite: () => Promise.resolve({ settings: {}, content: {}, aliases: {}, banners: [] }),
+  getSite: () => Promise.resolve({ settings: {}, content: {}, aliases: {} }),
+  getHomeBanners: () => Promise.resolve([]),
 }));
 
 vi.mock('../src/server/catalog', async () => {

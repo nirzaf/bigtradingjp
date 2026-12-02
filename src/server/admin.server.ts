@@ -186,17 +186,20 @@ async function readRecords(db: AdminDatabase, params: URLSearchParams) {
       const direction = search.direction ?? (!search.sort || search.sort === 'updated' ? 'desc' : 'asc');
       const order = [direction === 'asc' ? asc(sort) : desc(sort), asc(products.id)] as const;
       if (exporting) {
+        const currentPage = params.get('scope') === 'page';
         const rows = await db.select({
           reference: products.reference, title: products.title, make: products.make, model: products.model,
           year: products.year, stock: products.stock, publication: products.publication,
-        }).from(products).where(where).orderBy(...order).limit(limit);
+        }).from(products).where(where).orderBy(...order).limit(currentPage ? pageSize : limit).offset(currentPage ? page * pageSize : 0);
         return exportRows(rows);
       }
-      if (params.get('projection') === 'summary') {
+      const compact = params.get('summary') === '1';
+      if (compact || params.get('projection') === 'summary') {
         const results = await db.select({
           id: products.id, revision: products.revision, reference: products.reference, title: products.title,
-          stock: products.stock, publication: products.publication, make: products.make, model: products.model,
-          year: products.year, categoryId: products.categoryId, brandId: products.brandId, updatedAt: products.updatedAt,
+          stock: products.stock, publication: products.publication,
+          ...(compact ? {} : { make: products.make, model: products.model, year: products.year,
+            categoryId: products.categoryId, brandId: products.brandId, updatedAt: products.updatedAt }),
         }).from(products).where(where).orderBy(...order).limit(pageSize + 1).offset(page * pageSize);
         const result = adminPage(results, page);
         const covers = result.rows.length ? await db.selectDistinctOn([productImages.productId], {
@@ -213,10 +216,15 @@ async function readRecords(db: AdminDatabase, params: URLSearchParams) {
     }
     case 'product': {
       const [productId] = idsFrom(params);
-      const [row] = await db.select().from(products).where(eq(products.id, productId));
+      const [row] = await db.select({
+        product: products,
+        category: { id: categories.id, name: categories.name, visible: categories.visible },
+        brand: { id: brands.id, name: brands.name, visible: brands.visible },
+      }).from(products).leftJoin(categories, eq(categories.id, products.categoryId))
+        .leftJoin(brands, eq(brands.id, products.brandId)).where(eq(products.id, productId));
       if (!row) return adminError('NOT_FOUND');
-      const [detail] = await galleryFor(db, [row], true);
-      return response(detail);
+      const [detail] = await galleryFor(db, [row.product], true);
+      return response({ ...detail, category: row.category, brand: row.brand });
     }
     case 'reference-available': {
       const reference = id.safeParse(params.get('reference'));
@@ -630,7 +638,7 @@ export async function adminRequest(request: Request) {
     const administrator = member.user.role === 'admin';
     if (request.method === 'GET') {
       if (privilegedViews.has(url.searchParams.get('view') ?? '') && !administrator) return adminError('FORBIDDEN');
-      if (url.searchParams.get('view') === 'session') return response({ active: true });
+      if (url.searchParams.get('view') === 'session') return response({ active: true, id: member.user.id, role: member.user.role });
       return await withDatabase((db) => readRecords(db, url.searchParams));
     }
 

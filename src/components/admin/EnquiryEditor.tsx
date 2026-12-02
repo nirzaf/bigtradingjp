@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { writeCsv } from '../../utils/inventoryCsv';
-import { AdminApiError, adminRequest, formatTokyoDate, useAdminQuery, useDebouncedValue, useScopedSearch } from './adminApi';
+import { AdminApiError, adminRequest, formatTokyoDate, useAdminQuery, usePagedSearch, useScopedSearch } from './adminApi';
 import { useAdminForm } from './adminEditing';
-import { FormFeedback, Pager } from './AdminEditorControls';
+import { FormFeedback, Pager, SectionLoading, SectionRefresh } from './AdminEditorControls';
 import { adminQuery, enquiryStates, type AdminEnquiry, type AdminEnquiryActivity, type AdminPage, type AdminSearch, type StaffOption } from '../../types/admin';
 
 const base = '/api/admin/records';
@@ -15,17 +15,17 @@ function StaffSelector({ selection, currentId, onChange, allowUnassign, disabled
   allowUnassign?: boolean; disabled?: boolean;
 }) {
   const { t } = useLanguage();
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const q = useDebouncedValue(query);
-  const staff = useAdminQuery<AdminPage<StaffOption>>(base + '?' + new URLSearchParams({ view: 'staff-options', format: 'page', q, page: String(page) }));
-  const existing = useAdminQuery<StaffOption[]>(currentId && !selection ? base + '?' + new URLSearchParams({ view: 'staff-options', format: 'by-id', id: currentId }) : null);
+  const [browse, setBrowse] = useState(false);
+  const { text, setText, query: q, page, setPage, settling } = usePagedSearch();
+  const staff = useAdminQuery<AdminPage<StaffOption>>(browse && !settling
+    ? base + '?' + new URLSearchParams({ view: 'staff-options', format: 'page', q, page: String(page) }) : null, { lookup: true });
+  const existing = useAdminQuery<StaffOption[]>(currentId && !selection ? base + '?' + new URLSearchParams({ view: 'staff-options', format: 'by-id', id: currentId }) : null, { lookup: true });
   const current = selection ?? existing.data?.[0];
   const currentValue = current?.id ?? currentId ?? '';
   const label = t('admin.filterAssignee');
-  const busy = disabled || staff.loading || q !== query;
+  const busy = disabled || staff.loading || staff.refreshing || settling;
   return <div>
-    <label>{label}<select className={field} value={currentValue} disabled={busy} onChange={(event) => {
+    <label>{label}<select className={field} value={currentValue} disabled={disabled} onFocus={() => setBrowse(true)} onChange={(event) => {
       const id = event.currentTarget.value;
       if (!id) onChange(undefined);
       else {
@@ -37,10 +37,11 @@ function StaffSelector({ selection, currentId, onChange, allowUnassign, disabled
       {currentValue && <option value={currentValue}>{current?.name ?? currentValue}</option>}
       {staff.data?.rows.filter((row) => row.id !== currentValue).map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}
     </select></label>
-    <details>
+    <details onToggle={(event) => { if (event.currentTarget.open) setBrowse(true); }}>
       <summary className="cursor-pointer py-2 text-sm">{t('admin.search')} · {label}</summary>
-      <input aria-label={t('admin.search') + ' · ' + label} type="search" maxLength={100} className={field} value={query} disabled={disabled}
-        onChange={(event) => { setQuery(event.currentTarget.value); setPage(0); }} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
+      <input aria-label={t('admin.search') + ' · ' + label} type="search" maxLength={100} className={field} value={text} disabled={disabled}
+        onChange={(event) => setText(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
+      {(staff.loading || settling) && <p role="status">{t('admin.loading')}</p>}
       <Pager page={page} more={!!staff.data?.more} busy={busy} change={setPage} />
       <FormFeedback error={staff.error ?? existing.error} />
       {!!staff.error && <button type="button" className="min-h-11 underline" onClick={staff.refresh}>{t('admin.retry')}</button>}
@@ -55,12 +56,12 @@ export default function EnquiryEditor({ search, onSearch, ja }: { search: AdminS
   const page = search.page ?? 0;
   const selected = search.enquiryId;
   const debounced = useScopedSearch(query, (q) => onSearch({ ...search, q: q || undefined, page: undefined }));
-  const list = useAdminQuery<AdminPage<AdminEnquiry>>(selected ? null : base + '?' + adminQuery('enquiries', search));
+  const list = useAdminQuery<AdminPage<AdminEnquiry>>(selected || debounced.settling ? null : base + '?' + adminQuery('enquiries', search));
   const detail = useAdminQuery<AdminEnquiry>(selected ? base + '?view=enquiry&id=' + encodeURIComponent(selected) : null);
   const [error, setError] = useState<unknown>();
   const exporting = useAdminForm();
   const selectedRow = detail.data;
-  const busy = list.loading || debounced.settling || exporting.pending;
+  const busy = list.loading || list.refreshing || debounced.settling || exporting.pending;
   const close = () => onSearch({ ...search, enquiryId: undefined });
   const exportList = (rows: AdminEnquiry[]) => writeCsv('enquiries.csv', [
     ['Date','Name','Email','Phone','Country','Subject','Message','Status','Product'],
@@ -77,10 +78,14 @@ export default function EnquiryEditor({ search, onSearch, ja }: { search: AdminS
   }
   return <section className="space-y-4">
     <h2 className="text-2xl font-semibold">{t('admin.section.enquiries')}</h2>
-    {selected ? selectedRow ? <EnquiryForm key={selectedRow.id + ':' + selectedRow.revision} row={selectedRow}
-      search={search} onClose={close} onReload={detail.refresh} /> : <>
+    {selected ? selectedRow ? <>
+      <FormFeedback error={detail.error} />
+      {!!detail.error && <button type="button" className="min-h-11 underline" onClick={detail.refresh}>{t('admin.retry')}</button>}
+      <EnquiryForm key={selectedRow.id + ':' + selectedRow.revision} row={selectedRow} refreshing={detail.refreshing}
+        search={search} onClose={close} onReload={detail.refresh} />
+    </> : <>
       <button type="button" className="min-h-11 underline" onClick={close}>{t('admin.backToEnquiries')}</button>
-      {detail.loading && <p role="status">{t('admin.loading')}</p>}
+      {detail.loading && <SectionLoading />}
       <FormFeedback error={detail.error} />
       {!!detail.error && <button type="button" className="min-h-11 underline" onClick={detail.refresh}>{t('admin.retry')}</button>}
     </> : <>
@@ -104,8 +109,9 @@ export default function EnquiryEditor({ search, onSearch, ja }: { search: AdminS
       <FormFeedback error={error ?? list.error} />
       {error instanceof AdminApiError && error.code === 'PAYLOAD_TOO_LARGE' && <p>{t('admin.narrowExport')}</p>}
       {!!list.error && <button type="button" className="min-h-11 underline" onClick={list.refresh}>{t('admin.retry')}</button>}
-      {(list.loading || debounced.settling) && <p role="status">{t('admin.loading')}</p>}
+      {(list.loading || debounced.settling) && <SectionLoading />}
       <div className="flex flex-wrap gap-3">
+        {list.data && <SectionRefresh refreshing={list.refreshing} refresh={list.refresh} disabled={exporting.pending || debounced.settling} />}
         <button type="button" className="min-h-11 underline" disabled={busy || !list.data?.rows.length}
           onClick={() => { if (list.data) exportList(list.data.rows); }}>{t('admin.exportPage')}</button>
         <button type="button" className="min-h-11 underline" disabled={busy} onClick={() => void exportFiltered()}>{t('admin.exportFiltered')}</button>
@@ -130,8 +136,8 @@ function internationalPhone(phone: string | null) {
   return /^\+[1-9]\d{7,14}$/.test(digits) ? digits : null;
 }
 
-function EnquiryForm({ row, search, onClose, onReload }: {
-  row: AdminEnquiry; search: AdminSearch; onClose: () => void; onReload: () => void;
+function EnquiryForm({ row, search, onClose, onReload, refreshing }: {
+  row: AdminEnquiry; search: AdminSearch; onClose: () => void; onReload: () => void; refreshing: boolean;
 }) {
   const { language, t } = useLanguage();
   const ja = language === 'ja';
@@ -147,6 +153,7 @@ function EnquiryForm({ row, search, onClose, onReload }: {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (refreshing) return;
     const values = new FormData(event.currentTarget);
     if (!start()) return;
     setError(undefined);
@@ -187,7 +194,7 @@ function EnquiryForm({ row, search, onClose, onReload }: {
     <Pager page={historyPage} more={!!history.data?.more} busy={history.loading} change={setHistoryPage} />
     <FormFeedback error={error} onReload={onReload} copyValues={copyValues} />
     <form ref={attach} onSubmit={(event) => void save(event)}>
-      <fieldset disabled={pending} className="grid min-w-0 gap-3 md:grid-cols-2">
+      <fieldset disabled={pending || refreshing} className="grid min-w-0 gap-3 md:grid-cols-2">
         <label>{t('admin.enquiryStatus')}<select name="status" defaultValue={row.status} className={field}>
           {enquiryStates.map((status) => <option value={status} key={status}>{t('admin.enquiry.' + status)}</option>)}
         </select></label>

@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import { initialBusinessCopy, useLanguage } from '../../contexts/LanguageContext';
 import { businessDefaults, editableContent } from '../../utils/business';
-import { AdminApiError, adminRequest, bilingualValue, formatTokyoDate, useAdminQuery, useDebouncedValue } from './adminApi';
+import { AdminApiError, adminRequest, bilingualValue, formatTokyoDate, useAdminLookup, useAdminQuery, usePagedSearch } from './adminApi';
 import { useAdminForm, useAdminNavigation } from './adminEditing';
-import { FormFeedback, Pager } from './AdminEditorControls';
+import { FormFeedback, Pager, SectionLoading, SectionRefresh } from './AdminEditorControls';
 import AssetPicker from './AssetPicker';
 import MediaImage from '../ui/MediaImage';
 import type { AdminAsset, AdminAudit, AdminBanner, AdminBrand, AdminCategory, AdminContent, AdminPage, AdminSection, AdminSetting } from '../../types/admin';
@@ -27,13 +27,12 @@ const settingGroups = {
 export default function RecordEditor({ view, ja, heading }: { view: AdminSection; ja: boolean; heading: string }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<RecordRow>();
-  const [query, setQuery] = useState('');
   const [auditFilters, setAuditFilters] = useState({ action: '', target: '', actor: '', from: '', to: '' });
-  const q = useDebouncedValue(query);
+  const { text: query, setText: setQuery, query: q, page, setPage, settling } = usePagedSearch();
+  const lookup = useAdminLookup();
   const filters = view === 'audit' ? auditFilters : {};
-  const list = useAdminQuery<AdminPage<RecordRow>>(base + '?' + new URLSearchParams({ view, format: 'page', page: String(page), q, ...filters }));
+  const list = useAdminQuery<AdminPage<RecordRow>>(settling ? null : base + '?' + new URLSearchParams({ view, format: 'page', page: String(page), q, ...filters }));
   const rows = list.data?.rows;
   const [selectedAsset, setSelectedAsset] = useState<AdminAsset | null>(null);
   const [websiteAssets, setWebsiteAssets] = useState<AdminAsset[]>([]);
@@ -59,13 +58,13 @@ export default function RecordEditor({ view, ja, heading }: { view: AdminSection
       let website: AdminAsset[] = [];
       const id = row.imageId ?? row.logoId;
       if (id) {
-        [current] = await adminRequest<AdminAsset[]>(mediaApi + '?' + new URLSearchParams({ view: 'by-id', id }), undefined, controller.signal);
+        [current] = await lookup<AdminAsset[]>(mediaApi + '?' + new URLSearchParams({ view: 'by-id', id }), controller.signal);
       } else if (view === 'settings' && ['logo', 'favicon'].includes(row.key ?? '')) {
         const urls = [...new Set(Object.values(row.value ?? {}).filter((value) => value.startsWith('https://')))];
         if (urls.length) {
           const params = new URLSearchParams({ view: 'by-url' });
           for (const url of urls) params.append('url', url);
-          website = await adminRequest<AdminAsset[]>(mediaApi + '?' + params, undefined, controller.signal);
+          website = await lookup<AdminAsset[]>(mediaApi + '?' + params, controller.signal);
         }
       }
       if (!controller.signal.aborted) { setSelectedAsset(current ?? null); setWebsiteAssets(website); setEditing(row); }
@@ -85,9 +84,10 @@ export default function RecordEditor({ view, ja, heading }: { view: AdminSection
     <div className="flex items-center justify-between gap-2"><h2 className="text-2xl font-semibold">{heading}</h2>
       {view !== 'audit' && !keyed && !editing && <button type="button" className="btn btn-primary min-h-11" disabled={opening} onClick={() => void open({})}>{t('admin.add')}</button>}
     </div>
+    {!editing && rows && <SectionRefresh refreshing={list.refreshing} refresh={list.refresh} disabled={opening || settling} />}
     <FormFeedback error={error ?? list.error} />
     {notice && <p role="status">{notice}</p>}
-    {(list.loading || opening) && <p role="status">{t('admin.loading')}</p>}
+    {(list.loading || opening || settling) && <SectionLoading />}
     {editing ? <RecordForm view={view} row={editing} initialAsset={selectedAsset} initialWebsiteAssets={websiteAssets}
       onClose={() => setEditing(undefined)} onSaved={saved} onReload={finish} /> : <>
       {keyed && <label className="block">{t(view === 'settings' ? 'admin.chooseSetting' : 'admin.chooseCopy')}
@@ -99,7 +99,7 @@ export default function RecordEditor({ view, ja, heading }: { view: AdminSection
         </select>
       </label>}
       <label className="block">{t('admin.search')}<input type="search" className={field} value={query} maxLength={100}
-        onChange={(event) => { setQuery(event.currentTarget.value); setPage(0); }} /></label>
+        onChange={(event) => setQuery(event.currentTarget.value)} /></label>
       {view === 'audit' && <fieldset className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {(['actor', 'target', 'action', 'from', 'to'] as const).map((key) => <label key={key}>{t('admin.auditFilter.' + key)}
           <input type={key === 'from' || key === 'to' ? 'date' : 'text'} className={field} value={auditFilters[key]}
@@ -114,11 +114,11 @@ export default function RecordEditor({ view, ja, heading }: { view: AdminSection
               (typeof row.name === 'string' ? row.name : (ja ? row.name?.ja : row.name?.en) || row.name?.en || (ja ? row.title?.ja : row.title?.en) || row.title?.en)}</span>
           {view !== 'audit' && (view !== 'settings' || Object.prototype.hasOwnProperty.call(businessDefaults, row.key ?? '')) &&
             (view !== 'content' || editableContent(row.key ?? '')) && <button type="button" className="min-h-11 px-3 text-primary-800"
-              disabled={opening || list.loading || q !== query} onClick={() => void open(row)}>{t('admin.edit')}</button>}
+              disabled={opening || list.loading || list.refreshing || settling} onClick={() => void open(row)}>{t('admin.edit')}</button>}
         </li>)}
         {rows?.length === 0 && <li className="p-3">{t('admin.empty')}</li>}
       </ul>
-      <Pager page={page} more={!!list.data?.more} busy={opening || list.loading || q !== query} change={setPage} />
+      <Pager page={page} more={!!list.data?.more} busy={opening || list.loading || list.refreshing || settling} change={setPage} />
     </>}
   </section>;
 }

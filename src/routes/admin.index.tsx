@@ -18,5 +18,5 @@ export const Route = createFileRoute('/admin/')({
 
 function Admin() {
   const { staff } = Route.useRouteContext();
-  return <AdminWorkspace administrator={staff.role === 'admin'} name={staff.name} search={Route.useSearch()} />;
+  return <AdminWorkspace key={staff.id + ':' + staff.role} administrator={staff.role === 'admin'} name={staff.name} staffId={staff.id} search={Route.useSearch()} />;
 }

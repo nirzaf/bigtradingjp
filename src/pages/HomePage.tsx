@@ -1,5 +1,5 @@
 import WideBanner from '../components/ui/WideBanner';
-import type { getSite } from '../server/site';
+import type { getHomeBanners } from '../server/site';
 import { useLanguage } from '../contexts/LanguageContext';
 import { motion } from 'framer-motion';
 import HeroSection from '../components/home/HeroSection';
@@ -13,7 +13,7 @@ import type { PublicCategory, PublicVehicle } from '../server/catalog.server';
 import '../styles/instagram-embed.css';
 
 const HomePage = ({ vehicles, categories, banners }: {
-  vehicles: PublicVehicle[]; categories: PublicCategory[]; banners: Awaited<ReturnType<typeof getSite>>['banners'];
+  vehicles: PublicVehicle[]; categories: PublicCategory[]; banners: Awaited<ReturnType<typeof getHomeBanners>>;
 }) => {
   const { language } = useLanguage();
   return (

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { adminRequest, useAdminQuery, useDebouncedValue } from './adminApi';
+import { adminRequest, useAdminQuery, usePagedSearch } from './adminApi';
 import { useAdminForm, useAdminNavigation } from './adminEditing';
-import { FormFeedback, Pager } from './AdminEditorControls';
+import { FormFeedback, Pager, SectionLoading, SectionRefresh } from './AdminEditorControls';
 import type { AdminMutation, AdminPage, AdminUser } from '../../types/admin';
 
 const base = '/api/admin/records';
@@ -10,10 +10,8 @@ const field = 'mt-1 block min-h-11 w-full rounded border border-slate-300 p-2';
 
 export default function UserEditor() {
   const { t } = useLanguage();
-  const [query, setQuery] = useState('');
-  const [page, setPage] = useState(0);
-  const q = useDebouncedValue(query);
-  const list = useAdminQuery<AdminPage<AdminUser>>(base + '?' + new URLSearchParams({ view: 'users', format: 'page', page: String(page), q }));
+  const { text: query, setText: setQuery, query: q, page, setPage, settling } = usePagedSearch();
+  const list = useAdminQuery<AdminPage<AdminUser>>(settling ? null : base + '?' + new URLSearchParams({ view: 'users', format: 'page', page: String(page), q }));
   const [user, setUser] = useState<Partial<AdminUser>>();
   const finish = () => { setUser(undefined); list.refresh(); };
   return <section className="space-y-4">
@@ -21,19 +19,20 @@ export default function UserEditor() {
       {!user && <button type="button" className="btn btn-primary min-h-11" onClick={() => setUser({})}>{t('admin.user.add')}</button>}
     </div>
     <FormFeedback error={list.error} />
-    {list.loading && <p role="status">{t('admin.loading')}</p>}
+    {(list.loading || settling) && <SectionLoading />}
+    {!user && list.data && <SectionRefresh refreshing={list.refreshing} refresh={list.refresh} disabled={settling} />}
     {user ? <UserForm user={user} onClose={() => setUser(undefined)} onSaved={finish} onReload={finish} /> : <>
       <label className="block">{t('admin.search')}<input type="search" className={field} value={query} maxLength={100}
-        onChange={(event) => { setQuery(event.currentTarget.value); setPage(0); }} /></label>
+        onChange={(event) => setQuery(event.currentTarget.value)} /></label>
       {!!list.error && <button type="button" className="min-h-11 underline" onClick={list.refresh}>{t('admin.retry')}</button>}
       <ul className="divide-y rounded border bg-white">
       {list.data?.rows.map((member) => <li key={member.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
         <span className="min-w-0 break-words">{member.name} · {member.email} · {t('admin.role.' + member.role)} · {member.banned ? t('admin.inactive') : t('admin.user.active')}</span>
-        <button type="button" className="min-h-11 px-3 text-primary-800" onClick={() => setUser(member)}>{t('admin.edit')}</button>
+        <button type="button" className="min-h-11 px-3 text-primary-800" disabled={list.refreshing} onClick={() => setUser(member)}>{t('admin.edit')}</button>
       </li>)}
       {list.data?.rows.length === 0 && <li className="p-3">{t('admin.empty')}</li>}
       </ul>
-      <Pager page={page} more={!!list.data?.more} busy={list.loading || q !== query} change={setPage} />
+      <Pager page={page} more={!!list.data?.more} busy={list.loading || list.refreshing || settling} change={setPage} />
     </>}
   </section>;
 }

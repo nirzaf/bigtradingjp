@@ -1,6 +1,6 @@
 import { getCatalogPage, getCategoryGallery } from '../server/catalog';
 import { createFileRoute } from '@tanstack/react-router';
-import { Route as RootRoute } from './__root';
+import { getHomeBanners } from '../server/site';
 import HomePage from '../pages/HomePage';
 import { pageHead, siteOrigin } from '../utils/siteMetadata';
 import { validateVehicleSearch } from '../utils/vehicleSearch';
@@ -9,11 +9,12 @@ export const Route = createFileRoute('/')({
   validateSearch: validateVehicleSearch,
   loaderDeps: ({ search }) => ({ category: search.category }),
   loader: async ({ context, deps }) => {
-    const [{ vehicles }, categories] = await Promise.all([
+    const [{ vehicles }, categories, banners] = await Promise.all([
       getCatalogPage({ data: { language: context.language, category: deps.category, page: 1 } }),
       getCategoryGallery({ data: context.language }),
+      getHomeBanners(),
     ]);
-    return { vehicles, categories };
+    return { vehicles, categories, banners };
   },
   head: ({ match }) => {
     const japanese = match.context.language === 'ja';
@@ -62,5 +63,5 @@ export const Route = createFileRoute('/')({
 });
 
 function HomeRoute() {
-  return <HomePage {...Route.useLoaderData()} banners={RootRoute.useLoaderData().banners} />;
+  return <HomePage {...Route.useLoaderData()} />;
 }

@@ -150,7 +150,10 @@ describe.skipIf(!isolated)('disposable Neon transactions with a mocked provider'
     const before = await detail();
     expect(before.categoryId).toBe('fixture-category-0');
     expect(before.brandId).toBe('fixture-brand-0');
+    expect(before.category).toMatchObject({ id: before.categoryId, visible: false });
+    expect(before.brand).toMatchObject({ id: before.brandId, visible: false });
     expect(before.gallery[0].asset.id).toBe('fixture-media-0');
+    await expectCode(await adminRequest(request('/api/admin/records?view=product&id=missing-fixture')), 404, 'NOT_FOUND');
     const unpaged = await (await mediaRequest(request('/api/admin/media'))).json();
     expect(unpaged.some((asset: { id: string }) => asset.id === 'fixture-media-0')).toBe(false);
     const byId = await (await mediaRequest(request('/api/admin/media?view=by-id&id=fixture-media-0'))).json();
@@ -272,6 +275,16 @@ describe.skipIf(!isolated)('disposable Neon transactions with a mocked provider'
     expect(first.rows[0]).toMatchObject({ coverUrl: expect.any(String) });
     expect(first.rows[0]).not.toHaveProperty('priceMinor');
     expect(first.rows[0]).not.toHaveProperty('gallery');
+    const [compact, legacy, exportedPage] = await Promise.all([
+      page('products', 1, 'scale-inventory-', 'summary=1'), page('products', 1, 'scale-inventory-'),
+      page('products', 1, 'scale-inventory-', 'format=export&scope=page'),
+    ]);
+    expect(compact).toMatchObject({ page: 1, more: true });
+    expect(compact.rows.map((row: { id: string }) => row.id)).toEqual(following.rows.map((row: { id: string }) => row.id));
+    expect(Object.keys(compact.rows[0]).sort()).toEqual(['coverUrl','id','publication','reference','revision','stock','title']);
+    expect(legacy.rows[0]).toHaveProperty('gallery');
+    expect(JSON.stringify(compact).length).toBeLessThan(JSON.stringify(following).length);
+    expect(exportedPage.rows.map((row: { reference: string }) => row.reference)).toEqual(compact.rows.map((row: { reference: string }) => row.reference));
     expect(first.rows.every((row: { id: string }) => !following.rows.some((other: { id: string }) => row.id === other.id))).toBe(true);
     expect(last).toMatchObject({ page: 41, more: false });
     expect(last.rows).toHaveLength(25);

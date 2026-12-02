@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useRouter } from '@tanstack/react-router';
 import { Archive, Building2, FileText, Images, LayoutDashboard, List, Mail, Menu, NotebookPen, Tags, Users } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import MediaLibrary from './MediaLibrary';
@@ -8,10 +8,11 @@ import EnquiryEditor from './EnquiryEditor';
 import RecordEditor from './RecordEditor';
 import UserEditor from './UserEditor';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
-import { adminMessage, adminRequest, adminSessionExpired, formatTokyoDate, useAdminQuery } from './adminApi';
+import { AdminApiError, AdminReadProvider, adminLookupsChanged, adminMessage, adminRequest, adminSessionExpired, createAdminReads, formatTokyoDate, useAdminQuery } from './adminApi';
 import { AdminEditProvider, useWorkspaceEditGuard } from './adminEditing';
+import { SectionLoading, SectionRefresh } from './AdminEditorControls';
 import { useAdminUploads } from './useAdminUploads';
-import { type AdminSearch, type AdminSection, staffSections } from '../../types/admin';
+import { type AdminSearch, type AdminSection, staffSections, validateAdminSearch } from '../../types/admin';
 
 const base = '/api/admin/records';
 const items = [
@@ -28,38 +29,70 @@ const items = [
   ['audit', 'admin.section.audit', NotebookPen],
 ] as const;
 
-export default function AdminWorkspace({ administrator, name, search }: { administrator: boolean; name: string; search: AdminSearch }) {
+export default function AdminWorkspace({ administrator, name, staffId, search }: {
+  administrator: boolean; name: string; staffId: string; search: AdminSearch;
+}) {
   const { language, t } = useLanguage();
   const ja = language === 'ja';
-  const navigate = useNavigate();
+  const router = useRouter();
   const view = search.section ?? 'dashboard';
   const [openView, setOpenView] = useState<AdminSection | null>(null);
   const open = openView === view;
   const [mediaVersion, setMediaVersion] = useState(0);
+  const [reads] = useState(createAdminReads);
+  const [lookupVersion, setLookupVersion] = useState(0);
+  const [sessionVersion, setSessionVersion] = useState(0);
+  const [privateVersion, setPrivateVersion] = useState(0);
+  const navigation = useRef<Partial<Record<AdminSection, AdminSearch>>>({});
   const [error, setError] = useState('');
   const [expired, setExpired] = useState(false);
   const [exitPending, setExitPending] = useState(false);
   const signingOut = useRef(false);
-  const uploadComplete = useCallback(() => setMediaVersion((value) => value + 1), []);
-  const uploads = useAdminUploads(administrator, uploadComplete);
+  const invalidateLookups = useCallback(() => {
+    reads.clear(true);
+    setLookupVersion((value) => value + 1);
+  }, [reads]);
+  const uploadComplete = useCallback(() => {
+    invalidateLookups();
+    setMediaVersion((value) => value + 1);
+  }, [invalidateLookups]);
+  const uploads = useAdminUploads(administrator && !expired, uploadComplete);
+  const { clear: clearUploads } = uploads;
   const guard = useWorkspaceEditGuard(
     () => window.confirm(t('admin.discard')),
     () => setError(t('admin.finishSaving')),
     signingOut,
   );
   useEffect(() => {
-    const showRecovery = () => setExpired(true);
+    const showRecovery = () => {
+      reads.clear();
+      clearUploads();
+      setSessionVersion((value) => value + 1);
+      setExpired(true);
+    };
     window.addEventListener(adminSessionExpired, showRecovery);
-    return () => window.removeEventListener(adminSessionExpired, showRecovery);
-  }, []);
+    window.addEventListener(adminLookupsChanged, invalidateLookups);
+    return () => {
+      reads.clear();
+      window.removeEventListener(adminSessionExpired, showRecovery);
+      window.removeEventListener(adminLookupsChanged, invalidateLookups);
+    };
+  }, [clearUploads, invalidateLookups, reads]);
+  useEffect(() => { if (!expired) navigation.current[view] = search; }, [expired, search, view]);
 
   function changeSearch(next: AdminSearch, replace = false) {
-    void navigate({ to: '/admin', search: next, replace, resetScroll: false });
+    void router.navigate({ to: '/admin', search: next, replace, resetScroll: false });
   }
   function changeSection(section: AdminSection) {
     if (section === view) { setOpenView(null); return; }
+    const current = router.parseLocation(router.history.location);
+    if (!expired && (current.pathname === '/admin' || current.pathname === '/admin/')) {
+      // The URL can already contain a new filter while the route guard is still settling.
+      const committedSearch = validateAdminSearch(current.search);
+      navigation.current[committedSearch.section ?? 'dashboard'] = committedSearch;
+    }
     setError('');
-    changeSearch(section === 'dashboard' ? {} : { section });
+    changeSearch(navigation.current[section] ?? (section === 'dashboard' ? {} : { section }));
   }
 
   async function signOut() {
@@ -70,7 +103,12 @@ export default function AdminWorkspace({ administrator, name, search }: { admini
     setError('');
     try {
       await adminRequest('/api/auth/sign-out', {});
-      await navigate({ to: '/admin/login', ignoreBlocker: true });
+      reads.clear();
+      clearUploads();
+      navigation.current = {};
+      setPrivateVersion((value) => value + 1);
+      setSessionVersion((value) => value + 1);
+      await router.navigate({ to: '/admin/login', ignoreBlocker: true });
     } catch (failure) {
       setError(adminMessage(failure, language));
     } finally {
@@ -82,9 +120,19 @@ export default function AdminWorkspace({ administrator, name, search }: { admini
   async function checkSession() {
     setError('');
     try {
-      await adminRequest(base + '?view=session');
+      const member = await adminRequest<{ id: string; role: string }>(base + '?view=session');
+      if (member.id !== staffId || (member.role === 'admin') !== administrator) {
+        window.location.reload();
+        return;
+      }
       setExpired(false);
-    } catch (failure) { setError(adminMessage(failure, language)); }
+    } catch (failure) {
+      if (failure instanceof AdminApiError && failure.status === 401) {
+        navigation.current = {};
+        setPrivateVersion((value) => value + 1);
+      }
+      setError(adminMessage(failure, language));
+    }
   }
 
   return <AdminEditProvider value={guard}>
@@ -106,7 +154,7 @@ export default function AdminWorkspace({ administrator, name, search }: { admini
       </aside>
       <div className="min-w-0">
         <header className="flex flex-wrap items-center justify-between gap-x-3 border-b bg-white px-4 py-2 md:px-8">
-          <p className="min-w-0 break-words text-sm font-semibold">{name}</p>
+          <p className="min-w-0 break-words text-sm font-semibold">{!expired && name}</p>
           <div className="flex items-center">
             <LanguageSwitcher showLabel={false} className="min-h-11 text-primary-800 hover:bg-slate-100" />
             <button type="button" className="min-h-11 px-3 disabled:opacity-50" disabled={exitPending}
@@ -122,13 +170,19 @@ export default function AdminWorkspace({ administrator, name, search }: { admini
             </div>
           </div>}
           {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}
-          {view === 'dashboard' && <Dashboard ja={ja} />}
-          {view === 'media' && <MediaLibrary uploads={uploads} version={mediaVersion} administrator={administrator} />}
-          {view === 'products' && <ProductEditor search={search} uploads={uploads} administrator={administrator} onSearch={(next) => changeSearch(next, next.q !== search.q)} />}
-          {view === 'enquiries' && <EnquiryEditor search={search} onSearch={(next) => changeSearch(next, next.q !== search.q)} ja={ja} />}
-          {view === 'users' && <UserEditor />}
-          {view !== 'users' && (!staffSections.includes(view) || view === 'categories' || view === 'brands')
-            ? <RecordEditor key={view} view={view} ja={ja} heading={t('admin.section.' + view)} /> : null}
+          <AdminReadProvider value={{ reads, lookupVersion, sessionVersion, paused: expired }}>
+            <div key={privateVersion} hidden={expired} inert={expired}>
+              {view === 'dashboard' && <Dashboard ja={ja} />}
+              {view === 'media' && <MediaLibrary uploads={uploads} version={mediaVersion} administrator={administrator}
+                search={search} onSearch={(next) => changeSearch(next, next.q !== search.q)} />}
+              {view === 'products' && <ProductEditor search={search} uploads={uploads} administrator={administrator}
+                onSearch={(next) => changeSearch(next, next.q !== search.q)} />}
+              {view === 'enquiries' && <EnquiryEditor search={search} onSearch={(next) => changeSearch(next, next.q !== search.q)} ja={ja} />}
+              {view === 'users' && <UserEditor />}
+              {view !== 'users' && (!staffSections.includes(view) || view === 'categories' || view === 'brands')
+                ? <RecordEditor key={view} view={view} ja={ja} heading={t('admin.section.' + view)} /> : null}
+            </div>
+          </AdminReadProvider>
         </main>
       </div>
     </div>
@@ -136,7 +190,7 @@ export default function AdminWorkspace({ administrator, name, search }: { admini
 }
 
 function Dashboard({ ja }: { ja: boolean }) {
-  const { data, error, refresh } = useAdminQuery<{
+  const { data, error, refresh, refreshing } = useAdminQuery<{
     inventory: { stock: string; publication: string; total: number }[]; unresolved: number;
     recent: { id: string; subject: string; status: string; createdAt: string }[];
     missingPhotoDrafts: number; untranslatedDrafts: number;
@@ -144,7 +198,7 @@ function Dashboard({ ja }: { ja: boolean }) {
   const { language, t } = useLanguage();
   if (!data) return error
     ? <p role="alert">{adminMessage(error, language)} <button type="button" className="min-h-11 underline" onClick={refresh}>{t('admin.retry')}</button></p>
-    : <p role="status">{t('admin.loading')}</p>;
+    : <SectionLoading />;
   const sum = (predicate: (row: { stock: string; publication: string }) => boolean) =>
     data.inventory.filter(predicate).reduce((total, row) => total + row.total, 0);
   const cards: { caption: string; total: number; search: AdminSearch }[] = [
@@ -157,7 +211,11 @@ function Dashboard({ ja }: { ja: boolean }) {
     { caption: t('admin.untranslatedDrafts'), total: data.untranslatedDrafts, search: { section: 'products', publication: 'draft', untranslated: true } },
   ];
   return <section className="space-y-4">
-    <h2 className="text-2xl font-semibold">{t('admin.section.dashboard')}</h2>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-2xl font-semibold">{t('admin.section.dashboard')}</h2>
+      <SectionRefresh refreshing={refreshing} refresh={refresh} />
+    </div>
+    {!!error && <p role="alert">{adminMessage(error, language)}</p>}
     <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
       {cards.map(({ caption, total, search }) => <div key={caption} className="rounded border bg-white p-4">
         <dt><Link className="min-h-11 underline" to="/admin" search={search}>{caption}</Link></dt><dd className="text-2xl font-bold">{total}</dd>

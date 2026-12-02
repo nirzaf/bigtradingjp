@@ -1,7 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { adminMessage, adminRequest, adminSessionExpired, bilingualValue } from '../src/components/admin/adminApi';
+import { adminLookupsChanged, adminMessage, adminRequest, adminSessionExpired, bilingualValue, createAdminReads, useAdminQuery, usePagedSearch } from '../src/components/admin/adminApi';
 import { useAdminPageSelection } from '../src/components/admin/adminEditing';
 import { useAdminUploads, type AdminUploads } from '../src/components/admin/useAdminUploads';
 import { scriptSafeJson } from '../src/utils/siteMetadata';
@@ -10,6 +10,106 @@ import MediaImage from '../src/components/ui/MediaImage';
 afterEach(() => vi.unstubAllGlobals());
 
 describe('admin client contracts', () => {
+  it('shares lookup reads, expires them after five minutes and clears them on invalidation', async () => {
+    const requests = vi.fn().mockImplementation(async () => Response.json({ attempt: requests.mock.calls.length }));
+    vi.stubGlobal('fetch', requests);
+    vi.useFakeTimers();
+    try {
+      const reads = createAdminReads();
+      const url = '/api/admin/records?view=brands&format=page';
+      const signal = new AbortController().signal;
+      const read = () => reads.read(url, signal, true);
+      expect(await Promise.all([read(), read()])).toEqual([{ attempt: 1 }, { attempt: 1 }]);
+      vi.advanceTimersByTime(299_999);
+      expect(await read()).toEqual({ attempt: 1 });
+      vi.advanceTimersByTime(1);
+      expect(await read()).toEqual({ attempt: 2 });
+      reads.clear(true);
+      expect(await read()).toEqual({ attempt: 3 });
+      await reads.read(url, signal, false);
+      await reads.read(url, signal, false);
+      expect(requests).toHaveBeenCalledTimes(5);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('cancels an abandoned shared read only after its last subscriber leaves', async () => {
+    let fetchSignal: AbortSignal | undefined;
+    let respond: (response: Response) => void = () => undefined;
+    vi.stubGlobal('fetch', vi.fn((_url, options: RequestInit) => {
+      fetchSignal = options.signal ?? undefined;
+      return new Promise<Response>((resolve) => { respond = resolve; });
+    }));
+    const reads = createAdminReads();
+    const first = new AbortController();
+    const second = new AbortController();
+    const url = '/api/admin/media?view=by-id&id=asset';
+    const removed = reads.read(url, first.signal, true).catch((error: unknown) => error);
+    const kept = reads.read(url, second.signal, true);
+    first.abort();
+    expect((await removed).name).toBe('AbortError');
+    expect(fetchSignal?.aborted).toBe(false);
+    respond(Response.json([{ id: 'asset' }]));
+    expect(await kept).toEqual([{ id: 'asset' }]);
+    const alone = reads.read('/api/admin/media?page=2', second.signal, true).catch((error: unknown) => error);
+    second.abort();
+    expect((await alone).name).toBe('AbortError');
+    expect(fetchSignal?.aborted).toBe(true);
+    respond(Response.json([]));
+  });
+
+  it('keeps same-page data while refreshing and ignores a superseded response', async () => {
+    const target = document.createElement('div');
+    const root = createRoot(target);
+    const replies: ((response: Response) => void)[] = [];
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => replies.push(resolve))));
+    function Section({ url }: { url: string }) {
+      const query = useAdminQuery<{ name: string }>(url);
+      return <><button onClick={query.refresh}>Refresh</button><p>{query.data?.name ?? 'Loading'}</p><span>{query.refreshing ? 'Refreshing' : ''}</span></>;
+    }
+    try {
+      await act(async () => root.render(<Section url="/api/admin/records?page=1" />));
+      await act(async () => replies[0](Response.json({ name: 'First page' })));
+      await act(async () => target.querySelector('button')!.click());
+      expect(target.textContent).toContain('First pageRefreshing');
+      await act(async () => root.render(<Section url="/api/admin/records?page=2" />));
+      await act(async () => replies[2](Response.json({ name: 'Second page' })));
+      await act(async () => replies[1](Response.json({ name: 'Outdated page' })));
+      expect(target.querySelector('p')?.textContent).toBe('Second page');
+    } finally { await act(async () => root.unmount()); }
+  });
+
+  it('settles a search and resets its page together after 300 ms', async () => {
+    const target = document.createElement('div');
+    const root = createRoot(target);
+    function Filter() {
+      const filter = usePagedSearch();
+      return <><button onClick={() => filter.setPage(2)}>Page</button><button onClick={() => filter.setText('last')}>Type</button>
+        <p>{JSON.stringify([filter.query, filter.page, filter.settling])}</p></>;
+    }
+    vi.useFakeTimers();
+    try {
+      await act(async () => root.render(<Filter />));
+      await act(async () => target.querySelectorAll('button')[0].click());
+      await act(async () => target.querySelectorAll('button')[1].click());
+      await act(async () => { vi.advanceTimersByTime(299); });
+      expect(target.querySelector('p')?.textContent).toBe('["",2,true]');
+      await act(async () => { vi.advanceTimersByTime(1); });
+      expect(target.querySelector('p')?.textContent).toBe('["last",0,false]');
+    } finally { await act(async () => root.unmount()); vi.useRealTimers(); }
+  });
+
+  it('invalidates workspace lookups after a successful mutation and not a CSV preview', async () => {
+    const invalidated = vi.fn();
+    window.addEventListener(adminLookupsChanged, invalidated);
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ok: true })));
+    try {
+      await adminRequest('/api/admin/records', { action: 'import-preview' });
+      expect(invalidated).not.toHaveBeenCalled();
+      await adminRequest('/api/admin/records', { action: 'category' });
+      expect(invalidated).toHaveBeenCalledOnce();
+    } finally { window.removeEventListener(adminLookupsChanged, invalidated); }
+  });
+
   it('keeps provider HTML and error details out of the visible error', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>provider secret</html>', {
       status: 413, headers: { 'Content-Type': 'text/html' },

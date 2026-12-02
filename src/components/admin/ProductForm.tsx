@@ -1,6 +1,6 @@
 import { GripVertical } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AdminApiError, adminMessage, adminRequest, bilingualValue, useAdminQuery, useDebouncedValue } from './adminApi';
+import { AdminApiError, adminMessage, adminRequest, bilingualValue, useAdminQuery, usePagedSearch } from './adminApi';
 import { useAdminForm, useAdminNavigation } from './adminEditing';
 import AssetPicker from './AssetPicker';
 import { UploadControls } from './MediaLibrary';
@@ -25,16 +25,16 @@ function Classification({ view, name, label, initialId, initial }: {
 }) {
   const { language, t } = useLanguage();
   const [selected, setSelected] = useState<Choice | undefined>(initial ?? (initialId ? { id: initialId, name: initialId, visible: false } : undefined));
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
-  const q = useDebouncedValue(search);
-  const list = useAdminQuery<AdminPage<Choice>>(records + '?' + new URLSearchParams({ view, format: 'page', q, page: String(page) }));
+  const [browse, setBrowse] = useState(false);
+  const { text, setText, query: q, page, setPage, settling } = usePagedSearch();
+  const list = useAdminQuery<AdminPage<Choice>>(browse && !settling
+    ? records + '?' + new URLSearchParams({ view, format: 'page', q, page: String(page) }) : null, { lookup: true });
   const names = (item: Choice) => typeof item.name === 'string' ? item.name : item.name[language] || item.name.en;
   const options = list.data?.rows.filter((item) => item.visible !== false && item.id !== selected?.id) ?? [];
   return <div className="min-w-0 space-y-1">
     <input type="hidden" name={name} value={selected?.id ?? ''} />
     <label className="block">{label}
-      <select value={selected?.id ?? ''} className={input} disabled={search !== q}
+      <select value={selected?.id ?? ''} className={input} onFocus={() => setBrowse(true)}
         onChange={(event) => { const item = options.find((option) => option.id === event.currentTarget.value); if (item) setSelected(item); }}>
         <option value="" disabled>—</option>
         {selected && <option value={selected.id}>{names(selected)}{selected.visible === false ? ' · ' + t('admin.unavailable') : ''}</option>}
@@ -42,11 +42,11 @@ function Classification({ view, name, label, initialId, initial }: {
       </select>
     </label>
     {selected?.visible === false && <p className="text-xs">{t('admin.keepAssociation')}</p>}
-    <details>
+    <details onToggle={(event) => { if (event.currentTarget.open) setBrowse(true); }}>
       <summary className="cursor-pointer py-2 text-sm">{t('admin.search')} · {label}</summary>
-      <input type="search" aria-label={t('admin.search') + ' · ' + label} className={input} value={search} maxLength={100}
-        onChange={(event) => { setSearch(event.currentTarget.value); setPage(0); }} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
-      {list.loading && <p role="status">{t('admin.loading')}</p>}
+      <input type="search" aria-label={t('admin.search') + ' · ' + label} className={input} value={text} maxLength={100}
+        onChange={(event) => setText(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
+      {(list.loading || settling) && <p role="status">{t('admin.loading')}</p>}
       {!!list.error && <p role="alert">{adminMessage(list.error, language)} <button type="button" className="min-h-11 underline" onClick={list.refresh}>{t('admin.retry')}</button></p>}
       <div className="flex gap-2">
         <button type="button" className="min-h-11 disabled:opacity-40" disabled={page === 0 || list.loading} onClick={() => setPage(page - 1)}>{t('admin.previous')}</button>
