@@ -1,6 +1,7 @@
 import { useCallback, type ReactNode } from 'react';
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation, useRouter } from '@tanstack/react-router';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import Navbar from '../components/layout/Navbar';
 import Footer from '../components/layout/Footer';
 import WhatsAppButton from '../components/ui/WhatsAppButton';
@@ -47,6 +48,7 @@ function Document({ children }: { children: ReactNode }) {
       <body>
         {children}
         {import.meta.env.MODE !== 'cloudflare' && <Analytics />}
+        {import.meta.env.MODE !== 'cloudflare' && <SpeedInsights />}
         <Scripts />
       </body>
     </html>
