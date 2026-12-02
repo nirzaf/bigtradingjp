@@ -1,0 +1,56 @@
+{
+  "route": "admin-enquiries",
+  "url": "http://localhost:5173/admin?section=enquiries",
+  "locale": "en",
+  "width": 1280,
+  "axeVersion": "4.14.1",
+  "tagSet": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "passes": 33,
+  "inapplicable": 56,
+  "violations": [
+    {
+      "id": "page-has-heading-one",
+      "impact": "moderate",
+      "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+      "help": "Page should contain a level-one heading",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            "html"
+          ],
+          "html": "<html lang=\"en\">",
+          "failureSummary": "Fix all of the following:\n  Page must have a level-one heading",
+          "impact": "moderate"
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".py-1\\.5"
+          ],
+          "html": "<button class=\"flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-300 min-h-11 text-primary-800 hover:bg-slate-100\" aria-label=\"Switch to Japanese\">",
+          "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "impact": "serious"
+        }
+      ]
+    }
+  ]
+}

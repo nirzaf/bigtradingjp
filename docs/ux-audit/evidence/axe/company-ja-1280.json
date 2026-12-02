@@ -1,0 +1,195 @@
+{
+  "route": "company",
+  "url": "http://localhost:5173/company-info",
+  "locale": "ja",
+  "width": 1280,
+  "axeVersion": "4.14.1",
+  "tagSet": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "passes": 37,
+  "inapplicable": 53,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".ml-6 > .font-medium.text-sm"
+          ],
+          "html": "<span class=\"text-sm font-medium\">お電話はこちら</span>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #f76c09, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".md\\:grid-cols-3 > p"
+          ],
+          "html": "<p class=\"text-gray-400 text-sm\">© <!-- -->2026<!-- --> BIG TRADING. <!-- -->全著作権所有</p>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".hover\\:text-gray-300"
+          ],
+          "html": "<a href=\"https://quadrate.lk\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-gray-400 hover:text-gray-300 text-sm flex items-center group transition-colors duration-300\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"privacy-policy\"]"
+          ],
+          "html": "<a class=\"text-gray-400 hover:text-accent-500 text-sm transition-colors\" href=\"/privacy-policy\">プライバシーポリシー</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"terms-of-service\"]"
+          ],
+          "html": "<a class=\"text-gray-400 hover:text-accent-500 text-sm transition-colors\" href=\"/terms-of-service\">利用規約</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        }
+      ]
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".bg-gray-100"
+          ],
+          "html": "<button class=\"flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-300 bg-gray-100 hover:bg-gray-200 text-[#3E5AC1]\" aria-label=\"Switch to English\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name",
+          "impact": "serious"
+        }
+      ]
+    },
+    {
+      "id": "region",
+      "impact": "moderate",
+      "description": "Ensure all page content is contained by landmarks",
+      "help": "All page content should be contained by landmarks",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".bottom-6"
+          ],
+          "html": "<div class=\"fixed bottom-6 right-6 z-50\">",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "impact": "moderate"
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".space-x-3 > .flex-col.flex > .text-xl.tracking-wider.font-bold"
+          ],
+          "html": "<span class=\"text-xl font-display font-bold text-[#3E5AC1] uppercase tracking-wider\" style=\"opacity: 1; transform: none;\">BIG TRADING</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-\\[\\#1844C6\\]\\/80"
+          ],
+          "html": "<span class=\"text-xs text-[#1844C6]/80 uppercase tracking-tight hidden md:block\" style=\"opacity: 1; transform: none;\">重機取引の革新</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".relative:nth-child(1) > .rounded-md.px-4.py-2"
+          ],
+          "html": "<a class=\"relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-md text-[#3E5AC1] hover:text-[#F76C09]\" href=\"/\">ホーム</a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".rounded-md.px-4[href$=\"about\"]"
+          ],
+          "html": "<a class=\"relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-md text-[#3E5AC1] hover:text-[#F76C09]\" href=\"/about\">会社概要</a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".rounded-md.px-4[href$=\"contact\"]"
+          ],
+          "html": "<a class=\"relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-md text-[#3E5AC1] hover:text-[#F76C09]\" href=\"/contact\">お問い合わせ</a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".bg-gray-100 > .items-center.flex > .font-medium.text-sm"
+          ],
+          "html": "<span class=\"text-sm font-medium\">日本語</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "h1"
+          ],
+          "html": "<h1 class=\"text-3xl md:text-4xl lg:text-5xl font-display font-bold text-white mb-4\">BIG TRADINGについて</h1>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".md\\:text-xl"
+          ],
+          "html": "<p class=\"text-lg md:text-xl text-gray-200 max-w-3xl mx-auto\">ホーム/会社概要</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        }
+      ]
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".bg-primary-800"
+          ],
+          "html": "<button class=\"flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-300 bg-primary-800 text-white hover:bg-primary-700\" aria-label=\"Switch to English\">",
+          "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "impact": "serious"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "route": "admin-login",
+  "url": "http://localhost:5173/admin/login",
+  "locale": "ja",
+  "width": 1280,
+  "axeVersion": "4.14.1",
+  "tagSet": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "passes": 31,
+  "inapplicable": 59,
+  "violations": [],
+  "incomplete": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".gap-2"
+          ],
+          "html": "<button class=\"flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-300 bg-primary-800 text-white hover:bg-primary-700\" aria-label=\"Switch to English\">",
+          "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "impact": "serious"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2375 @@
+{
+  "commit": "82ebbd417e30ec505bf01e8c905404315bd25abb",
+  "lighthouseVersion": "13.6.0",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "settings": {
+    "formFactor": "mobile",
+    "locale": "en-US",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "onlyCategories": [
+      "performance",
+      "accessibility",
+      "best-practices"
+    ],
+    "blockedUrlPatterns": [
+      "*instagram.com/*",
+      "*vercel-scripts.com/*",
+      "*google-analytics.com/*"
+    ]
+  },
+  "samplesPerRoute": 3,
+  "pages": {
+    "home": {
+      "medianScores": {
+        "performance": 61,
+        "accessibility": 96,
+        "best-practices": 96
+      },
+      "medianMetrics": {
+        "first-contentful-paint": 3407.470210739237,
+        "largest-contentful-paint": 10337.421849999999,
+        "total-blocking-time": 221,
+        "cumulative-layout-shift": 0.05828777447887216,
+        "speed-index": 4960.410551044616,
+        "server-response-time": 37,
+        "total-byte-weight": 1634363
+      },
+      "runs": [
+        {
+          "sample": 1,
+          "url": "http://localhost:4173/",
+          "fetchedAt": "2026-12-02T09:43:17.411Z",
+          "scores": {
+            "performance": 56,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 3589.1197500000003,
+            "largest-contentful-paint": 10337.421849999999,
+            "total-blocking-time": 361,
+            "cumulative-layout-shift": 0.05828777447887216,
+            "speed-index": 4959.051717404407,
+            "server-response-time": 44,
+            "total-byte-weight": 1634363
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/LottiePlayer.modern-DgV73Cgy.js",
+              "transferSize": 315381,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/",
+              "transferSize": 215186,
+              "type": "Document"
+            },
+            {
+              "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+              "transferSize": 117419,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/LanguageContext-DMG1UpCP.js",
+              "transferSize": 71797,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/createLucideIcon-BIQ3VIGs.js",
+              "transferSize": 67129,
+              "type": "Script"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 48.17
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 1321.089
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-H2",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,1,DIV,0,DIV,0,DIV,0,H2",
+                  "selector": "div.container-custom > div.text-center > div.inline-block > h2.text-3xl",
+                  "boundingRect": {
+                    "top": 802,
+                    "bottom": 874,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 72
+                  },
+                  "snippet": "<h2 class=\"text-3xl font-display font-bold mb-2 uppercase relative inline-block\">",
+                  "nodeLabel": "WHY CHOOSE BIG TRADING"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "unavailable"
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": [
+                {
+                  "node": {
+                    "type": "node",
+                    "lhId": "page-1-DIV",
+                    "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,0,SECTION,1,DIV,0,DIV",
+                    "selector": "div > section.relative > div.container-custom > div.max-w-3xl",
+                    "boundingRect": {
+                      "top": 133,
+                      "bottom": 685,
+                      "left": 16,
+                      "right": 396,
+                      "width": 380,
+                      "height": 552
+                    },
+                    "snippet": "<div class=\"max-w-3xl mx-auto text-white backdrop-blur-md bg-primary-900/40 p-4 sm:p-6…\" style=\"opacity: 1; transform: none;\">",
+                    "nodeLabel": "BIG TRADING\nHeavy Machinery Trading Reimagined\n\nPremium Machinery, Exceptional …"
+                  },
+                  "score": 0.05828777447887216
+                }
+              ]
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "console.error",
+                  "description": "Failed to load Instagram embed script",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+                    "urlProvider": "network",
+                    "line": 1,
+                    "column": 67523
+                  }
+                },
+                {
+                  "source": "console.error",
+                  "description": "Failed to load Instagram embed script",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+                    "urlProvider": "network",
+                    "line": 1,
+                    "column": 67523
+                  }
+                },
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1332
+                },
+                {
+                  "url": "http://localhost:4173/assets/routes-BpRvemrw.css",
+                  "totalBytes": 6564,
+                  "wastedMs": 303
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 603
+                }
+              ]
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "url": "http://localhost:4173/",
+          "fetchedAt": "2026-12-02T09:43:56.557Z",
+          "scores": {
+            "performance": 61,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 3379.4607659827097,
+            "largest-contentful-paint": 10196.049359589626,
+            "total-blocking-time": 221,
+            "cumulative-layout-shift": 0.05828777447887216,
+            "speed-index": 4960.410551044616,
+            "server-response-time": 33,
+            "total-byte-weight": 1634364
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/LottiePlayer.modern-DgV73Cgy.js",
+              "transferSize": 315381,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/",
+              "transferSize": 215186,
+              "type": "Document"
+            },
+            {
+              "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+              "transferSize": 117419,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/LanguageContext-DMG1UpCP.js",
+              "transferSize": 71797,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/createLucideIcon-BIQ3VIGs.js",
+              "transferSize": 67129,
+              "type": "Script"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 36.071
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 856.149
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-H2",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,1,DIV,0,DIV,0,DIV,0,H2",
+                  "selector": "div.container-custom > div.text-center > div.inline-block > h2.text-3xl",
+                  "boundingRect": {
+                    "top": 802,
+                    "bottom": 874,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 72
+                  },
+                  "snippet": "<h2 class=\"text-3xl font-display font-bold mb-2 uppercase relative inline-block\">",
+                  "nodeLabel": "WHY CHOOSE BIG TRADING"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "unavailable"
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": [
+                {
+                  "node": {
+                    "type": "node",
+                    "lhId": "page-1-DIV",
+                    "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,0,SECTION,1,DIV,0,DIV",
+                    "selector": "div > section.relative > div.container-custom > div.max-w-3xl",
+                    "boundingRect": {
+                      "top": 133,
+                      "bottom": 685,
+                      "left": 16,
+                      "right": 396,
+                      "width": 380,
+                      "height": 552
+                    },
+                    "snippet": "<div class=\"max-w-3xl mx-auto text-white backdrop-blur-md bg-primary-900/40 p-4 sm:p-6…\" style=\"opacity: 1; transform: none;\">",
+                    "nodeLabel": "BIG TRADING\nHeavy Machinery Trading Reimagined\n\nPremium Machinery, Exceptional …"
+                  },
+                  "score": 0.05828777447887216
+                }
+              ]
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "console.error",
+                  "description": "Failed to load Instagram embed script",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+                    "urlProvider": "network",
+                    "line": 1,
+                    "column": 67523
+                  }
+                },
+                {
+                  "source": "console.error",
+                  "description": "Failed to load Instagram embed script",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+                    "urlProvider": "network",
+                    "line": 1,
+                    "column": 67523
+                  }
+                },
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1127
+                },
+                {
+                  "url": "http://localhost:4173/assets/routes-BpRvemrw.css",
+                  "totalBytes": 6564,
+                  "wastedMs": 301
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 601
+                }
+              ]
+            }
+          }
+        },
+        {
+          "sample": 3,
+          "url": "http://localhost:4173/",
+          "fetchedAt": "2026-12-02T09:44:34.670Z",
+          "scores": {
+            "performance": 61,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 3407.470210739237,
+            "largest-contentful-paint": 10484.293226443542,
+            "total-blocking-time": 204,
+            "cumulative-layout-shift": 0.05828777447887216,
+            "speed-index": 5273.824361209513,
+            "server-response-time": 37,
+            "total-byte-weight": 1634361
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/LottiePlayer.modern-DgV73Cgy.js",
+              "transferSize": 315381,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/",
+              "transferSize": 215186,
+              "type": "Document"
+            },
+            {
+              "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+              "transferSize": 117419,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/LanguageContext-DMG1UpCP.js",
+              "transferSize": 71797,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/assets/createLucideIcon-BIQ3VIGs.js",
+              "transferSize": 67129,
+              "type": "Script"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 39.743
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 1410.144
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-H2",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,1,DIV,0,DIV,0,DIV,0,H2",
+                  "selector": "div.container-custom > div.text-center > div.inline-block > h2.text-3xl",
+                  "boundingRect": {
+                    "top": 802,
+                    "bottom": 874,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 72
+                  },
+                  "snippet": "<h2 class=\"text-3xl font-display font-bold mb-2 uppercase relative inline-block\">",
+                  "nodeLabel": "WHY CHOOSE BIG TRADING"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "unavailable"
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": [
+                {
+                  "node": {
+                    "type": "node",
+                    "lhId": "page-1-DIV",
+                    "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,0,SECTION,1,DIV,0,DIV",
+                    "selector": "div > section.relative > div.container-custom > div.max-w-3xl",
+                    "boundingRect": {
+                      "top": 133,
+                      "bottom": 685,
+                      "left": 16,
+                      "right": 396,
+                      "width": 380,
+                      "height": 552
+                    },
+                    "snippet": "<div class=\"max-w-3xl mx-auto text-white backdrop-blur-md bg-primary-900/40 p-4 sm:p-6…\" style=\"opacity: 1; transform: none;\">",
+                    "nodeLabel": "BIG TRADING\nHeavy Machinery Trading Reimagined\n\nPremium Machinery, Exceptional …"
+                  },
+                  "score": 0.05828777447887216
+                }
+              ]
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "console.error",
+                  "description": "Failed to load Instagram embed script",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+                    "urlProvider": "network",
+                    "line": 1,
+                    "column": 67523
+                  }
+                },
+                {
+                  "source": "console.error",
+                  "description": "Failed to load Instagram embed script",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/assets/routes-BF19F9lD.js",
+                    "urlProvider": "network",
+                    "line": 1,
+                    "column": 67523
+                  }
+                },
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1155
+                },
+                {
+                  "url": "http://localhost:4173/assets/routes-BpRvemrw.css",
+                  "totalBytes": 6564,
+                  "wastedMs": 301
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 601
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "inventory": {
+      "medianScores": {
+        "performance": 70,
+        "accessibility": 96,
+        "best-practices": 96
+      },
+      "medianMetrics": {
+        "first-contentful-paint": 2785.5112499999996,
+        "largest-contentful-paint": 10340.829775,
+        "total-blocking-time": 39.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2785.5112499999996,
+        "server-response-time": 25,
+        "total-byte-weight": 3355123
+      },
+      "runs": [
+        {
+          "sample": 1,
+          "url": "http://localhost:4173/vehicles",
+          "fetchedAt": "2026-12-02T09:43:32.018Z",
+          "scores": {
+            "performance": 70,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 2821.707340647481,
+            "largest-contentful-paint": 10342.337838453235,
+            "total-blocking-time": 53,
+            "cumulative-layout-shift": 0,
+            "speed-index": 2821.707340647481,
+            "server-response-time": 25,
+            "total-byte-weight": 3355123
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/images/Caterpillar_320GC_Excavator_Side_View.jpeg",
+              "transferSize": 1289554,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/Yellow%20Wheel%20Loader%20Construction%20Vehicle.jpeg",
+              "transferSize": 553382,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT_140M_Motor_Grader_Yellow.jpg",
+              "transferSize": 165349,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/vehicles",
+              "transferSize": 147976,
+              "type": "Document"
+            },
+            {
+              "url": "http://localhost:4173/images/Komatsu%20D51PX%20Bulldozer%20Image.jpeg",
+              "transferSize": 136714,
+              "type": "Image"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 27.777999877929688
+                    },
+                    {
+                      "subpart": "resourceLoadDelay",
+                      "label": "Resource load delay",
+                      "duration": 541.3460001220703
+                    },
+                    {
+                      "subpart": "resourceLoadDuration",
+                      "label": "Resource load duration",
+                      "duration": 4.996
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 245.487
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,SECTION,0,DIV,2,DIV,0,DIV,0,A,0,DIV,0,IMG",
+                  "selector": "div.card > a.block > div.relative > img.w-full",
+                  "boundingRect": {
+                    "top": 504,
+                    "bottom": 696,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 192
+                  },
+                  "snippet": "<img sizes=\"(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw\" loading=\"lazy\" alt=\"Mitsubishi Lancer Evolution\" class=\"w-full h-full object-cover transition-transform duration-700 hover:scale-1…\" src=\"/images/Tuned Blue Mitsubishi Lancer Evolution.jpeg\">",
+                  "nodeLabel": "Mitsubishi Lancer Evolution"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "checklist",
+                  "items": {
+                    "priorityHinted": {
+                      "label": "fetchpriority=high should be applied",
+                      "value": false
+                    },
+                    "requestDiscoverable": {
+                      "label": "Request is discoverable in initial document",
+                      "value": true
+                    },
+                    "eagerlyLoaded": {
+                      "label": "LCP resources shouldn’t use loading=lazy",
+                      "value": false
+                    }
+                  }
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,SECTION,0,DIV,2,DIV,0,DIV,0,A,0,DIV,0,IMG",
+                  "selector": "div.card > a.block > div.relative > img.w-full",
+                  "boundingRect": {
+                    "top": 504,
+                    "bottom": 696,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 192
+                  },
+                  "snippet": "<img sizes=\"(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw\" loading=\"lazy\" alt=\"Mitsubishi Lancer Evolution\" class=\"w-full h-full object-cover transition-transform duration-700 hover:scale-1…\" src=\"/images/Tuned Blue Mitsubishi Lancer Evolution.jpeg\">",
+                  "nodeLabel": "Mitsubishi Lancer Evolution"
+                }
+              ]
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": []
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1168
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 302
+                }
+              ]
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "url": "http://localhost:4173/vehicles",
+          "fetchedAt": "2026-12-02T09:44:10.246Z",
+          "scores": {
+            "performance": 70,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 2785.5112499999996,
+            "largest-contentful-paint": 10340.829775,
+            "total-blocking-time": 31.5,
+            "cumulative-layout-shift": 0,
+            "speed-index": 2785.5112499999996,
+            "server-response-time": 30,
+            "total-byte-weight": 3355123
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/images/Caterpillar_320GC_Excavator_Side_View.jpeg",
+              "transferSize": 1289554,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/Yellow%20Wheel%20Loader%20Construction%20Vehicle.jpeg",
+              "transferSize": 553382,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT_140M_Motor_Grader_Yellow.jpg",
+              "transferSize": 165349,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/vehicles",
+              "transferSize": 147976,
+              "type": "Document"
+            },
+            {
+              "url": "http://localhost:4173/images/Komatsu%20D51PX%20Bulldozer%20Image.jpeg",
+              "transferSize": 136714,
+              "type": "Image"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 32.645
+                    },
+                    {
+                      "subpart": "resourceLoadDelay",
+                      "label": "Resource load delay",
+                      "duration": 539.905
+                    },
+                    {
+                      "subpart": "resourceLoadDuration",
+                      "label": "Resource load duration",
+                      "duration": 5.205
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 197.618
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,SECTION,0,DIV,2,DIV,0,DIV,0,A,0,DIV,0,IMG",
+                  "selector": "div.card > a.block > div.relative > img.w-full",
+                  "boundingRect": {
+                    "top": 504,
+                    "bottom": 696,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 192
+                  },
+                  "snippet": "<img sizes=\"(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw\" loading=\"lazy\" alt=\"Mitsubishi Lancer Evolution\" class=\"w-full h-full object-cover transition-transform duration-700 hover:scale-1…\" src=\"/images/Tuned Blue Mitsubishi Lancer Evolution.jpeg\">",
+                  "nodeLabel": "Mitsubishi Lancer Evolution"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "checklist",
+                  "items": {
+                    "priorityHinted": {
+                      "label": "fetchpriority=high should be applied",
+                      "value": false
+                    },
+                    "requestDiscoverable": {
+                      "label": "Request is discoverable in initial document",
+                      "value": true
+                    },
+                    "eagerlyLoaded": {
+                      "label": "LCP resources shouldn’t use loading=lazy",
+                      "value": false
+                    }
+                  }
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,SECTION,0,DIV,2,DIV,0,DIV,0,A,0,DIV,0,IMG",
+                  "selector": "div.card > a.block > div.relative > img.w-full",
+                  "boundingRect": {
+                    "top": 504,
+                    "bottom": 696,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 192
+                  },
+                  "snippet": "<img sizes=\"(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw\" loading=\"lazy\" alt=\"Mitsubishi Lancer Evolution\" class=\"w-full h-full object-cover transition-transform duration-700 hover:scale-1…\" src=\"/images/Tuned Blue Mitsubishi Lancer Evolution.jpeg\">",
+                  "nodeLabel": "Mitsubishi Lancer Evolution"
+                }
+              ]
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": []
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1132
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 302
+                }
+              ]
+            }
+          }
+        },
+        {
+          "sample": 3,
+          "url": "http://localhost:4173/vehicles",
+          "fetchedAt": "2026-12-02T09:44:48.541Z",
+          "scores": {
+            "performance": 70,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 2781.077209749414,
+            "largest-contentful-paint": 10273.342646824589,
+            "total-blocking-time": 39.5,
+            "cumulative-layout-shift": 0,
+            "speed-index": 2781.077209749414,
+            "server-response-time": 23,
+            "total-byte-weight": 3355125
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/images/Caterpillar_320GC_Excavator_Side_View.jpeg",
+              "transferSize": 1289554,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/Yellow%20Wheel%20Loader%20Construction%20Vehicle.jpeg",
+              "transferSize": 553382,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT_140M_Motor_Grader_Yellow.jpg",
+              "transferSize": 165349,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/vehicles",
+              "transferSize": 147976,
+              "type": "Document"
+            },
+            {
+              "url": "http://localhost:4173/images/Komatsu%20D51PX%20Bulldozer%20Image.jpeg",
+              "transferSize": 136714,
+              "type": "Image"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 25.337
+                    },
+                    {
+                      "subpart": "resourceLoadDelay",
+                      "label": "Resource load delay",
+                      "duration": 485.176
+                    },
+                    {
+                      "subpart": "resourceLoadDuration",
+                      "label": "Resource load duration",
+                      "duration": 5.758
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 181.659
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,SECTION,0,DIV,2,DIV,0,DIV,0,A,0,DIV,0,IMG",
+                  "selector": "div.card > a.block > div.relative > img.w-full",
+                  "boundingRect": {
+                    "top": 504,
+                    "bottom": 696,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 192
+                  },
+                  "snippet": "<img sizes=\"(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw\" loading=\"lazy\" alt=\"Mitsubishi Lancer Evolution\" class=\"w-full h-full object-cover transition-transform duration-700 hover:scale-1…\" src=\"/images/Tuned Blue Mitsubishi Lancer Evolution.jpeg\">",
+                  "nodeLabel": "Mitsubishi Lancer Evolution"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "checklist",
+                  "items": {
+                    "priorityHinted": {
+                      "label": "fetchpriority=high should be applied",
+                      "value": false
+                    },
+                    "requestDiscoverable": {
+                      "label": "Request is discoverable in initial document",
+                      "value": true
+                    },
+                    "eagerlyLoaded": {
+                      "label": "LCP resources shouldn’t use loading=lazy",
+                      "value": false
+                    }
+                  }
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,SECTION,0,DIV,2,DIV,0,DIV,0,A,0,DIV,0,IMG",
+                  "selector": "div.card > a.block > div.relative > img.w-full",
+                  "boundingRect": {
+                    "top": 504,
+                    "bottom": 696,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 192
+                  },
+                  "snippet": "<img sizes=\"(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw\" loading=\"lazy\" alt=\"Mitsubishi Lancer Evolution\" class=\"w-full h-full object-cover transition-transform duration-700 hover:scale-1…\" src=\"/images/Tuned Blue Mitsubishi Lancer Evolution.jpeg\">",
+                  "nodeLabel": "Mitsubishi Lancer Evolution"
+                }
+              ]
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": []
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1127
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 302
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "machine": {
+      "medianScores": {
+        "performance": 72,
+        "accessibility": 96,
+        "best-practices": 96
+      },
+      "medianMetrics": {
+        "first-contentful-paint": 2374.645,
+        "largest-contentful-paint": 10944.871481634951,
+        "total-blocking-time": 47.5,
+        "cumulative-layout-shift": 0,
+        "speed-index": 2424.421397141373,
+        "server-response-time": 17,
+        "total-byte-weight": 4451584
+      },
+      "runs": [
+        {
+          "sample": 1,
+          "url": "http://localhost:4173/vehicles/4",
+          "fetchedAt": "2026-12-02T09:43:44.570Z",
+          "scores": {
+            "performance": 71,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 2423.1064023356466,
+            "largest-contentful-paint": 10944.871481634951,
+            "total-blocking-time": 47.5,
+            "cumulative-layout-shift": 0,
+            "speed-index": 3410.736466820521,
+            "server-response-time": 22,
+            "total-byte-weight": 4451589
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/images/Caterpillar_320GC_Excavator_Side_View.jpeg",
+              "transferSize": 1289554,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/Yellow%20CAT%20320GC%20Excavator%20Quarry.jpeg",
+              "transferSize": 1147304,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT%20Excavator%20Interior%20Controls%20Seat.jpeg",
+              "transferSize": 771686,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT%20320E%20Excavator%20Rear%20View.jpeg",
+              "transferSize": 193083,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/LanguageContext-DMG1UpCP.js",
+              "transferSize": 71797,
+              "type": "Script"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 24.433
+                    },
+                    {
+                      "subpart": "resourceLoadDelay",
+                      "label": "Resource load delay",
+                      "duration": 53.68
+                    },
+                    {
+                      "subpart": "resourceLoadDuration",
+                      "label": "Resource load duration",
+                      "duration": 30.845
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 837.06
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                  "selector": "div.h-64 > div.relative > div.block > img.object-cover",
+                  "boundingRect": {
+                    "top": 447,
+                    "bottom": 703,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 256
+                  },
+                  "snippet": "<img alt=\"Caterpillar 320GC Excavator - Image 1\" sizes=\"(max-width: 1024px) 100vw, 65vw\" class=\"object-cover w-full h-full\" src=\"/images/Caterpillar_320GC_Excavator_Side_View.jpeg\">",
+                  "nodeLabel": "Caterpillar 320GC Excavator - Image 1"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "checklist",
+                  "items": {
+                    "priorityHinted": {
+                      "label": "fetchpriority=high should be applied to the image preload request",
+                      "value": false
+                    },
+                    "requestDiscoverable": {
+                      "label": "Request is discoverable in initial document",
+                      "value": true
+                    },
+                    "eagerlyLoaded": {
+                      "label": "LCP resources shouldn’t use loading=lazy",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                  "selector": "div.h-64 > div.relative > div.block > img.object-cover",
+                  "boundingRect": {
+                    "top": 447,
+                    "bottom": 703,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 256
+                  },
+                  "snippet": "<img alt=\"Caterpillar 320GC Excavator - Image 1\" sizes=\"(max-width: 1024px) 100vw, 65vw\" class=\"object-cover w-full h-full\" src=\"/images/Caterpillar_320GC_Excavator_Side_View.jpeg\">",
+                  "nodeLabel": "Caterpillar 320GC Excavator - Image 1"
+                }
+              ]
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": []
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1219
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 302
+                }
+              ]
+            }
+          }
+        },
+        {
+          "sample": 2,
+          "url": "http://localhost:4173/vehicles/4",
+          "fetchedAt": "2026-12-02T09:44:22.689Z",
+          "scores": {
+            "performance": 72,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 2353.490446273814,
+            "largest-contentful-paint": 10157.278467764287,
+            "total-blocking-time": 42,
+            "cumulative-layout-shift": 0,
+            "speed-index": 2424.421397141373,
+            "server-response-time": 17,
+            "total-byte-weight": 4451584
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/images/Caterpillar_320GC_Excavator_Side_View.jpeg",
+              "transferSize": 1289554,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/Yellow%20CAT%20320GC%20Excavator%20Quarry.jpeg",
+              "transferSize": 1147304,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT%20Excavator%20Interior%20Controls%20Seat.jpeg",
+              "transferSize": 771686,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT%20320E%20Excavator%20Rear%20View.jpeg",
+              "transferSize": 193083,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/LanguageContext-DMG1UpCP.js",
+              "transferSize": 71797,
+              "type": "Script"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 20.829
+                    },
+                    {
+                      "subpart": "resourceLoadDelay",
+                      "label": "Resource load delay",
+                      "duration": 11.117
+                    },
+                    {
+                      "subpart": "resourceLoadDuration",
+                      "label": "Resource load duration",
+                      "duration": 35.167
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 841.065
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                  "selector": "div.h-64 > div.relative > div.block > img.object-cover",
+                  "boundingRect": {
+                    "top": 447,
+                    "bottom": 703,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 256
+                  },
+                  "snippet": "<img alt=\"Caterpillar 320GC Excavator - Image 1\" sizes=\"(max-width: 1024px) 100vw, 65vw\" class=\"object-cover w-full h-full\" src=\"/images/Caterpillar_320GC_Excavator_Side_View.jpeg\">",
+                  "nodeLabel": "Caterpillar 320GC Excavator - Image 1"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "checklist",
+                  "items": {
+                    "priorityHinted": {
+                      "label": "fetchpriority=high should be applied to the image preload request",
+                      "value": false
+                    },
+                    "requestDiscoverable": {
+                      "label": "Request is discoverable in initial document",
+                      "value": true
+                    },
+                    "eagerlyLoaded": {
+                      "label": "LCP resources shouldn’t use loading=lazy",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                  "selector": "div.h-64 > div.relative > div.block > img.object-cover",
+                  "boundingRect": {
+                    "top": 447,
+                    "bottom": 703,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 256
+                  },
+                  "snippet": "<img alt=\"Caterpillar 320GC Excavator - Image 1\" sizes=\"(max-width: 1024px) 100vw, 65vw\" class=\"object-cover w-full h-full\" src=\"/images/Caterpillar_320GC_Excavator_Side_View.jpeg\">",
+                  "nodeLabel": "Caterpillar 320GC Excavator - Image 1"
+                }
+              ]
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": []
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1150
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 302
+                }
+              ]
+            }
+          }
+        },
+        {
+          "sample": 3,
+          "url": "http://localhost:4173/vehicles/4",
+          "fetchedAt": "2026-12-02T09:45:00.927Z",
+          "scores": {
+            "performance": 72,
+            "accessibility": 96,
+            "best-practices": 96
+          },
+          "metrics": {
+            "first-contentful-paint": 2374.645,
+            "largest-contentful-paint": 11041.8625,
+            "total-blocking-time": 58,
+            "cumulative-layout-shift": 0,
+            "speed-index": 2374.645,
+            "server-response-time": 16,
+            "total-byte-weight": 4451583
+          },
+          "runWarnings": [],
+          "largestRequests": [
+            {
+              "url": "http://localhost:4173/images/Caterpillar_320GC_Excavator_Side_View.jpeg",
+              "transferSize": 1289554,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/Yellow%20CAT%20320GC%20Excavator%20Quarry.jpeg",
+              "transferSize": 1147304,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT%20Excavator%20Interior%20Controls%20Seat.jpeg",
+              "transferSize": 771686,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/index-BLjLMW--.js",
+              "transferSize": 421460,
+              "type": "Script"
+            },
+            {
+              "url": "http://localhost:4173/images/logo.png",
+              "transferSize": 217569,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/images/CAT%20320E%20Excavator%20Rear%20View.jpeg",
+              "transferSize": 193083,
+              "type": "Image"
+            },
+            {
+              "url": "http://localhost:4173/assets/LanguageContext-DMG1UpCP.js",
+              "transferSize": 71797,
+              "type": "Script"
+            }
+          ],
+          "httpErrors": [
+            {
+              "url": "http://localhost:4173/_vercel/insights/script.js",
+              "status": 404
+            }
+          ],
+          "failingCategoryAudits": {
+            "accessibility": [
+              "color-contrast"
+            ],
+            "best-practices": [
+              "errors-in-console"
+            ]
+          },
+          "insights": {
+            "lcp-breakdown-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "table",
+                  "headings": [
+                    {
+                      "key": "label",
+                      "valueType": "text",
+                      "label": "Subpart"
+                    },
+                    {
+                      "key": "duration",
+                      "valueType": "ms",
+                      "label": "Duration"
+                    }
+                  ],
+                  "items": [
+                    {
+                      "subpart": "timeToFirstByte",
+                      "label": "Time to first byte",
+                      "duration": 18.702000122070313
+                    },
+                    {
+                      "subpart": "resourceLoadDelay",
+                      "label": "Resource load delay",
+                      "duration": 29.324999877929688
+                    },
+                    {
+                      "subpart": "resourceLoadDuration",
+                      "label": "Resource load duration",
+                      "duration": 28.702
+                    },
+                    {
+                      "subpart": "elementRenderDelay",
+                      "label": "Element render delay",
+                      "duration": 909.407
+                    }
+                  ]
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                  "selector": "div.h-64 > div.relative > div.block > img.object-cover",
+                  "boundingRect": {
+                    "top": 447,
+                    "bottom": 703,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 256
+                  },
+                  "snippet": "<img alt=\"Caterpillar 320GC Excavator - Image 1\" sizes=\"(max-width: 1024px) 100vw, 65vw\" class=\"object-cover w-full h-full\" src=\"/images/Caterpillar_320GC_Excavator_Side_View.jpeg\">",
+                  "nodeLabel": "Caterpillar 320GC Excavator - Image 1"
+                }
+              ]
+            },
+            "lcp-discovery-insight": {
+              "type": "list",
+              "items": [
+                {
+                  "type": "checklist",
+                  "items": {
+                    "priorityHinted": {
+                      "label": "fetchpriority=high should be applied to the image preload request",
+                      "value": false
+                    },
+                    "requestDiscoverable": {
+                      "label": "Request is discoverable in initial document",
+                      "value": true
+                    },
+                    "eagerlyLoaded": {
+                      "label": "LCP resources shouldn’t use loading=lazy",
+                      "value": true
+                    }
+                  }
+                },
+                {
+                  "type": "node",
+                  "lhId": "page-0-IMG",
+                  "path": "1,HTML,1,BODY,0,DIV,1,MAIN,1,DIV,1,SECTION,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                  "selector": "div.h-64 > div.relative > div.block > img.object-cover",
+                  "boundingRect": {
+                    "top": 447,
+                    "bottom": 703,
+                    "left": 16,
+                    "right": 396,
+                    "width": 380,
+                    "height": 256
+                  },
+                  "snippet": "<img alt=\"Caterpillar 320GC Excavator - Image 1\" sizes=\"(max-width: 1024px) 100vw, 65vw\" class=\"object-cover w-full h-full\" src=\"/images/Caterpillar_320GC_Excavator_Side_View.jpeg\">",
+                  "nodeLabel": "Caterpillar 320GC Excavator - Image 1"
+                }
+              ]
+            },
+            "layout-shifts": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "node",
+                  "valueType": "node",
+                  "subItemsHeading": {
+                    "key": "extra"
+                  },
+                  "label": "Element"
+                },
+                {
+                  "key": "score",
+                  "valueType": "numeric",
+                  "subItemsHeading": {
+                    "key": "cause",
+                    "valueType": "text"
+                  },
+                  "granularity": 0.001,
+                  "label": "Layout shift score"
+                }
+              ],
+              "items": []
+            },
+            "errors-in-console": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "sourceLocation",
+                  "valueType": "source-location",
+                  "label": "Source"
+                },
+                {
+                  "key": "description",
+                  "valueType": "code",
+                  "label": "Description"
+                }
+              ],
+              "items": [
+                {
+                  "source": "network",
+                  "description": "Failed to load resource: the server responded with a status of 404 ()",
+                  "sourceLocation": {
+                    "type": "source-location",
+                    "url": "http://localhost:4173/_vercel/insights/script.js",
+                    "urlProvider": "network",
+                    "line": 0,
+                    "column": 0
+                  }
+                }
+              ]
+            },
+            "render-blocking-insight": {
+              "type": "table",
+              "headings": [
+                {
+                  "key": "url",
+                  "valueType": "url",
+                  "label": "URL"
+                },
+                {
+                  "key": "totalBytes",
+                  "valueType": "bytes",
+                  "label": "Transfer Size"
+                },
+                {
+                  "key": "wastedMs",
+                  "valueType": "timespanMs",
+                  "label": "Duration"
+                }
+              ],
+              "items": [
+                {
+                  "url": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap",
+                  "totalBytes": 1426,
+                  "wastedMs": 1171
+                },
+                {
+                  "url": "http://localhost:4173/assets/index-B7SX9m6E.css",
+                  "totalBytes": 50024,
+                  "wastedMs": 302
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

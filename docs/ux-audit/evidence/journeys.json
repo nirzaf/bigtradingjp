@@ -1,0 +1,282 @@
+{
+  "adminLoginStates": {
+    "pending": true,
+    "pendingText": "ログイン",
+    "renderedError": "ログインできませんでした。",
+    "reveal": 0,
+    "keptEmail": true,
+    "htmlLang": "ja",
+    "metaTitle": "Staff sign-in | BIG TRADING"
+  },
+  "mobileMenu": {
+    "target": {
+      "text": "Open main menu",
+      "size": [
+        40,
+        40
+      ],
+      "label": null
+    },
+    "menuLinks": [
+      [
+        "Home",
+        "/",
+        "page"
+      ],
+      [
+        "About",
+        "/about",
+        null
+      ],
+      [
+        "Contact",
+        "/contact",
+        null
+      ],
+      [
+        "Call Us",
+        "tel:+818042139008",
+        null
+      ]
+    ],
+    "escFocus": true
+  },
+  "languageSwitch": {
+    "initialTitle": "Contact | BIG TRADING",
+    "jaTitle": "Contact | BIG TRADING",
+    "persisted": [
+      "ja",
+      true
+    ],
+    "untranslated": 1,
+    "localeForNextRoute": "ja",
+    "description": "キャタピラー320GCショベルは、燃費削減と共に、要求の厳しい建設プロジェクトに対して優れた性能と効率性を提供します。",
+    "altLinks": 0
+  },
+  "gallery": {
+    "initial": "1 / 5",
+    "afterArrow": "1 / 5",
+    "afterEnter": "2 / 5",
+    "afterSwipe": "2 / 5",
+    "dialogCount": 0,
+    "focusOnOpen": true,
+    "focusHistory": [
+      {
+        "inside": false,
+        "text": "Request Availability & Quote",
+        "tag": "A"
+      },
+      {
+        "inside": false,
+        "text": "Ask a Question",
+        "tag": "A"
+      },
+      {
+        "inside": false,
+        "text": "BIG TRADING CO., LTD.HEAVY MACHINERY TRADING REIMAGINED",
+        "tag": "A"
+      },
+      {
+        "inside": false,
+        "text": "Instagram",
+        "tag": "A"
+      },
+      {
+        "inside": false,
+        "text": "Home",
+        "tag": "A"
+      }
+    ],
+    "escapeOutsideCloses": false,
+    "focusAfterClose": true,
+    "controlSize": [
+      28,
+      28
+    ],
+    "link": "/contact?product=%224%22",
+    "breadcrumbs": 0,
+    "missingStatus": 200,
+    "missingSrc": "/images/logo.png"
+  },
+  "inventory": {
+    "count": 24,
+    "filteredCount": 4,
+    "targetSize": {
+      "width": 102,
+      "height": 36
+    },
+    "beforeFilter": 60,
+    "afterFilter": 57,
+    "reloadFilter": "Excavators",
+    "beforeOpen": 335,
+    "back": {
+      "search": "category=Excavator",
+      "scroll": 333
+    },
+    "pagination": {
+      "page2Count": 3,
+      "url": "page=2"
+    },
+    "empty": "No examples are listed in this category. Please contact us for availability.",
+    "emptyActions": 0,
+    "selectedCount": 0,
+    "inventoryH1": 0
+  },
+  "contactSubmission": {
+    "label": "Open email draft",
+    "contextText": "Product reference 4",
+    "invalid": "name",
+    "outbound": true,
+    "preserved": true,
+    "failure": {
+      "live": false,
+      "inViewport": false,
+      "active": "BODY (no focused form control)"
+    },
+    "accepted": {
+      "live": false,
+      "active": "BODY",
+      "viewportTop": -399
+    },
+    "remainingCountry": "Australia"
+  },
+  "overflow": [
+    {
+      "name": "inventory-tablet",
+      "width": 768,
+      "innerWidth": 768,
+      "measured": 781,
+      "noFooter": 768,
+      "noAboutAccent": null,
+      "noNavbar": 781,
+      "noWhatsApp": 781,
+      "emailRight": 781,
+      "offending": [
+        [
+          "A",
+          "text-gray-300 hover:text-accent-500 transition-colors",
+          781
+        ]
+      ]
+    },
+    {
+      "name": "about-desktop",
+      "width": 1280,
+      "innerWidth": 1280,
+      "measured": 1280,
+      "noFooter": 1280,
+      "noAboutAccent": 1280,
+      "noNavbar": 1280,
+      "noWhatsApp": 1280,
+      "emailRight": 1181,
+      "offending": []
+    },
+    {
+      "name": "about-phone",
+      "width": 320,
+      "innerWidth": 320,
+      "measured": 320,
+      "noFooter": 320,
+      "noAboutAccent": 320,
+      "noNavbar": 320,
+      "noWhatsApp": 320,
+      "emailRight": 229,
+      "offending": []
+    }
+  ],
+  "reducedMotion": {
+    "preference": true,
+    "scroll": "smooth",
+    "pulse": "ping",
+    "heroFloat": "pulse-subtle",
+    "lottieCount": 8
+  },
+  "ssrPresentation": [
+    {
+      "name": "home",
+      "status": 200,
+      "text": "BIG TRADING",
+      "effective": 0,
+      "opacityLayers": [
+        [
+          "H1",
+          0
+        ],
+        [
+          "DIV",
+          0
+        ],
+        [
+          "DIV",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "inventory",
+      "status": 200,
+      "text": "AvailableMitsubishi Lancer EvolutionThe Mitsubishi Lancer Evolution delivers exhilarating perfo",
+      "effective": 0,
+      "opacityLayers": [
+        [
+          "DIV",
+          0
+        ],
+        [
+          "DIV",
+          0
+        ]
+      ]
+    },
+    {
+      "name": "detail",
+      "status": 200,
+      "text": "Caterpillar 320GC Excavator",
+      "effective": 0,
+      "opacityLayers": [
+        [
+          "DIV",
+          0
+        ]
+      ]
+    }
+  ],
+  "staffInboxJA1280": {
+    "lang": "ja",
+    "width": 1280,
+    "content": 1280,
+    "headings": [
+      "お問い合わせ"
+    ],
+    "buttons": [
+      "前へ",
+      "次へ",
+      "条件をクリア",
+      "更新",
+      "このページをエクスポート",
+      "絞り込み結果をエクスポート",
+      "油圧ショベルの稼働時間と船積みの見積りについてお問い合わせ",
+      "Request photos and inspection information",
+      "Availability and transport estimate for an excavator",
+      "前へ",
+      "次へ"
+    ],
+    "empty": {
+      "tag": "P",
+      "role": null,
+      "liveParent": false
+    }
+  },
+  "japaneseTouchFlow": {
+    "width": 375,
+    "locale": "ja",
+    "steps": [
+      "Tapped the excavator filter",
+      "Tapped a catalog card",
+      "Tapped the product-specific enquiry link"
+    ],
+    "filter": "ショベルカー",
+    "context": "商品番号 4",
+    "finalPath": "/contact"
+  }
+}

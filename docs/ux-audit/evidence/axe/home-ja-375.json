@@ -1,0 +1,642 @@
+{
+  "route": "home",
+  "url": "http://localhost:5173/",
+  "locale": "ja",
+  "width": 375,
+  "axeVersion": "4.14.1",
+  "tagSet": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22a",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "passes": 34,
+  "inapplicable": 56,
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".btn-accent"
+          ],
+          "html": "<a class=\"btn btn-accent px-3 sm:px-5 py-1.5 sm:py-2 rounded-full flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium\" href=\"/contact\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #f76c09, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/1\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/2\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/3\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/4\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/5\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/6\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-1\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-2\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-3\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-4\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-5\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-6\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-7\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-8\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-9\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-10\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-11\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-12\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-13\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-14\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-15\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-16\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-17\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-18\"] > .flex-grow.p-4.flex-col > .mt-auto > .text-center > .gap-1\\.5.hover\\:bg-green-600.duration-200"
+          ],
+          "html": "<span class=\"inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".py-2\\.5.px-5[href=\"tel:+818042139008\"] > .z-10:nth-child(3)"
+          ],
+          "html": "<span class=\"relative z-10\">お電話はこちら</span>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.95 (foreground color: #ffffff, background color: #f76c09, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".py-2\\.5.px-5[href=\"https://wa.me/818042139008\"] > span"
+          ],
+          "html": "<span>WhatsApp</span>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #ffffff, background color: #22c55e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".md\\:grid-cols-3 > .text-gray-400"
+          ],
+          "html": "<p class=\"text-gray-400 text-sm\">© <!-- -->2026<!-- --> BIG TRADING. <!-- -->全著作権所有</p>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".hover\\:text-gray-300"
+          ],
+          "html": "<a href=\"https://quadrate.lk\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"text-gray-400 hover:text-gray-300 text-sm flex items-center group transition-colors duration-300\">",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"privacy-policy\"]"
+          ],
+          "html": "<a class=\"text-gray-400 hover:text-accent-500 text-sm transition-colors\" href=\"/privacy-policy\">プライバシーポリシー</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"terms-of-service\"]"
+          ],
+          "html": "<a class=\"text-gray-400 hover:text-accent-500 text-sm transition-colors\" href=\"/terms-of-service\">利用規約</a>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #9ca3af, background color: #1844c6, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "impact": "serious"
+        }
+      ]
+    },
+    {
+      "id": "region",
+      "impact": "moderate",
+      "description": "Ensure all page content is contained by landmarks",
+      "help": "All page content should be contained by landmarks",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".bottom-6"
+          ],
+          "html": "<div class=\"fixed bottom-6 right-6 z-50\">",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+          "impact": "moderate"
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".tracking-wider.text-\\[\\#3E5AC1\\].text-xl"
+          ],
+          "html": "<span class=\"text-xl font-display font-bold text-[#3E5AC1] uppercase tracking-wider\" style=\"opacity: 1; transform: none;\">BIG TRADING</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".to-gray-200"
+          ],
+          "html": "<span class=\"bg-gradient-to-r from-white to-gray-200 text-transparent bg-clip-text drop-shadow-sm\">BIG </span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".ml-1"
+          ],
+          "html": "<span class=\"text-accent-500 relative ml-1\">",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".sm\\:text-2xl"
+          ],
+          "html": "<h2 class=\"text-xl sm:text-2xl font-bold mb-2 bg-gradient-to-r from-white to-accent-400 text-transparent bg-clip-text\">重機取引の革新</h2>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-gray-200"
+          ],
+          "html": "<p class=\"text-xs sm:text-sm md:text-base text-gray-200 max-w-xl mx-auto px-1\">高品質な機械、卓越したサービス</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-accent-400.sm\\:text-sm.text-xs:nth-child(1)"
+          ],
+          "html": "<span class=\"text-accent-400 text-xs sm:text-sm font-medium\">品質</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-accent-400.sm\\:text-sm.text-xs:nth-child(3)"
+          ],
+          "html": "<span class=\"text-accent-400 text-xs sm:text-sm font-medium\">誠実さ</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-accent-400.sm\\:text-sm.text-xs:nth-child(5)"
+          ],
+          "html": "<span class=\"text-accent-400 text-xs sm:text-sm font-medium\">顧客重視</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".py-16:nth-child(2) > .container-custom > .mb-16.text-center > .inline-block > .text-3xl"
+          ],
+          "html": "<h2 class=\"text-3xl font-display font-bold mb-2 uppercase relative inline-block\">",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-primary-600"
+          ],
+          "html": "<span class=\"text-primary-600\">BIG TRADING</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".mt-6.max-w-3xl.mx-auto"
+          ],
+          "html": "<p class=\"text-lg text-secondary-600 max-w-3xl mx-auto mt-6\">当社は、個別のお見積りと卓越したサービスで、パフォーマンス車両と建設機器の比類のないセレクションを提供しています。</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".mt-4.max-w-3xl.mx-auto"
+          ],
+          "html": "<p class=\"text-lg text-secondary-600 max-w-3xl mx-auto mt-4\">当社は中古重機の売買を専門とし、調達から納品までの包括的なサービスを提供しています。</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".bg-primary-50"
+          ],
+          "html": "<div class=\"mt-4 bg-primary-50 px-6 py-2 rounded-full text-primary-700 font-medium inline-block border border-primary-200\">信頼できる機械パートナー</div>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-4xl > .z-10"
+          ],
+          "html": "<span class=\"relative z-10\">取扱カテゴリー</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".mb-6.max-w-3xl.mx-auto"
+          ],
+          "html": "<p class=\"text-lg text-secondary-600 max-w-3xl mx-auto mb-6\">幅広い車両や建設機器のカテゴリーをご覧ください。</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".hover\\:translate-y-\\[-2px\\]"
+          ],
+          "html": "<a href=\"tel:+818042139008\" class=\"btn btn-primary px-6 py-3 text-sm font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300 hover:translate-y-[-2px]\">お電話はこちら</a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/1\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/2\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">予約済み</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/3\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/4\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"vehicles/6\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫はお問い合わせください</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-1\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-2\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">予約済み</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-3\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-4\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-6\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫はお問い合わせください</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-7\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-8\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">予約済み</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-9\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-10\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-12\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫はお問い合わせください</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-13\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-14\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">予約済み</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-15\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-16\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫あり</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            "a[href$=\"ux-page-18\"] > .h-48.md\\:h-56.lg\\:h-64 > .left-3.top-3.rounded"
+          ],
+          "html": "<span class=\"absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow\">在庫はお問い合わせください</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".md\\:text-3xl.mb-3"
+          ],
+          "html": "<h2 class=\"text-2xl md:text-3xl font-display font-bold text-[#3E5AC1] mb-3 uppercase\">Follow @bigjapan_jdm on Instagram</h2>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-gray-600.max-w-2xl.md\\:text-base"
+          ],
+          "html": "<p class=\"text-gray-600 text-sm md:text-base max-w-2xl mx-auto\">Stay updated with our latest JDM vehicles, construction machinery, and exclusive offers through our Instagram feed.</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".md\\:text-3xl > .inline-block"
+          ],
+          "html": "<span class=\"inline-block relative\">理想の車両をお探しですか？<span class=\"absolute -bottom-1 left-0 w-full h-0.5 bg-gradient-to-r from-[#F76C09] to-[#E77D2E]\"></span></span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        },
+        {
+          "target": [
+            ".text-\\[\\#F7F7EA\\]\\/90"
+          ],
+          "html": "<p class=\"text-sm md:text-base text-[#F7F7EA]/90 mb-0 md:pr-4\">当社の専門家チームが、お客様のニーズと要件に合った完璧な車両や機器を見つけるお手伝いをいたします。</p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "impact": "serious"
+        }
+      ]
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            ".hover\\:bg-primary-700"
+          ],
+          "html": "<button class=\"flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-all duration-300 bg-primary-800 text-white hover:bg-primary-700\" aria-label=\"Switch to English\">",
+          "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "impact": "serious"
+        }
+      ]
+    }
+  ]
+}
