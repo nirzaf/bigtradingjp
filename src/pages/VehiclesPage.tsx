@@ -1,6 +1,6 @@
 import VehicleGallery from '../components/home/VehicleGallery';
-import type { PublicVehicle } from '../server/catalog.server';
+import type { ShowcaseVehicle } from '../components/home/homeMedia';
 
-export default function VehiclesPage({ vehicles }: { vehicles: PublicVehicle[] }) {
-  return <VehicleGallery vehicles={vehicles} serverFiltered />;
+export default function VehiclesPage({ vehicles }: { vehicles: ShowcaseVehicle[] }) {
+  return <VehicleGallery vehicles={vehicles} />;
 }

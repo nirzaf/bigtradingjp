@@ -1,122 +1,27 @@
-import { motion } from 'framer-motion';
-import { Search, CircleDollarSign, ThumbsUp, Award } from 'lucide-react';
-import '../ui/3DIconEffects.css';
+import { Building2, ClipboardList, Construction, Ship } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
+import SectionHeader from './SectionHeader';
 
-// Color constants from color-codes.md
-const COLORS = {
-  byzantineBlue: '#3E5AC1',
-  ivory: '#F7F7EA',
-  white: '#FEFEFE',
-  pumpkin: '#F76C09',
-  violetBlue: '#1844C6',
-  safetyOrange: '#E77D2E'
-};
+const reasons = [[Building2, 'local'], [Construction, 'range'], [ClipboardList, 'quote'], [Ship, 'export']] as const;
 
-interface FeatureItem {
-  icon: React.JSX.Element;
-  backIcon: React.JSX.Element;
-  title: string;
-  description: string;
-}
-
-const FeatureSection = () => {
+export default function WhyBigTrading() {
   const { t } = useLanguage();
-
-  const features: FeatureItem[] = [
-    {
-      icon: <Search className="w-12 h-12" style={{ color: COLORS.byzantineBlue }} />,
-      backIcon: <Search className="w-12 h-12" />,
-      title: t('feature.curatedSelection.title'),
-      description: t('feature.curatedSelection.description')
-    },
-    {
-      icon: <CircleDollarSign className="w-12 h-12" style={{ color: COLORS.byzantineBlue }} />,
-      backIcon: <CircleDollarSign className="w-12 h-12" />,
-      title: t('feature.transparentPricing.title'),
-      description: t('feature.transparentPricing.description')
-    },
-    {
-      icon: <ThumbsUp className="w-12 h-12" style={{ color: COLORS.byzantineBlue }} />,
-      backIcon: <ThumbsUp className="w-12 h-12" />,
-      title: t('feature.premiumService.title'),
-      description: t('feature.premiumService.description')
-    },
-    {
-      icon: <Award className="w-12 h-12" style={{ color: COLORS.byzantineBlue }} />,
-      backIcon: <Award className="w-12 h-12" />,
-      title: t('feature.qualityGuarantee.title'),
-      description: t('feature.qualityGuarantee.description')
-    }
-  ];
-
   return (
-    <section className="py-16 bg-white relative overflow-hidden">
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div className="absolute inset-0 bg-repeat" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%233e5ac1\' fill-opacity=\'0.1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }}></div>
-      </div>
+    <section aria-labelledby="home-why" className="home-section bg-brand-white">
       <div className="container-custom">
-        <div className="text-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-block"
-          >
-            <h2 className="text-3xl font-display font-bold mb-2 uppercase relative inline-block">
-              {t('feature.whyChoose')} <span className="text-primary-600">BIG TRADING</span>
-              <motion.div
-                className="absolute -bottom-2 left-0 w-full h-1 rounded-full"
-                style={{ background: `linear-gradient(90deg, ${COLORS.byzantineBlue}, ${COLORS.violetBlue}, ${COLORS.pumpkin}, ${COLORS.safetyOrange})` }}
-                initial={{ width: 0, left: '50%' }}
-                whileInView={{ width: '100%', left: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              />
-            </h2>
-          </motion.div>
-          <p className="text-lg text-secondary-600 max-w-3xl mx-auto mt-6">
-            {t('feature.whyChooseDescription')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {features.map((feature, index) => (
-            <motion.div
-              key={index}
-              className="feature-card text-center p-8 pt-10 pb-8 rounded-lg flex flex-col items-center"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-            >
-              <div className="icon-3d-container">
-                <div className="icon-3d icon-float">
-                  <div className="icon-3d-front icon-bg icon-shine icon-wave">
-                    <div className="icon-glow icon-orbit">
-                      <div className="flex items-center justify-center">
-                        {feature.icon}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="icon-3d-back icon-pulse">
-                    <div className="flex items-center justify-center">
-                      {feature.backIcon}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <h3 className="text-xl font-display font-semibold mb-3">{feature.title}</h3>
-              <p className="text-secondary-600">
-                {feature.description}
-              </p>
-            </motion.div>
+        <SectionHeader id="home-why" title={t('home.why.title')} eyebrow={t('home.why.eyebrow')} className="mb-10 md:mb-14" />
+        <ul className="grid gap-6 md:grid-cols-2 lg:gap-8">
+          {reasons.map(([Icon, key]) => (
+            <li key={key} className="rounded-xl border border-secondary-200 bg-brand-white p-6 shadow-card">
+              <span className="mb-4 inline-grid size-12 place-items-center rounded-lg bg-primary-50 text-brand-blueSoft">
+                <Icon aria-hidden="true" className="size-6" />
+              </span>
+              <h3 className="home-subheading">{t('home.why.' + key)}</h3>
+              <p className="home-prose mt-2 text-secondary-600">{t('home.why.' + key + 'Detail')}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
-};
-
-export default FeatureSection;
+}

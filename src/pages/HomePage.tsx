@@ -1,40 +1,46 @@
-import WideBanner from '../components/ui/WideBanner';
 import type { getHomeBanners } from '../server/site';
+import type { PublicCategory } from '../server/catalog.server';
 import { useLanguage } from '../contexts/LanguageContext';
-import { motion } from 'framer-motion';
-import HeroSection from '../components/home/HeroSection';
-import InstagramFeed from '../components/home/InstagramFeed';
-import FeatureSection from '../components/home/FeatureSection';
-import VehicleGallery from '../components/home/VehicleGallery';
-import CallToAction from '../components/home/CallToAction';
+import WideBanner from '../components/ui/WideBanner';
 import CategoryGallery from '../components/ui/CategoryGallery';
-import BusinessObjectivesSection from '../components/home/BusinessObjectivesSection';
-import type { PublicCategory, PublicVehicle } from '../server/catalog.server';
-import '../styles/instagram-embed.css';
+import HomeHero from '../components/home/HeroSection';
+import TrustStrip from '../components/home/TrustStrip';
+import VehicleGallery from '../components/home/VehicleGallery';
+import HowItWorks from '../components/home/HowItWorks';
+import WhyBigTrading from '../components/home/FeatureSection';
+import SellYourMachine from '../components/home/BusinessObjectivesSection';
+import InstagramFeed from '../components/home/InstagramFeed';
+import FinalCTA from '../components/home/CallToAction';
+import SectionHeader from '../components/home/SectionHeader';
+import type { ShowcaseVehicle } from '../components/home/homeMedia';
 
-const HomePage = ({ vehicles, categories, banners }: {
-  vehicles: PublicVehicle[]; categories: PublicCategory[]; banners: Awaited<ReturnType<typeof getHomeBanners>>;
-}) => {
-  const { language } = useLanguage();
+export default function HomePage({ vehicles, categories, banners, fallbackVehicle }: {
+  vehicles: ShowcaseVehicle[]; categories: PublicCategory[]; banners: Awaited<ReturnType<typeof getHomeBanners>>;
+  fallbackVehicle?: ShowcaseVehicle;
+}) {
+  const { language, t } = useLanguage();
+  const firstBanner = banners[0];
+  const bannerTitle = (banner: typeof firstBanner) => banner.title[language] || banner.title.en;
   return (
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    exit={{ opacity: 0 }}
-    transition={{ duration: 0.3 }}
-  >
-    <HeroSection />
-    {banners.map((banner) => (
-      <WideBanner key={banner.id} imageSrc={banner.url} altText={banner.title[language] || banner.title.en} link={banner.href ?? undefined} />
-    ))}
-    <FeatureSection />
-    <BusinessObjectivesSection />
-    <CategoryGallery categories={categories} />
-    <VehicleGallery vehicles={vehicles} serverFiltered showInventoryLink />
-    <InstagramFeed />
-    <CallToAction />
-  </motion.div>
+    <>
+      <HomeHero vehicles={vehicles} fallbackVehicle={fallbackVehicle}
+        banner={firstBanner ? { url: firstBanner.url, title: bannerTitle(firstBanner) } : undefined} />
+      <TrustStrip />
+      <CategoryGallery categories={categories} />
+      <VehicleGallery vehicles={vehicles} showInventoryLink />
+      <HowItWorks />
+      <WhyBigTrading />
+      <SellYourMachine />
+      {!!banners.length && <section aria-labelledby="home-promotions" className="home-section bg-brand-white">
+        <div className="container-custom grid gap-6 lg:gap-8">
+          <SectionHeader id="home-promotions" title={t('home.promotions.title')} />
+          {banners.map((banner) => (
+            <WideBanner key={banner.id} imageSrc={banner.url} altText={bannerTitle(banner)} link={banner.href ?? undefined} />
+          ))}
+        </div>
+      </section>}
+      <InstagramFeed ivory={!!banners.length} />
+      <FinalCTA />
+    </>
   );
-};
-
-export default HomePage;
+}

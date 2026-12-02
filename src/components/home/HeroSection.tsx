@@ -1,212 +1,72 @@
-import { decorativeValue } from '../../utils/decorativeValue';
 import { Link } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
-import { Sparkles, ClipboardCheck } from 'lucide-react';
-import VehicleAnimation from '../ui/VehicleAnimation';
+import { Globe2, ShieldCheck, Truck } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { useState, useEffect } from 'react';
+import MediaImage from '../ui/MediaImage';
+import { ActionArrow } from './SectionHeader';
+import { coverPhoto, formatNumber, foundedYear, hasCoverPhoto, homeRendition, photoAlt, vehicleName, type ShowcaseVehicle } from './homeMedia';
 
-// Import Lottie animations
-import carAnimation from '../../assets/animations/sports-car-animation.json';
-import excavatorAnimation from '../../assets/animations/excavator-animation.json';
-import bulldozerAnimation from '../../assets/animations/bulldozer-animation.json';
-import dumpTruckAnimation from '../../assets/animations/dump-truck-animation.json';
-import equipmentAnimation from '../../assets/animations/equipment-animation.json';
-import forkliftAnimation from '../../assets/animations/forklift-animation.json';
+const values = [
+  [ShieldCheck, 'about.value1Title'], [Globe2, 'about.value2Title'], [Truck, 'about.value3Title'],
+] as const;
 
-const HeroSection = () => {
-  const { t } = useLanguage();
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 640);
-    };
-
-    // Initial check
-    checkMobile();
-
-    // Add event listener
-    window.addEventListener('resize', checkMobile);
-
-    // Cleanup
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  // Combined animations
-  const vehicleAnimations = [
-    {
-      animation: carAnimation,
-      delay: 0.2
-    },
-    {
-      animation: excavatorAnimation,
-      delay: 0.3
-    },
-    {
-      animation: bulldozerAnimation,
-      delay: 0.4
-    },
-    {
-      animation: dumpTruckAnimation,
-      delay: 0.5
-    },
-    {
-      animation: equipmentAnimation,
-      delay: 0.6
-    },
-    {
-      animation: forkliftAnimation,
-      delay: 0.7
-    }
-  ];
-
-  // Create simplified particles
-  const createParticles = () => {
-    const particles = [];
-    for (let i = 0; i < 8; i++) {
-      particles.push(
-        <div
-          key={i}
-          className={`particle particle-${i % 5 + 1}`}
-          style={{
-            left: `${decorativeValue(i, 0) * 100}%`,
-            top: `${decorativeValue(i, 1) * 20}%`,
-            animationDelay: `${decorativeValue(i, 2) * 10}s`
-          }}
-        />
-      );
-    }
-    return particles;
-  };
-
+export default function HomeHero({ vehicles, fallbackVehicle, banner }: {
+  vehicles: ShowcaseVehicle[]; fallbackVehicle?: ShowcaseVehicle; banner?: { url: string; title: string };
+}) {
+  const { language, t } = useLanguage();
+  const featured = vehicles.find(hasCoverPhoto) ?? fallbackVehicle;
+  const featuredPhoto = featured && coverPhoto(featured);
+  const src = featuredPhoto || banner?.url;
+  const image = src ? <MediaImage
+    {...homeRendition(src)}
+    imageBreakpoints={[480, 800, 1400]}
+    alt={featured ? photoAlt(featured, language, t) : banner?.title ?? ''}
+    loading="eager" fetchPriority="high" width={800} height={600}
+    sizes="(min-width: 1280px) 592px, (min-width: 1024px) 48vw, calc(100vw - 32px)"
+    className="absolute inset-0 h-full w-full object-cover"
+  /> : <div className="grid h-full w-full place-items-center"><Truck aria-hidden="true" className="size-24 text-brand-white/10" /></div>;
+  const pictureStyle = 'relative aspect-[4/3] overflow-hidden rounded-xl bg-primary-900 shadow-card-hover';
   return (
-    <section className="relative h-[80vh] sm:h-[70vh] min-h-[600px] flex items-center overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-900/95 via-primary-800/95 to-primary-700/90" />
-        {/* Additional overlay for better contrast */}
-        <div className="absolute inset-0 bg-black/30" />
-        <div className="particles-container">
-          {createParticles()}
-        </div>
-      </div>
-
-      <div className="container-custom relative z-10 px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="max-w-3xl mx-auto text-white backdrop-blur-md bg-primary-900/40 p-4 sm:p-6 rounded-xl border border-white/15 shadow-2xl"
-        >
-          {/* Company Name */}
-          <motion.h1
-            className="text-3xl sm:text-4xl md:text-5xl font-display font-bold mb-3 sm:mb-4 uppercase tracking-wide text-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-          >
-            <span className="bg-gradient-to-r from-white to-gray-200 text-transparent bg-clip-text drop-shadow-sm">BIG </span>
-            <span className="text-accent-500 relative ml-1">TRADING
-              <motion.span
-                className="absolute -top-1 -right-1 hidden sm:block"
-                initial={{ opacity: 0, scale: 0 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: 0.6 }}
-              >
-                <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-accent-400" />
-              </motion.span>
-            </span>
-          </motion.h1>
-
-          {/* Vehicle Animations - All in one row */}
-          <div className="mb-6 sm:mb-8">
-            {/* All Animations in a single row */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 md:gap-5 px-1 sm:px-2 max-w-3xl mx-auto">
-              {vehicleAnimations.map((vehicle, index) => (
-                <motion.div
-                  key={`vehicle-${index}`}
-                  className="relative group"
-                  initial={{ opacity: 0, scale: 0, y: 20 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{
-                    delay: vehicle.delay,
-                    duration: 0.5,
-                    type: "spring",
-                    stiffness: 200
-                  }}
-                  whileHover={{ scale: 1.12, y: -5, transition: { duration: 0.3 } }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <div
-                    className={`bg-white/50 dark:bg-white/40 p-2 sm:p-3 md:p-4 rounded-md border border-accent-500/30 hover:border-accent-500/70 transition-all duration-300 shadow-md hover:shadow-lg backdrop-blur-md animate-pulse-subtle ${index % 2 === 0 ? 'animate-float-slow' : 'animate-float-slower'} w-full flex justify-center`}
-                  >
-                    <div className="relative">
-                      {/* Subtle glow effect behind animation */}
-                      <div className="absolute inset-0 bg-gradient-to-b from-accent-500/15 to-transparent rounded-lg filter blur-md"></div>
-
-                      <VehicleAnimation
-                        loop
-                        animationData={vehicle.animation}
-                        play
-                        style={{
-                          width: isMobile ? 70 : 110,
-                          height: isMobile ? 70 : 110,
-                          position: 'relative',
-                          zIndex: 2
-                        }}
-                        className="mx-auto"
-                      />
-
-                      {/* Subtle reflection */}
-                      <div className="absolute bottom-0 left-0 right-0 h-1/4 bg-gradient-to-t from-white/30 to-transparent rounded-b-lg opacity-60 z-1"></div>
-
-                      {/* Shadow effect */}
-                      <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-3/4 h-1 bg-black/15 rounded-full blur-md"></div>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+    <section aria-labelledby="home-hero" className="bg-brand-ink pb-16 pt-12 text-brand-white lg:pb-24 lg:pt-20">
+      <div className="container-custom grid items-center gap-8 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-6">
+          <p className="home-eyebrow mb-4 text-accent-300">
+            {t('home.hero.eyebrow').replace('{year}', formatNumber(foundedYear, language, false))}
+          </p>
+          <h1 id="home-hero" className="home-display whitespace-pre-line text-balance text-brand-white">{t('home.hero.title')}</h1>
+          <p className="home-lead mt-6 whitespace-pre-line text-primary-100 lg:max-w-lg">{t('home.hero.lead')}</p>
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+            <Link to="/vehicles" className="site-button site-primary site-focus-dark">{t('home.hero.browse')}</Link>
+            <Link to="/contact" className="site-button site-secondary-dark site-focus-dark">{t('home.hero.quote')}</Link>
           </div>
-
-          {/* Business Focus */}
-          <motion.div
-            className="mb-4 sm:mb-5 text-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4, delay: 0.5 }}
-          >
-            <h2 className="text-xl sm:text-2xl font-bold mb-2 bg-gradient-to-r from-white to-accent-400 text-transparent bg-clip-text">
-              {t('business.heroTagline')}
-            </h2>
-            <p className="text-xs sm:text-sm md:text-base text-gray-200 max-w-xl mx-auto px-1">
-              {t('business.heroSubtitle')}
-            </p>
-            <div className="flex flex-wrap justify-center gap-1 sm:gap-2 mt-2 sm:mt-3 bg-primary-800/30 py-1 sm:py-2 px-2 sm:px-4 rounded-full inline-block mx-auto">
-              <span className="text-accent-400 text-xs sm:text-sm font-medium">{t('about.value1Title')}</span>
-              <span className="text-white text-xs sm:text-sm">•</span>
-              <span className="text-accent-400 text-xs sm:text-sm font-medium">{t('about.value2Title')}</span>
-              <span className="text-white text-xs sm:text-sm">•</span>
-              <span className="text-accent-400 text-xs sm:text-sm font-medium">{t('about.value3Title')}</span>
-            </div>
-          </motion.div>
-
-          {/* CTA Button */}
-          <motion.div
-            className="flex justify-center"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.7 }}
-          >
-            <Link to="/contact" className="btn btn-accent px-3 sm:px-5 py-1.5 sm:py-2 rounded-full flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium">
-              <ClipboardCheck className="w-3 h-3 sm:w-4 sm:h-4" />
-              {t('business.contactForAppraisal')}
+          <Link to="/contact" className="group site-tertiary site-tertiary-dark site-focus-dark mt-4 text-sm">
+            {t('home.hero.sell')} <ActionArrow />
+          </Link>
+          <ul className="mt-4 flex flex-wrap gap-y-2 text-sm font-medium text-primary-100">
+            {values.map(([Icon, key], index) => (
+              <li key={key} className={'flex items-center gap-2 ' + (index ? 'border-l border-white/20 px-2 sm:px-4' : 'pr-2 sm:pr-4')}>
+                <Icon className="size-4 shrink-0" aria-hidden="true" /> {t(key)}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="min-w-0 lg:col-span-6">
+          {featured ? (
+            <Link to="/vehicles/$vehicleId" params={{ vehicleId: featured.id }} aria-labelledby="home-featured-caption"
+              className="group site-focus block rounded-xl">
+              <figure className={pictureStyle}>
+                {image}
+                <figcaption id="home-featured-caption" className="absolute bottom-4 left-4 flex min-h-12 max-w-[calc(100%-2rem)] items-center gap-4 rounded-lg bg-brand-white px-4 py-2 text-brand-ink shadow-card">
+                  <span>
+                    <span className="block text-sm font-semibold">{vehicleName(featured)}</span>
+                    <span className="block text-sm font-medium text-secondary-600">{t('vehicles.stock.' + featured.stock)}</span>
+                  </span>
+                  <span className="hidden sm:inline"><ActionArrow /></span>
+                </figcaption>
+              </figure>
             </Link>
-          </motion.div>
-        </motion.div>
+          ) : <figure className={pictureStyle}>{image}</figure>}
+        </div>
       </div>
     </section>
   );
-};
-
-export default HeroSection;
+}

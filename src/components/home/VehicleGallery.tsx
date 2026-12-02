@@ -1,98 +1,77 @@
-import { Link, useHydrated, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
+import type { FormEvent } from 'react';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { SearchX } from 'lucide-react';
+import { useInView } from 'react-intersection-observer';
 import VehicleCard from '../vehicles/VehicleCard';
-import type { PublicVehicle } from '../../server/catalog.server';
-
 import { useLanguage } from '../../contexts/LanguageContext';
+import SectionHeader, { ActionArrow } from './SectionHeader';
+import type { ShowcaseVehicle } from './homeMedia';
 
-const VehicleGallery = ({ vehicles, serverFiltered, showInventoryLink }: { vehicles: PublicVehicle[]; serverFiltered?: boolean; showInventoryLink?: boolean }) => {
-  const { t, language } = useLanguage();
-  const hydrated = useHydrated();
+const filters = [
+  ['all', 'vehicles.allVehicles'], ['Sedan', 'vehicles.sedans'], ['Construction', 'vehicles.construction'],
+  ['Excavator', 'vehicles.excavators'], ['Bulldozer', 'vehicles.bulldozers'], ['Diesel', 'vehicles.diesel'],
+] as const;
+
+export default function VehicleGallery({ vehicles, showInventoryLink = false }: { vehicles: ShowcaseVehicle[]; showInventoryLink?: boolean }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
-  const to = useLocation({ select: ({ pathname }) => pathname === '/' ? '/' : '/vehicles' });
+  const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '200px', fallbackInView: true, skip: !showInventoryLink });
+  const to = showInventoryLink ? '/' : '/vehicles';
   const activeFilter = useSearch({ strict: false, select: (search) => search.category }) || 'all';
-  const filteredVehicles = vehicles.filter(v => serverFiltered || activeFilter === 'all' ||
-    (activeFilter === 'vehicles' && ['Sedan', 'SUV', 'Coupe', 'Convertible', 'Truck', 'Van'].includes(v.bodyType)) ||
-    (activeFilter === 'machinery' && ['Construction', 'Excavator', 'Bulldozer'].includes(v.bodyType)) ||
-    v.categoryFilter === activeFilter || v.bodyType === activeFilter || v.fuelType === activeFilter);
-  const filterVehicles = (category: string) => {
-    void navigate({
-      to,
-      search: { category: category === 'all' ? undefined : category },
-      resetScroll: false,
-    });
-  };
+  const category = activeFilter === 'all' ? undefined : activeFilter;
+  const cards = showInventoryLink ? vehicles.slice(0, 6) : vehicles;
+  const formAction = to + '#vehicle-gallery';
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1
-      }
-    }
-  };
-
-  const filterButtons = [
-    { type: 'all', label: t('vehicles.allVehicles') },
-    { type: 'Sedan', label: t('vehicles.sedans') },
-    { type: 'Construction', label: t('vehicles.construction') },
-    { type: 'Excavator', label: t('vehicles.excavators') },
-    { type: 'Bulldozer', label: t('vehicles.bulldozers') },
-    { type: 'Diesel', label: t('vehicles.diesel') }
-  ];
+  function filterVehicles(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const value = submitter instanceof HTMLButtonElement ? submitter.value : 'all';
+    void navigate({ to, search: { category: value === 'all' ? undefined : value }, resetScroll: false });
+  }
 
   return (
-    <section id="vehicle-gallery" className="py-16 bg-gray-50">
+    <section id="vehicle-gallery" aria-labelledby="vehicle-gallery-title" className="home-section scroll-mt-24 bg-brand-white">
       <div className="container-custom">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-display font-bold mb-4 uppercase">{t('vehicles.previousExports')}</h2>
-          <p className="text-lg text-secondary-600 max-w-3xl mx-auto">
-            {t('vehicles.previousExportsDesc')}
-          </p>
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {filterButtons.map((button) => (
-            <button
-              key={button.type}
-              type="button"
-              disabled={!hydrated}
-              aria-pressed={activeFilter === button.type}
-              onClick={() => filterVehicles(button.type)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                activeFilter === button.type
-                  ? 'bg-primary-800 text-white'
-                  : 'bg-white text-secondary-700 hover:bg-gray-100'
-              }`}
-            >
-              {button.label}
+        {showInventoryLink ? <SectionHeader id="vehicle-gallery-title" eyebrow={t('home.featured.eyebrow')} title={t('home.featured.title')}
+          className="mb-10 md:mb-14"
+          action={<Link to="/vehicles" search={{ category }} className="group site-tertiary site-focus hidden shrink-0 md:inline-flex">
+            {t('home.featured.all')} <ActionArrow />
+          </Link>}
+        /> : <div className="mb-10 md:mb-14">
+          <h1 id="vehicle-gallery-title" className="home-heading text-brand-ink">{t('vehicles.previousExports')}</h1>
+          <p className="home-lead mt-4 text-secondary-600">{t('vehicles.previousExportsDesc')}</p>
+        </div>}
+        <form aria-label={t('home.featured.filters')} action={formAction} onSubmit={filterVehicles}
+          className="mb-8 flex snap-x gap-2 overflow-x-auto px-1 py-2">
+          {filters.map(([value, key]) => (
+            <button key={value} type="submit" name={value === 'all' ? undefined : 'category'} value={value}
+              aria-pressed={activeFilter === value}
+              className={'site-focus h-11 min-w-11 shrink-0 snap-start rounded-full border px-4 text-sm font-semibold ' +
+                (activeFilter === value ? 'border-brand-ink bg-brand-ink text-brand-white'
+                  : 'border-secondary-500 bg-brand-white text-secondary-800 hover:bg-brand-ivory')}>
+              {t(key)}
             </button>
           ))}
-        </div>
-
-        {filteredVehicles.length === 0 && <p role="status" className="text-center py-10">{language === 'ja' ? 'このカテゴリの掲載例はありません。在庫についてお問い合わせください。' : 'No examples are listed in this category. Please contact us for availability.'}</p>}
-        {/* Vehicle Grid */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          {filteredVehicles.map((vehicle, index) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} index={index} />
+        </form>
+        {cards.length ? <ul ref={ref} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {cards.map((vehicle, index) => (
+            <li key={vehicle.id} className="min-w-0">
+              <VehicleCard vehicle={vehicle} priority={!showInventoryLink && index === 0} defer={showInventoryLink && !inView} />
+            </li>
           ))}
-        </motion.div>
-        {showInventoryLink && <div className="mt-8 text-center">
-          <Link className="btn btn-secondary" to="/vehicles" search={{ category: activeFilter === 'all' ? undefined : activeFilter }}>
-            {t('vehicles.viewInventory')}
-          </Link>
+        </ul> : <div className="rounded-xl border border-secondary-200 bg-brand-ivory p-6">
+          <div role="status" className="flex items-start gap-4 text-secondary-900">
+            <SearchX aria-hidden="true" className="size-6 shrink-0 text-brand-blueSoft" />
+            <p className="home-prose">{t('home.featured.empty')}</p>
+          </div>
+          {activeFilter !== 'all' && <form action={formAction} onSubmit={filterVehicles}>
+            <button type="submit" value="all" className="site-button site-secondary site-focus mt-4">{t('home.featured.showAll')}</button>
+          </form>}
         </div>}
+        {showInventoryLink && <Link to="/vehicles" search={{ category }} className="group site-tertiary site-focus mt-8 md:hidden">
+          {t('home.featured.all')} <ActionArrow />
+        </Link>}
       </div>
     </section>
   );
-};
-
-export default VehicleGallery;
+}

@@ -2,6 +2,7 @@ import { getCatalogPage, getCategoryGallery } from '../server/catalog';
 import { createFileRoute } from '@tanstack/react-router';
 import { getHomeBanners } from '../server/site';
 import HomePage from '../pages/HomePage';
+import { hasCoverPhoto } from '../components/home/homeMedia';
 import { pageHead, siteOrigin } from '../utils/siteMetadata';
 import { validateVehicleSearch } from '../utils/vehicleSearch';
 
@@ -14,7 +15,9 @@ export const Route = createFileRoute('/')({
       getCategoryGallery({ data: context.language }),
       getHomeBanners(),
     ]);
-    return { vehicles, categories, banners };
+    const featured = vehicles.slice(0, 6);
+    const fallbackVehicle = featured.some(hasCoverPhoto) ? undefined : vehicles.slice(6).find(hasCoverPhoto);
+    return { vehicles: featured, categories, banners, fallbackVehicle };
   },
   head: ({ match }) => {
     const japanese = match.context.language === 'ja';
