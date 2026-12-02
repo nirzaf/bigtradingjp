@@ -17,12 +17,13 @@ export default function CategoryGallery({ categories }: { categories: PublicCate
           {categories.map((category) => (
             <li key={category.id} className="min-w-0">
               <Link to="/vehicles" search={{ category: category.filter }}
-                className="group site-focus relative isolate block aspect-[4/3] overflow-hidden rounded-xl border border-secondary-200 bg-primary-950 shadow-card transition-shadow hover:shadow-card-hover">
-                <MediaImage {...homeRendition(category.image, 800)} alt="" loading="lazy" defer={!inView}
-                  sizes="(min-width: 1280px) 390px, (min-width: 768px) 33vw, calc((100vw - 48px) / 2)"
-                  className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" />
-                <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/80 via-brand-ink/20 to-transparent" />
-                <h3 className="home-subheading absolute inset-x-0 bottom-0 bg-brand-ink/95 px-4 py-2 text-brand-white">{category.name}</h3>
+                className="group site-focus grid aspect-[4/3] grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-secondary-200 bg-brand-white shadow-card transition-shadow hover:shadow-card-hover">
+                <div className="relative overflow-hidden">
+                  <MediaImage {...homeRendition(category.image, 800)} alt="" loading="lazy" defer={!inView}
+                    sizes="(min-width: 1280px) 390px, (min-width: 768px) 33vw, calc((100vw - 48px) / 2)"
+                    className="absolute inset-0 h-full w-full object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" />
+                </div>
+                <h3 className="home-subheading px-4 py-2 text-brand-ink">{category.name}</h3>
               </Link>
             </li>
           ))}
