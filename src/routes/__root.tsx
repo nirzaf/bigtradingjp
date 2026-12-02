@@ -57,12 +57,14 @@ function SiteLayout() {
   const { language } = Route.useRouteContext();
   const router = useRouter();
   const site = Route.useLoaderData();
-  const admin = useLocation({ select: ({ pathname }) => pathname === '/admin' || pathname.startsWith('/admin/') });
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const workspace = pathname === '/admin' || pathname === '/admin/';
+  const admin = workspace || pathname.startsWith('/admin/');
   const refreshMetadata = useCallback(() => { void router.invalidate(); }, [router]);
 
   return (
     <LanguageProvider initialLanguage={language} onLanguageChange={refreshMetadata} siteContent={site?.content} siteSettings={site?.settings} mediaAliases={site?.aliases}>
-      {admin ? <><Outlet /><FloatingLanguageSwitcher /></> : <div className="flex flex-col min-h-screen">
+      {admin ? <><Outlet />{!workspace && <FloatingLanguageSwitcher />}</> : <div className="flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-grow">
           <Outlet />

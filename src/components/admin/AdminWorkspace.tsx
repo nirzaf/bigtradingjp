@@ -4,6 +4,7 @@ import { Archive, Building2, FileText, Images, LayoutDashboard, List, Mail, Menu
 import { useLanguage } from '../../contexts/LanguageContext';
 import MediaLibrary, { adminRequest, type Asset } from './MediaLibrary';
 import ProductEditor from './ProductEditor';
+import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { writeCsv } from '../../utils/inventoryCsv';
 import type { Bilingual } from '../../db/schema';
 
@@ -73,9 +74,12 @@ export default function AdminWorkspace({ administrator, name }: { administrator:
       </nav>
     </aside>
     <div className="min-w-0">
-      <header className="flex items-center justify-between border-b bg-white px-4 py-2 md:px-8">
-        <p className="text-sm font-semibold">{name}</p>
-        <button type="button" className="min-h-11 px-3" onClick={() => void signOut()}>{ja ? 'ログアウト' : 'Sign out'}</button>
+      <header className="flex flex-wrap items-center justify-between gap-x-3 border-b bg-white px-4 py-2 md:px-8">
+        <p className="min-w-0 break-words text-sm font-semibold">{name}</p>
+        <div className="flex items-center">
+          <LanguageSwitcher showLabel={false} className="min-h-11 text-primary-800 hover:bg-slate-100" />
+          <button type="button" className="min-h-11 px-3" onClick={() => void signOut()}>{ja ? 'ログアウト' : 'Sign out'}</button>
+        </div>
       </header>
       <main className="mx-auto max-w-7xl p-4 pb-24 md:p-8">
         {error && <p role="alert" className="mb-3 text-red-700">{error}</p>}

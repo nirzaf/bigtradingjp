@@ -76,10 +76,24 @@ export async function adminRequest(request: Request) {
           const term = String(params.get('q') ?? '').trim().slice(0, 100);
           const rawPage = Number(params.get('page') ?? 0);
           const page = Number.isSafeInteger(rawPage) ? Math.min(1000, Math.max(0, rawPage)) : 0;
-          const where = term ? or(ilike(products.reference, '%' + term + '%'), ilike(products.make, '%' + term + '%'), ilike(products.model, '%' + term + '%')) : undefined;
-          const rows = await db.select().from(products).where(where).orderBy(desc(products.updatedAt), asc(products.id)).limit(26).offset(page * 25);
-          const gallery = rows.length ? await db.select().from(productImages).where(inArray(productImages.productId, rows.map(({ id }) => id))).orderBy(asc(productImages.position)) : [];
-          return response({ rows: rows.slice(0,25).map((row) => ({ ...row, gallery: gallery.filter((image) => image.productId === row.id) })), more: rows.length > 25 });
+          const pattern = '%' + term + '%';
+          const where = term ? or(
+            ilike(products.reference, pattern), ilike(products.make, pattern), ilike(products.model, pattern),
+            ilike(sql`${products.title}->>'en'`, pattern), ilike(sql`${products.title}->>'ja'`, pattern),
+          ) : undefined;
+          const matches = await db.select().from(products).where(where)
+            .orderBy(desc(products.updatedAt), asc(products.id)).limit(26).offset(page * 25);
+          const rows = matches.slice(0, 25);
+          const gallery = rows.length ? await db.select({ image: productImages, url: media.url }).from(productImages)
+            .innerJoin(media, eq(productImages.mediaId, media.id))
+            .where(inArray(productImages.productId, rows.map(({ id }) => id))).orderBy(asc(productImages.position)) : [];
+          return response({
+            rows: rows.map((row) => {
+              const images = gallery.filter(({ image }) => image.productId === row.id);
+              return { ...row, coverUrl: images[0]?.url ?? null, gallery: images.map(({ image }) => image) };
+            }),
+            more: matches.length > rows.length,
+          });
         }
         case 'categories': return response(await db.select().from(categories).orderBy(asc(categories.sortOrder)).limit(100));
         case 'brands': return response(await db.select().from(brands).orderBy(asc(brands.name)).limit(100));

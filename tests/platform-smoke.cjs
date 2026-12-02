@@ -55,10 +55,13 @@ if (!email || !password) throw new Error('Use an isolated preview database and s
       const catalog = await (await page.request.get(base + '/api/admin/records?view=products')).json();
       const row = catalog.rows.find((item) => item.gallery.length > 1);
       assert(row, 'seeded product with gallery');
+      assert(row.coverUrl, 'products list includes the current cover');
       const oldGallery = row.gallery;
       const payload = { ...row, action: 'product', gallery: [{ mediaId: upload.id, alt: { en: 'Preview cover' } }, ...oldGallery] };
       try {
         assert.equal((await post('/api/admin/records', payload)).status(), 200);
+        const updated = await (await page.request.get(base + '/api/admin/records?view=products')).json();
+        assert.equal(updated.rows.find((item) => item.id === row.id)?.coverUrl, upload.url, 'list thumbnail follows gallery order');
         const referenced = await post(endpoint, { action: 'delete', id: upload.id });
         assert.equal(referenced.status(), 409);
         const detail = await page.request.get(base + '/vehicles/' + row.id);
