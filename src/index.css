@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,6 +11,36 @@
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-display text-primary-600 font-semibold; /* Byzantine Blue */
+  }
+}
+
+html[lang="ja"] {
+  --font-japanese: Inter, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+}
+
+html[lang="ja"] :is(body, h1, h2, h3, h4, h5, h6, .font-display) {
+  font-family: var(--font-japanese);
+  letter-spacing: 0;
+}
+
+html[lang="ja"] :is(body, p, .home-lead) {
+  line-height: 1.8;
+}
+
+html[lang="ja"] :is(h1, h2, h3, h4) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+html[lang="ja"] :is(.home-prose, .home-lead) {
+  max-width: 38em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -31,6 +59,54 @@
   }
   .container-custom {
     @apply px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl;
+  }
+  .home-section {
+    @apply py-16 md:py-24;
+  }
+  .home-display {
+    @apply font-display text-4xl font-bold leading-[1.05] tracking-tight lg:text-6xl;
+  }
+  .home-heading {
+    @apply font-display text-2xl font-bold leading-tight lg:text-4xl;
+  }
+  .home-subheading {
+    @apply font-display text-lg font-semibold leading-snug text-brand-ink lg:text-xl;
+  }
+  .home-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] lg:text-sm;
+  }
+  .home-lead {
+    @apply max-w-prose text-lg leading-relaxed lg:text-xl;
+  }
+  .home-prose {
+    @apply max-w-prose text-base leading-relaxed;
+  }
+  .site-focus {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2;
+  }
+  .site-focus-dark {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-ink;
+  }
+  .site-button {
+    @apply inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-lg px-6 text-center text-base font-semibold transition-[color,background-color,box-shadow,transform] duration-150 ease-out;
+  }
+  .site-primary {
+    @apply bg-brand-orange text-brand-ink hover:bg-brand-orangeHover hover:shadow-card-hover motion-safe:hover:-translate-y-px;
+  }
+  .site-secondary {
+    @apply bg-brand-blue text-brand-white hover:bg-brand-ink;
+  }
+  .site-secondary-dark {
+    @apply border-[1.5px] border-brand-white text-brand-white hover:bg-white/10;
+  }
+  .site-whatsapp {
+    @apply bg-success-700 text-brand-white hover:bg-success-800;
+  }
+  .site-tertiary {
+    @apply inline-flex min-h-12 min-w-12 items-center gap-2 rounded-lg font-semibold text-brand-blue hover:underline focus-visible:underline;
+  }
+  .site-tertiary-dark {
+    @apply text-brand-white;
   }
   .section {
     @apply py-12 md:py-16 lg:py-20;

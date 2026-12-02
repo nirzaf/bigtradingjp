@@ -4,6 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
+        brand: {
+          ink: '#0d2267',
+          blue: '#1844C6',
+          blueSoft: '#3E5AC1',
+          orange: '#F76C09',
+          orangeHover: '#E77D2E',
+          orangeText: '#9b4806',
+          ivory: '#F7F7EA',
+          white: '#FEFEFE',
+        },
         primary: {
           50: '#eef1fc',
           100: '#dde3f9',
@@ -93,6 +103,10 @@ export default {
       },
       borderRadius: {
         '4xl': '2rem',
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(13,34,103,.06), 0 4px 12px rgba(13,34,103,.06)',
+        'card-hover': '0 2px 4px rgba(13,34,103,.08), 0 12px 28px rgba(13,34,103,.12)',
       },
       animation: {
         'float-slow': 'float 3s ease-in-out infinite',
