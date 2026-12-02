@@ -1,0 +1,244 @@
+{
+  "baselineCommit": "82ebbd417e30ec505bf01e8c905404315bd25abb",
+  "lighthouseVersion": "13.6.0",
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "settings": {
+    "formFactor": "mobile",
+    "locale": "en-US",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "onlyCategories": [
+      "performance",
+      "accessibility",
+      "best-practices"
+    ],
+    "blockedUrlPatterns": [
+      "*instagram.com/*",
+      "*vercel-scripts.com/*",
+      "*google-analytics.com/*"
+    ]
+  },
+  "samples": 3,
+  "medianScores": {
+    "performance": 94,
+    "accessibility": 100,
+    "best-practices": 96
+  },
+  "medianMetrics": {
+    "first-contentful-paint": 1354.668158255824,
+    "largest-contentful-paint": 3102.8759811881573,
+    "cumulative-layout-shift": 0,
+    "total-blocking-time": 0,
+    "total-byte-weight": 372313
+  },
+  "medianObservedLCP": 136,
+  "targetPassed": {
+    "performance": true,
+    "largest-contentful-paint": false,
+    "cumulative-layout-shift": true,
+    "total-blocking-time": true,
+    "total-byte-weight": true
+  },
+  "runs": [
+    {
+      "url": "http://localhost:4289/",
+      "fetchedAt": "2026-12-02T11:36:36.015Z",
+      "scores": {
+        "performance": 94,
+        "accessibility": 100,
+        "best-practices": 96
+      },
+      "metrics": {
+        "first-contentful-paint": 1358.2465000000002,
+        "largest-contentful-paint": 3114.308125,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0,
+        "total-byte-weight": 372313
+      },
+      "observedLargestContentfulPaint": 349,
+      "lcpElement": "div.min-w-0 > a.group > figure.relative > img.absolute",
+      "lcpImagePriority": 1,
+      "runWarnings": [],
+      "largestRequests": [
+        {
+          "url": "http://localhost:4289/",
+          "transferSize": 103478,
+          "type": "Document"
+        },
+        {
+          "url": "http://localhost:4289/assets/index-Bx_tAC5G.js",
+          "transferSize": 96645,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/fonts/inter-latin.woff2",
+          "transferSize": 43545,
+          "type": "Font"
+        },
+        {
+          "url": "http://localhost:4289/fonts/montserrat-latin.woff2",
+          "transferSize": 37293,
+          "type": "Font"
+        },
+        {
+          "url": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+          "transferSize": 25157,
+          "type": "Image"
+        },
+        {
+          "url": "http://localhost:4289/assets/link-BpQMEeZW.js",
+          "transferSize": 21009,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/assets/preload-helper-BQaviHU4.js",
+          "transferSize": 13660,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/assets/index-D2t3Vk7e.css",
+          "transferSize": 7618,
+          "type": "Stylesheet"
+        }
+      ]
+    },
+    {
+      "url": "http://localhost:4289/",
+      "fetchedAt": "2026-12-02T11:36:47.382Z",
+      "scores": {
+        "performance": 94,
+        "accessibility": 100,
+        "best-practices": 96
+      },
+      "metrics": {
+        "first-contentful-paint": 1353.900784950526,
+        "largest-contentful-paint": 3102.8759811881573,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0,
+        "total-byte-weight": 372310
+      },
+      "observedLargestContentfulPaint": 136,
+      "lcpElement": "div.min-w-0 > a.group > figure.relative > img.absolute",
+      "lcpImagePriority": 1,
+      "runWarnings": [],
+      "largestRequests": [
+        {
+          "url": "http://localhost:4289/",
+          "transferSize": 103478,
+          "type": "Document"
+        },
+        {
+          "url": "http://localhost:4289/assets/index-Bx_tAC5G.js",
+          "transferSize": 96645,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/fonts/inter-latin.woff2",
+          "transferSize": 43545,
+          "type": "Font"
+        },
+        {
+          "url": "http://localhost:4289/fonts/montserrat-latin.woff2",
+          "transferSize": 37293,
+          "type": "Font"
+        },
+        {
+          "url": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+          "transferSize": 25157,
+          "type": "Image"
+        },
+        {
+          "url": "http://localhost:4289/assets/link-BpQMEeZW.js",
+          "transferSize": 21009,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/assets/preload-helper-BQaviHU4.js",
+          "transferSize": 13660,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/assets/index-D2t3Vk7e.css",
+          "transferSize": 7618,
+          "type": "Stylesheet"
+        }
+      ]
+    },
+    {
+      "url": "http://localhost:4289/",
+      "fetchedAt": "2026-12-02T11:36:58.487Z",
+      "scores": {
+        "performance": 94,
+        "accessibility": 100,
+        "best-practices": 96
+      },
+      "metrics": {
+        "first-contentful-paint": 1354.668158255824,
+        "largest-contentful-paint": 3102.8351978197798,
+        "cumulative-layout-shift": 0,
+        "total-blocking-time": 0.5,
+        "total-byte-weight": 372314
+      },
+      "observedLargestContentfulPaint": 126,
+      "lcpElement": "div.min-w-0 > a.group > figure.relative > img.absolute",
+      "lcpImagePriority": 1,
+      "runWarnings": [],
+      "largestRequests": [
+        {
+          "url": "http://localhost:4289/",
+          "transferSize": 103478,
+          "type": "Document"
+        },
+        {
+          "url": "http://localhost:4289/assets/index-Bx_tAC5G.js",
+          "transferSize": 96645,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/fonts/inter-latin.woff2",
+          "transferSize": 43545,
+          "type": "Font"
+        },
+        {
+          "url": "http://localhost:4289/fonts/montserrat-latin.woff2",
+          "transferSize": 37293,
+          "type": "Font"
+        },
+        {
+          "url": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+          "transferSize": 25157,
+          "type": "Image"
+        },
+        {
+          "url": "http://localhost:4289/assets/link-BpQMEeZW.js",
+          "transferSize": 21009,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/assets/preload-helper-BQaviHU4.js",
+          "transferSize": 13660,
+          "type": "Script"
+        },
+        {
+          "url": "http://localhost:4289/assets/index-D2t3Vk7e.css",
+          "transferSize": 7618,
+          "type": "Stylesheet"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+[
+  {
+    "locale": "en",
+    "viewport": 320,
+    "scrollWidth": 320,
+    "heading": "Used machinery and vehicles from Japan",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-480.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": -237.5625
+    },
+    "seriousOrCritical": null,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "en",
+    "viewport": 375,
+    "scrollWidth": 375,
+    "heading": "Used machinery and vehicles from Japan",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-480.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": -198.734375
+    },
+    "seriousOrCritical": 0,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "en",
+    "viewport": 768,
+    "scrollWidth": 768,
+    "heading": "Used machinery and vehicles from Japan",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": 253.84375
+    },
+    "seriousOrCritical": null,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "en",
+    "viewport": 1280,
+    "scrollWidth": 1280,
+    "heading": "Used machinery and vehicles from Japan",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": 440
+    },
+    "seriousOrCritical": 0,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "en",
+    "viewport": 1920,
+    "scrollWidth": 1920,
+    "heading": "Used machinery and vehicles from Japan",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": 620
+    },
+    "seriousOrCritical": null,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "ja",
+    "viewport": 320,
+    "scrollWidth": 320,
+    "heading": "中古重機と車両\n日本から世界へ",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-480.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": -235.65625
+    },
+    "seriousOrCritical": null,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "ja",
+    "viewport": 375,
+    "scrollWidth": 375,
+    "heading": "中古重機と車両\n日本から世界へ",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-480.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": -195.46875
+    },
+    "seriousOrCritical": 0,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "ja",
+    "viewport": 768,
+    "scrollWidth": 768,
+    "heading": "中古重機と車両\n日本から世界へ",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": 277.625
+    },
+    "seriousOrCritical": null,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "ja",
+    "viewport": 1280,
+    "scrollWidth": 1280,
+    "heading": "中古重機と車両\n日本から世界へ",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": 459.9375
+    },
+    "seriousOrCritical": 0,
+    "runtimeErrors": []
+  },
+  {
+    "locale": "ja",
+    "viewport": 1920,
+    "scrollWidth": 1920,
+    "heading": "中古重機と車両\n日本から世界へ",
+    "menuCount": 1,
+    "primaryAboveFold": 1,
+    "undersized": [],
+    "runningAnimations": 0,
+    "photo": "http://localhost:4289/images/home/lancer-evolution-640.webp",
+    "embedRequests": 1,
+    "overlay": {
+      "footerTop": 639.9375
+    },
+    "seriousOrCritical": null,
+    "runtimeErrors": []
+  }
+]

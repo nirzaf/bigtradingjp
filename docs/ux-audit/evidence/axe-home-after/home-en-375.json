@@ -1,0 +1,13 @@
+{
+  "engine": {
+    "name": "axe-core",
+    "version": "4.14.1"
+  },
+  "timestamp": "2026-12-02T11:37:12.765Z",
+  "counts": {
+    "passes": 47,
+    "incomplete": 1,
+    "inapplicable": 44
+  },
+  "violations": []
+}
