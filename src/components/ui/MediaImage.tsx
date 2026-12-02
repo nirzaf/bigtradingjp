@@ -1,13 +1,25 @@
 import { Image } from '@imagekit/react';
 import { useState, type ComponentProps, type ReactEventHandler } from 'react';
 
-type Props = Omit<ComponentProps<'img'>, 'src' | 'srcSet' | 'width'> & { src: string; width?: number };
+type Props = Omit<ComponentProps<'img'>, 'src' | 'srcSet' | 'width'> & {
+  src: string;
+  width?: number;
+  localSrcSet?: string;
+  imageBreakpoints?: number[];
+  defer?: boolean;
+};
 
-export default function MediaImage(props: Props) {
+const transparentPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+export default function MediaImage({ defer, ...props }: Props) {
+  if (defer) return <picture className="contents">
+    <source media="(scripting: enabled)" srcSet={transparentPixel} />
+    <ImageSource key={props.src} {...props} />
+  </picture>;
   return <ImageSource key={props.src} {...props} />;
 }
 
-function ImageSource({ src, width, onError, ...props }: Props) {
+function ImageSource({ src, width, onError, localSrcSet, imageBreakpoints, ...props }: Omit<Props, 'defer'>) {
   const [failed, setFailed] = useState(false);
   const fallback = '/images/logo.png';
   const handleError: ReactEventHandler<HTMLImageElement> = (event) => {
@@ -16,7 +28,7 @@ function ImageSource({ src, width, onError, ...props }: Props) {
   };
   if (failed || !src) return <img {...props} width={width} src={fallback} />;
   const url = URL.canParse(src) ? new URL(src) : undefined;
-  if (url?.origin !== 'https://ik.imagekit.io') return <img {...props} width={width} onError={handleError} src={src} />;
+  if (url?.origin !== 'https://ik.imagekit.io') return <img {...props} width={width} onError={handleError} src={src} srcSet={localSrcSet} />;
   const account = url.pathname.split('/')[1];
   if (!account) return <img {...props} width={width} onError={handleError} src={src} />;
   const originalTransformation = url.searchParams.get('tr');
@@ -30,7 +42,7 @@ function ImageSource({ src, width, onError, ...props }: Props) {
       urlEndpoint={url.origin + '/' + account}
       width={width}
       transformation={[...(originalTransformation ? [{ raw: originalTransformation }] : []), { format: 'auto', quality: 80 }]}
-      imageBreakpoints={[160, 320, 480, 720, 960, 1280, 1600]}
+      imageBreakpoints={imageBreakpoints ?? [160, 320, 480, 720, 960, 1280, 1600]}
     />
   );
 }

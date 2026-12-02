@@ -1,85 +1,54 @@
-import MediaImage from '../ui/MediaImage';
 import { Link } from '@tanstack/react-router';
-import { motion } from 'framer-motion';
-import { Circle, CalendarClock, Gauge, MessageCircle } from 'lucide-react';
-import type { PublicVehicle as Vehicle } from '../../server/catalog.server';
 import { useLanguage } from '../../contexts/LanguageContext';
+import MediaImage from '../ui/MediaImage';
+import { ActionArrow } from '../home/SectionHeader';
+import { coverPhoto, formatNumber, homeRendition, photoAlt, vehicleName, type ShowcaseVehicle } from '../home/homeMedia';
 
-interface VehicleCardProps {
-  vehicle: Vehicle;
-  index: number;
-}
-
-const VehicleCard = ({ vehicle, index }: VehicleCardProps) => {
-  const { t, language } = useLanguage();
-  // Price removed as requested
-
-  // Format mileage with commas
-  const hours = vehicle.operatingHours ?? null;
-  const reading = hours ?? vehicle.mileage;
-  const formattedMileage = reading === null ? '—' : new Intl.NumberFormat(language).format(reading);
-  const hoursLabel = language === 'ja' ? '稼働時間' : 'Operating hours';
-  const unit = reading === null ? '' : hours !== null ? (language === 'ja' ? '時間' : 'h') : 'km';
-  
-  return (
-    <motion.div
-      className="card h-full flex flex-col"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: index * 0.1 }}
-      whileHover={{ y: -5 }}
-    >
-      <Link to="/vehicles/$vehicleId" params={{ vehicleId: vehicle.id }} className="block h-full">
-        <div className="relative h-48 md:h-56 lg:h-64 overflow-hidden">
-          <MediaImage sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" loading="lazy"
-            src={vehicle.images.main}
-            alt={vehicle.imageAlt?.[0] || vehicle.title || `${vehicle.make} ${vehicle.model}`}
-            className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-          />
-          {vehicle.sold && (
-            <div className="absolute top-5 -right-10 w-32 bg-error-600 text-white py-1 text-xs font-bold uppercase tracking-wider shadow-md z-10 transform rotate-45 text-center border-t border-b border-white/30">
-              {t('vehicles.sold')}
-            </div>
-          )}
-          {!vehicle.sold && <span className="absolute left-3 top-3 rounded bg-white/95 px-2.5 py-1 text-xs font-semibold text-primary-900 shadow">
-            {t('vehicles.stock.' + vehicle.stock)}
-          </span>}
-        </div>
-        <div className="p-4 flex-grow flex flex-col">
-          <h3 className="text-lg font-display font-semibold text-primary-900 mb-1">
-            {vehicle.title || `${vehicle.make} ${vehicle.model}`}
-          </h3>
-          <p className="text-sm text-secondary-600 mb-4 line-clamp-2">
-            {vehicle.description}
-          </p>
-
-          <div className="mt-auto">
-            <div className="grid grid-cols-3 gap-2 mb-4">
-              <div className="flex items-center text-sm text-secondary-700">
-                <CalendarClock className="w-4 h-4 mr-1 text-accent-500" />
-                {t('vehicles.year')}: {vehicle.year ?? '—'}
-              </div>
-              <div className="flex items-center text-sm text-secondary-700">
-                <Gauge className="w-4 h-4 mr-1 text-accent-500" />
-                {hours !== null ? hoursLabel : t('vehicles.mileage')}: {formattedMileage} {unit}
-              </div>
-              <div className="flex items-center text-sm text-secondary-700">
-                <Circle className="w-4 h-4 mr-1 text-accent-500" />
-                {t('vehicles.fuelType')}: {vehicle.fuelType || '—'}
-              </div>
-            </div>
-
-            <div className="text-center">
-              <span className="inline-flex items-center gap-1.5 bg-green-500 text-white hover:bg-green-600 rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-200">
-                <MessageCircle className="w-4 h-4" />
-                {t('vehicles.viewDetails')}
-              </span>
-            </div>
-          </div>
-        </div>
-      </Link>
-    </motion.div>
-  );
+const stockStyles = {
+  available: 'bg-success-700 text-brand-white',
+  sold: 'bg-secondary-700 text-brand-white',
+  reserved: 'bg-brand-blue text-brand-white',
+  unknown: 'bg-brand-white text-brand-ink',
+};
+const fuelKeys: Record<string, string> = {
+  diesel: 'vehicles.diesel', petrol: 'home.featured.petrol', gasoline: 'home.featured.petrol',
+  hybrid: 'home.featured.hybrid', electric: 'home.featured.electric',
 };
 
-export default VehicleCard;
+export default function VehicleCard({ vehicle, priority = false, defer }: { vehicle: ShowcaseVehicle; priority?: boolean; defer?: boolean }) {
+  const { language, t } = useLanguage();
+  const hours = vehicle.operatingHours;
+  const reading = hours ?? vehicle.mileage;
+  const fuel = fuelKeys[vehicle.fuelType.toLowerCase()];
+  const facts = [
+    { label: t('vehicles.year'), value: vehicle.year != null ? formatNumber(vehicle.year, language, false) : '' },
+    { label: t(hours != null ? 'home.featured.hours' : 'vehicles.mileage'),
+      value: reading != null ? formatNumber(reading, language) + ' ' + t(hours != null ? 'home.featured.hourUnit' : 'home.featured.km') : '' },
+    { label: t('vehicles.fuelType'), value: fuel ? t(fuel) : vehicle.fuelType },
+  ].filter(({ value }) => value);
+  return (
+    <Link to="/vehicles/$vehicleId" params={{ vehicleId: vehicle.id }}
+      className="group site-focus flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-secondary-200 bg-brand-white shadow-card transition-shadow hover:shadow-card-hover">
+      <div className="relative aspect-[4/3] overflow-hidden bg-brand-ivory">
+        <MediaImage {...homeRendition(coverPhoto(vehicle), 800)} defer={defer} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'low'}
+          sizes="(min-width: 1280px) 384px, (min-width: 1024px) 33vw, (min-width: 768px) 50vw, calc(100vw - 32px)"
+          alt={photoAlt(vehicle, language, t)} className="h-full w-full object-cover" />
+        <span className={'absolute left-4 top-4 max-w-[calc(100%-2rem)] rounded-lg px-2 py-2 text-sm font-semibold ' + stockStyles[vehicle.stock]}>
+          {t('vehicles.stock.' + vehicle.stock)}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="home-subheading line-clamp-2">{vehicleName(vehicle)}</h3>
+        {!!facts.length && <dl className="mt-4 grid grid-cols-2 gap-4 text-sm lg:grid-cols-3">
+          {facts.map(({ label, value }) => <div key={label} className="min-w-0">
+            <dt className="font-medium text-secondary-600">{label}</dt>
+            <dd className="break-words font-semibold text-secondary-900">{value}</dd>
+          </div>)}
+        </dl>}
+        <span className="site-tertiary mt-auto pt-2 group-hover:underline group-focus-visible:underline">
+          {t('vehicles.viewDetails')} <ActionArrow />
+        </span>
+      </div>
+    </Link>
+  );
+}
